@@ -1,0 +1,42 @@
+HOW TO PUT DRAGON REALMS ON THE INTERNET (so anyone can play)
+==============================================================
+You get a real web address like  https://dragon-realms.onrender.com
+that friends can open on any computer, tablet or phone — no Wi-Fi sharing needed.
+It is FREE. Ask a parent to help with making the accounts (you need an email address).
+
+STEP 1 — Put the game on GitHub (a website that stores code)
+  1. Go to https://github.com and make a free account (Sign up).
+  2. Click the "+" at the top right -> "New repository".
+  3. Name it: dragon-realms   -> choose "Public" -> click "Create repository".
+  4. On the next page click "uploading an existing file".
+  5. Open the folder "Dragon-Realms-for-GitHub" on your computer, select EVERYTHING inside it
+     (click inside the folder and press Ctrl + A), and DRAG it all into the browser window.
+     It has exactly what GitHub needs — nothing extra.
+  6. Click the green "Commit changes" button. Wait until all files show up.
+
+STEP 2 — Turn it into a website with Render (it runs server.js for you)
+  1. Go to https://render.com and click "Get Started". Sign up WITH your GitHub account.
+  2. Click "New +" -> "Web Service".
+  3. Pick your "dragon-realms" repository (click "Connect").
+  4. Fill in:   Name:           dragon-realms   (this becomes your web address)
+                Language:       Node
+                Build Command:  (leave empty, or type:  echo ok )
+                Start Command:  node server.js
+                Instance Type:  Free
+  5. Click "Create Web Service". Wait 1–3 minutes until it says "Live".
+  6. Your game is at the address at the top, like  https://dragon-realms.onrender.com
+     Send that link to your friends!
+
+PLAYING ONLINE ON THE WEBSITE
+  - Open the link -> Online Multiplayer. The address box is already filled in — just
+    Create Room or join the PvP Lobby. Everyone uses the same link.
+
+GOOD TO KNOW (free plan)
+  - If nobody plays for 15 minutes the website "sleeps". The next person waits about
+    1 minute for it to wake up — that's normal.
+  - When it sleeps or restarts, the PvP trophies, Boss Rush scores and Feedback wall
+    start over (saved story games are kept in each player's own browser, so those stay).
+  - To update the game later: upload the changed files to GitHub again (same way, it
+    replaces them). Render updates the website by itself in a few minutes.
+  - Anyone can read the feedback wall and chat, so don't write your real full name,
+    school or address there.

@@ -1,0 +1,728 @@
+// ===== Game data: classes, dragon tribes, maps, items, statuses =====
+const COLS = 14, ROWS = 9;
+const STAT_NAMES = { spd: 'Speed', str: 'Strength', eng: 'Energy', lck: 'Luck', res: 'Resistance' };
+const STAT_HELP = {
+  spd: 'More tiles to walk, act earlier, harder to hit',
+  str: 'Bonus damage for weapon attacks',
+  eng: 'More MP (magic energy), stronger spells & healing',
+  lck: 'Better hit chance & critical hits',
+  res: 'More HP, reduces damage & status length'
+};
+const START_POINTS = 20, LEVEL_POINTS = 10;
+
+// Action spec fields: dice [n,sides], flat, range, stat, hits, aoe, auto (no miss), target ('enemy'|'self'|'party'),
+// effect {type, turns:[a,b], chance}, lifesteal, self {type,turns}, party {type,turns}, partyHeal [n,s], selfHeal [n,s], shield, cleanse
+const CLASSES = {
+  barbarian: { name: 'Barbarian', icon: '🪓', color: '#c0392b', hp: 46, ac: 2, base: { spd: 3, str: 6, eng: 1, lck: 2, res: 4 }, desc: 'Raging warrior with huge HP.',
+    atk: { name: 'Greataxe', dice: [1, 12], range: 1, stat: 'str' },
+    ability: { name: 'Rage Strike', mp: 5, dice: [2, 12], range: 1, stat: 'str', self: { type: 'rage', turns: 3 }, desc: '2d12 blow, then Rage (+4 dmg) 3 turns' },
+    spell: { name: 'War Cry', mp: 4, target: 'party', party: { type: 'inspired', turns: 3 }, desc: 'All allies Inspired (+3 hit & dmg)' },
+    heal: [1, 6] },
+  bard: { name: 'Bard', icon: '🎻', color: '#e67e22', hp: 34, ac: 1, base: { spd: 4, str: 2, eng: 4, lck: 5, res: 2 }, desc: 'Music magic, buffs and heals the team.',
+    atk: { name: 'Rapier', dice: [1, 8], range: 1, stat: 'lck' },
+    ability: { name: 'Song of Rest', mp: 5, target: 'party', partyHeal: [2, 6], party: { type: 'inspired', turns: 2 }, desc: 'Heal all allies 2d6 + Inspire' },
+    spell: { name: 'Vicious Mockery', mp: 3, dice: [2, 6], range: 5, stat: 'eng', auto: true, effect: { type: 'blur', turns: [2, 3], chance: 1 }, desc: '2d6 psychic, dragon misses more' },
+    heal: [1, 8] },
+  cleric: { name: 'Cleric', icon: '✨', color: '#f1c40f', hp: 38, ac: 2, base: { spd: 2, str: 3, eng: 6, lck: 3, res: 4 }, desc: 'Holy healer. Best healing in the game.',
+    atk: { name: 'Mace', dice: [1, 8], range: 1, stat: 'str' },
+    ability: { name: 'Mass Heal', mp: 6, target: 'party', partyHeal: [2, 8], cleanse: true, desc: 'Heal all allies 2d8 + remove bad effects' },
+    spell: { name: 'Sacred Flame', mp: 4, dice: [2, 8], range: 5, stat: 'eng', auto: true, desc: '2d8 holy fire, never misses' },
+    heal: [2, 8], healer: true },
+  druid: { name: 'Druid', icon: '🌿', color: '#27ae60', hp: 36, ac: 1, base: { spd: 3, str: 2, eng: 6, lck: 3, res: 4 }, desc: 'Nature magic, roots dragons, bear form.',
+    atk: { name: 'Quarterstaff', dice: [1, 6], range: 1, stat: 'str' },
+    ability: { name: 'Bear Form', mp: 5, target: 'self', shield: 20, self: { type: 'rage', turns: 3 }, desc: 'Gain 20 shield and +4 dmg 3 turns' },
+    spell: { name: 'Thorn Whip', mp: 3, dice: [1, 10], range: 4, stat: 'eng', effect: { type: 'root', turns: [2, 2], chance: 0.8 }, desc: '1d10 and roots the dragon in place' },
+    heal: [2, 6], healer: true },
+  fighter: { name: 'Fighter', icon: '⚔️', color: '#7f8c8d', hp: 44, ac: 3, base: { spd: 3, str: 6, eng: 1, lck: 3, res: 4 }, desc: 'Master of weapons & armor.',
+    atk: { name: 'Longsword', dice: [1, 10], range: 1, stat: 'str' },
+    ability: { name: 'Action Surge', mp: 4, dice: [1, 10], hits: 2, range: 1, stat: 'str', desc: 'Attack twice' },
+    spell: { name: 'Second Wind', mp: 3, target: 'self', selfHeal: [2, 10], shield: 6, desc: 'Heal 2d10 + 6 shield' },
+    heal: [1, 6] },
+  monk: { name: 'Monk', icon: '🥋', color: '#d35400', hp: 38, ac: 3, base: { spd: 7, str: 3, eng: 3, lck: 3, res: 1 }, desc: 'Fast martial artist, stuns foes.',
+    atk: { name: 'Unarmed Strike', dice: [1, 8], range: 1, stat: 'spd' },
+    ability: { name: 'Flurry of Blows', mp: 3, dice: [1, 6], hits: 3, range: 1, stat: 'spd', desc: '3 quick hits of 1d6' },
+    spell: { name: 'Stunning Strike', mp: 4, dice: [1, 8], range: 1, stat: 'spd', effect: { type: 'stun', turns: [1, 1], chance: 0.65 }, desc: '1d8 + 65% stun' },
+    heal: [1, 6] },
+  paladin: { name: 'Paladin', icon: '🛡️', color: '#ecf0f1', hp: 44, ac: 3, base: { spd: 2, str: 5, eng: 3, lck: 2, res: 5 }, desc: 'Holy knight: smites and protects.',
+    atk: { name: 'Warhammer', dice: [1, 10], range: 1, stat: 'str' },
+    ability: { name: 'Divine Smite', mp: 5, dice: [3, 8], range: 1, stat: 'str', desc: '3d8 radiant smite' },
+    spell: { name: 'Aura of Protection', mp: 4, target: 'party', shield: 10, desc: 'All allies gain 10 shield' },
+    heal: [2, 8], healer: true },
+  ranger: { name: 'Ranger', icon: '🏹', color: '#16a085', hp: 38, ac: 2, base: { spd: 5, str: 3, eng: 2, lck: 5, res: 2 }, desc: 'Long-range archer & hunter.',
+    atk: { name: 'Longbow', dice: [1, 8], range: 6, stat: 'lck' },
+    ability: { name: 'Volley', mp: 5, dice: [1, 10], range: 6, aoe: 1, stat: 'lck', desc: 'Arrows hit all dragons near target' },
+    spell: { name: "Hunter's Mark", mp: 3, dice: [1, 4], range: 6, auto: true, effect: { type: 'hexed', turns: [4, 4], chance: 1 }, desc: 'Marked dragon takes +1d6 per hit' },
+    heal: [1, 8] },
+  rogue: { name: 'Rogue', icon: '🗡️', color: '#2c3e50', hp: 34, ac: 3, base: { spd: 6, str: 3, eng: 2, lck: 6, res: 1 }, desc: 'Sneaky, huge sneak-attack damage.',
+    atk: { name: 'Twin Daggers', dice: [1, 6], hits: 2, range: 1, stat: 'lck' },
+    ability: { name: 'Sneak Attack', mp: 4, dice: [4, 6], range: 1, stat: 'lck', desc: '4d6 sneak attack' },
+    spell: { name: 'Smoke Bomb', mp: 3, target: 'self', self: { type: 'camo', turns: 2 }, desc: 'Hide: dragons miss you 50% for 2 turns' },
+    heal: [1, 6] },
+  sorcerer: { name: 'Sorcerer', icon: '🔥', color: '#e74c3c', hp: 30, ac: 0, base: { spd: 3, str: 1, eng: 7, lck: 4, res: 2 }, desc: 'Born with wild, explosive magic.',
+    atk: { name: 'Fire Bolt', dice: [1, 10], range: 5, stat: 'eng' },
+    ability: { name: 'Chaos Bolt', mp: 4, dice: [2, 8], range: 6, stat: 'eng', effect: { type: 'random', turns: [2, 3], chance: 0.7 }, desc: '2d8 + random effect' },
+    spell: { name: 'Fireball', mp: 6, dice: [3, 6], range: 6, aoe: 1, stat: 'eng', auto: true, effect: { type: 'burn', turns: [2, 3], chance: 0.6 }, desc: '3d6 explosion around target, burns' },
+    heal: [1, 6] },
+  warlock: { name: 'Warlock', icon: '🔮', color: '#8e44ad', hp: 32, ac: 1, base: { spd: 3, str: 1, eng: 6, lck: 4, res: 3 }, desc: 'Pact magic: curses and blasts.',
+    atk: { name: 'Eldritch Blast', dice: [1, 10], range: 6, stat: 'eng' },
+    ability: { name: 'Hex', mp: 3, dice: [1, 6], range: 6, auto: true, effect: { type: 'hexed', turns: [4, 4], chance: 1 }, desc: 'Curse: dragon takes +1d6 per hit' },
+    spell: { name: 'Hunger of Hadar', mp: 6, dice: [2, 6], range: 6, aoe: 1, auto: true, effect: { type: 'blur', turns: [2, 2], chance: 1 }, desc: 'Darkness: 2d6 area + blind' },
+    heal: [1, 6] },
+  wizard: { name: 'Wizard', icon: '🧙', color: '#3498db', hp: 30, ac: 0, base: { spd: 3, str: 1, eng: 8, lck: 3, res: 2 }, desc: 'Scholar of powerful spells.',
+    atk: { name: 'Ray of Frost', dice: [1, 8], range: 5, stat: 'eng', effect: { type: 'slow', turns: [2, 2], chance: 0.5 } },
+    ability: { name: 'Magic Missile', mp: 4, dice: [1, 4], flat: 2, hits: 3, range: 7, auto: true, stat: 'eng', desc: '3 darts that never miss' },
+    spell: { name: 'Ice Storm', mp: 7, dice: [2, 8], range: 6, aoe: 1, stat: 'eng', auto: true, effect: { type: 'freeze', turns: [1, 1], chance: 0.4 }, desc: '2d8 area, may freeze' },
+    heal: [1, 6] },
+  knight: { name: 'Knight', icon: '🏰', color: '#95a5a6', hp: 48, ac: 4, base: { spd: 2, str: 5, eng: 2, lck: 2, res: 6 }, desc: 'Heavy armor, protects the team.', extra: true,
+    atk: { name: 'Lance Thrust', dice: [1, 10], range: 2, stat: 'str' },
+    ability: { name: 'Shield Bash', mp: 4, dice: [2, 6], range: 1, stat: 'str', effect: { type: 'stun', turns: [1, 1], chance: 0.6 }, desc: '2d6 + 60% stun' },
+    spell: { name: 'Rally Banner', mp: 5, target: 'party', shield: 12, party: { type: 'inspired', turns: 2 }, desc: 'All allies: 12 shield + Inspired' },
+    heal: [1, 8] },
+  samurai: { name: 'Samurai', icon: '🎌', color: '#b03a2e', hp: 42, ac: 3, base: { spd: 5, str: 6, eng: 2, lck: 4, res: 2 }, desc: 'Master swordsman, deadly precise cuts.', extra: true,
+    atk: { name: 'Katana', dice: [1, 10], range: 1, stat: 'str' },
+    ability: { name: 'Iaido Strike', mp: 5, dice: [3, 8], range: 1, stat: 'str', effect: { type: 'bleed', turns: [3, 3], chance: 0.7 }, desc: '3d8 lightning draw + bleed' },
+    spell: { name: 'Focus', mp: 3, target: 'self', self: { type: 'inspired', turns: 3 }, shield: 8, desc: 'Inspired 3 turns + 8 shield' },
+    heal: [1, 6] },
+  ninja: { name: 'Ninja', icon: '🥷', color: '#1c2833', hp: 34, ac: 4, base: { spd: 8, str: 3, eng: 3, lck: 5, res: 1 }, desc: 'Super fast shadow fighter.', extra: true,
+    atk: { name: 'Shuriken', dice: [1, 6], hits: 2, range: 4, stat: 'spd' },
+    ability: { name: 'Shadow Strike', mp: 4, dice: [3, 6], range: 1, stat: 'spd', auto: true, desc: '3d6 strike that never misses' },
+    spell: { name: 'Vanish', mp: 3, target: 'self', self: { type: 'camo', turns: 2 }, desc: 'Disappear: 50% dodge 2 turns' },
+    heal: [1, 6] },
+  pirate: { name: 'Pirate', icon: '🏴‍☠️', color: '#784212', hp: 40, ac: 2, base: { spd: 4, str: 4, eng: 2, lck: 6, res: 2 }, desc: 'Lucky swashbuckler with a flintlock.', extra: true,
+    atk: { name: 'Cutlass', dice: [1, 8], range: 1, stat: 'lck' },
+    ability: { name: 'Flintlock Blast', mp: 4, dice: [2, 10], range: 5, stat: 'lck', desc: '2d10 pistol shot' },
+    spell: { name: 'Grog Toast', mp: 4, target: 'party', partyHeal: [1, 8], party: { type: 'inspired', turns: 2 }, desc: 'Team heals 1d8 + Inspired' },
+    heal: [1, 8] },
+  shaman: { name: 'Shaman', icon: '🪶', color: '#1e8449', hp: 36, ac: 1, base: { spd: 3, str: 2, eng: 6, lck: 4, res: 3 }, desc: 'Spirit magic: totems, lightning and healing.', extra: true,
+    atk: { name: 'Spirit Bolt', dice: [1, 8], range: 5, stat: 'eng' },
+    ability: { name: 'Chain Lightning', mp: 5, dice: [2, 8], range: 5, aoe: 1, stat: 'eng', auto: true, effect: { type: 'stun', turns: [1, 1], chance: 0.3 }, desc: 'Lightning jumps around the target' },
+    spell: { name: 'Healing Totem', mp: 5, target: 'party', partyHeal: [2, 6], cleanse: true, desc: 'Team heals 2d6 + cleansed' },
+    heal: [2, 6], healer: true },
+  alchemist: { name: 'Alchemist', icon: '⚗️', color: '#16a085', hp: 34, ac: 1, base: { spd: 3, str: 2, eng: 6, lck: 5, res: 2 }, desc: 'Throws potions: acid, fire and healing.', extra: true,
+    atk: { name: 'Acid Flask', dice: [1, 8], range: 4, stat: 'eng', effect: { type: 'melt', turns: [2, 2], chance: 0.4 } },
+    ability: { name: 'Explosive Brew', mp: 5, dice: [3, 6], range: 5, aoe: 1, stat: 'eng', auto: true, effect: { type: 'burn', turns: [2, 3], chance: 0.6 }, desc: 'Fiery area blast' },
+    spell: { name: 'Elixir Rain', mp: 5, target: 'party', partyHeal: [2, 8], desc: 'Team heals 2d8' },
+    heal: [2, 6], healer: true },
+  gunslinger: { name: 'Gunslinger', icon: '🤠', color: '#a04000', hp: 36, ac: 2, base: { spd: 6, str: 2, eng: 2, lck: 7, res: 1 }, desc: 'Quick-draw sharpshooter.', extra: true,
+    atk: { name: 'Revolver', dice: [1, 10], range: 6, stat: 'lck' },
+    ability: { name: 'Fan the Hammer', mp: 4, dice: [1, 8], hits: 3, range: 5, stat: 'lck', desc: '3 fast shots' },
+    spell: { name: 'Trick Shot', mp: 4, dice: [2, 8], range: 7, auto: true, effect: { type: 'blur', turns: [2, 2], chance: 1 }, desc: 'Ricochet that never misses + blind' },
+    heal: [1, 6] },
+  beastmaster: { name: 'Beast Master', icon: '🦁', color: '#ca6f1e', hp: 40, ac: 2, base: { spd: 4, str: 4, eng: 3, lck: 4, res: 3 }, desc: 'Fights with wild animals (pets are stronger!).', extra: true,
+    atk: { name: 'Whip', dice: [1, 8], range: 2, stat: 'str' },
+    ability: { name: 'Wolf Pack', mp: 5, dice: [1, 8], hits: 3, range: 4, stat: 'str', desc: '3 wolves bite the target' },
+    spell: { name: 'Bear Hug', mp: 4, target: 'self', shield: 18, desc: 'Your bear shields you (18)' },
+    heal: [1, 8] },
+  chronomancer: { name: 'Chronomancer', icon: '⏳', color: '#5b2c6f', hp: 32, ac: 1, base: { spd: 5, str: 1, eng: 7, lck: 4, res: 2 }, desc: 'Time magic: freezes and speeds up time.', extra: true,
+    atk: { name: 'Time Bolt', dice: [1, 10], range: 5, stat: 'eng' },
+    ability: { name: 'Time Stop', mp: 6, dice: [2, 6], range: 5, stat: 'eng', auto: true, effect: { type: 'freeze', turns: [1, 2], chance: 0.8 }, desc: 'Freezes the target in time' },
+    spell: { name: 'Rewind', mp: 5, target: 'party', partyHeal: [2, 6], cleanse: true, desc: 'Rewind wounds: team heals + cleansed' },
+    heal: [1, 8] },
+  artificer: { name: 'Artificer', icon: '🔧', color: '#a0522d', hp: 36, ac: 2, base: { spd: 3, str: 2, eng: 6, lck: 3, res: 4 }, desc: 'Magic inventor with turrets and gadgets.', extra: true,
+    atk: { name: 'Thunder Cannon', dice: [1, 8], range: 5, stat: 'eng' },
+    ability: { name: 'Flame Turret', mp: 5, dice: [2, 8], range: 5, aoe: 1, stat: 'eng', auto: true, effect: { type: 'burn', turns: [2, 2], chance: 0.5 }, desc: 'Turret sprays fire on an area' },
+    spell: { name: 'Infuse Armor', mp: 4, target: 'party', shield: 8, cleanse: true, desc: 'All allies: 8 shield + remove bad effects' },
+    heal: [1, 8] },
+  vampire: { name: 'Vampire', icon: '🧛', color: '#7b0f1f', hp: 38, ac: 2, base: { spd: 5, str: 5, eng: 3, lck: 2, res: 2 }, desc: 'Drinks dragon blood to heal itself.',
+    atk: { name: 'Bite', dice: [1, 8], range: 1, stat: 'str', lifesteal: 0.5 },
+    ability: { name: 'Blood Drain', mp: 5, dice: [2, 10], range: 1, stat: 'str', lifesteal: 1, desc: '2d10, heals you for all damage' },
+    spell: { name: 'Bat Swarm', mp: 5, dice: [1, 8], range: 4, aoe: 1, auto: true, effect: { type: 'blur', turns: [2, 2], chance: 0.8 }, desc: 'Bats bite & blind an area' },
+    heal: [1, 8] },
+  werewolf: { name: 'Werewolf', icon: '🐺', color: '#6d4c41', hp: 44, ac: 2, base: { spd: 5, str: 6, eng: 1, lck: 2, res: 3 }, desc: 'Savage beast, makes dragons bleed.',
+    atk: { name: 'Claws', dice: [1, 10], range: 1, stat: 'str' },
+    ability: { name: 'Frenzy', mp: 5, dice: [1, 10], hits: 2, range: 1, stat: 'str', effect: { type: 'bleed', turns: [3, 3], chance: 0.8 }, desc: '2 slashes + bleeding' },
+    spell: { name: 'Moon Howl', mp: 3, target: 'party', party: { type: 'inspired', turns: 2 }, self: { type: 'rage', turns: 3 }, desc: 'Inspire allies, you Rage' },
+    heal: [1, 6] },
+  necromancer: { name: 'Necromancer', icon: '💀', color: '#4a235a', hp: 32, ac: 0, base: { spd: 2, str: 1, eng: 7, lck: 3, res: 4 }, desc: 'Dark magic, steals life.',
+    atk: { name: 'Bone Dart', dice: [1, 8], range: 5, stat: 'eng' },
+    ability: { name: 'Life Siphon', mp: 5, dice: [2, 8], range: 5, stat: 'eng', auto: true, lifesteal: 1, desc: '2d8, heals you for it all' },
+    spell: { name: 'Bone Spear', mp: 5, dice: [3, 8], range: 6, stat: 'eng', desc: '3d8 piercing bone' },
+    heal: [1, 8] },
+  dragonslayer: { name: 'Dragonslayer', icon: '🐉', color: '#b7950b', hp: 44, ac: 3, base: { spd: 3, str: 6, eng: 2, lck: 3, res: 3 }, desc: 'Trained only to fight dragons.',
+    atk: { name: 'Dragon Lance', dice: [1, 12], range: 2, stat: 'str' },
+    ability: { name: 'Dragonbane', mp: 6, dice: [3, 10], range: 2, stat: 'str', desc: '3d10 dragon-killing strike' },
+    spell: { name: 'Scale Shield', mp: 3, target: 'self', shield: 15, cleanse: true, desc: '15 shield + remove bad effects' },
+    heal: [1, 6] },
+};
+
+const PHB_CLASSES = ['barbarian', 'bard', 'cleric', 'druid', 'fighter', 'monk', 'paladin', 'ranger', 'rogue', 'sorcerer', 'warlock', 'wizard'];
+
+// Status effects: dot = damage each turn, skip = lose turn
+const STATUS = {
+  burn: { icon: '🔥', name: 'Burning', dot: 4, bad: true },
+  freeze: { icon: '❄️', name: 'Frozen', skip: true, bad: true },
+  stun: { icon: '💫', name: 'Stunned', skip: true, bad: true },
+  poison: { icon: '☠️', name: 'Poisoned', dot: 3, bad: true },
+  bleed: { icon: '🩸', name: 'Bleeding', dot: 3, bad: true },
+  melt: { icon: '🧪', name: 'Acid', dot: 5, bad: true },
+  root: { icon: '🌱', name: 'Rooted (no walking)', bad: true },
+  slow: { icon: '🐌', name: 'Slowed (half walk)', bad: true },
+  blur: { icon: '🌫️', name: 'Blurred (miss more)', bad: true },
+  inspired: { icon: '🎵', name: 'Inspired (+3 hit/dmg)' },
+  rage: { icon: '😡', name: 'Rage (+4 dmg)' },
+  hexed: { icon: '🔮', name: 'Hexed (+1d6 dmg taken)', bad: true },
+  camo: { icon: '👻', name: 'Hidden (50% dodge)' },
+  haste: { icon: '💨', name: 'Speedy (+3 walk, +15% dodge)' },
+  mighty: { icon: '💪', name: 'Strong (+5 damage)' },
+  tough: { icon: '🪨', name: 'Tough (take 4 less damage)' },
+};
+
+// Dragon tribes. a1 = 3d6+2 (5-20), a2 = 2d6-2 (0-10) + status for 2-5 turns
+const TRIBES = {
+  sky:   { name: 'SkyWing', el: 'Fire', body: '#c9341c', belly: '#f2a33a', wing: '#ff6b2d', fx: 'fire', style: 'hover', move: 4, ac: 12, fly: true,
+           a1: { name: 'Talon Swipe', range: 1 }, a2: { name: 'Fire Breath', range: 3, status: 'burn' },
+           desc: 'Aggressive flyer. Swoops in fast and burns you. In the desert it hides fire traps (burn 5-10 rounds)!' },
+  ice:   { name: 'IceWing', el: 'Ice', body: '#bfe6ff', belly: '#ffffff', wing: '#8fd3ff', fx: 'ice', style: 'shimmer', move: 3, ac: 13,
+           a1: { name: 'Serrated Claws', range: 1 }, a2: { name: 'Frost Breath', range: 3, status: 'freeze' },
+           desc: 'Cold & patient. Frost breath FREEZES you (lose 2-5 turns).' },
+  sea:   { name: 'SeaWing', el: 'Water', body: '#1f6fb2', belly: '#35d0c0', wing: '#2a9df4', fx: 'water', style: 'sway', move: 3, ac: 12,
+           a1: { name: 'Tail Slam', range: 1 }, a2: { name: 'Tidal Surge', range: 3, status: 'slow', aoe: 1 },
+           desc: 'Ocean fighter. Tidal Surge hits everyone near the target and slows them.' },
+  sand:  { name: 'SandWing', el: 'Venom', body: '#e5c07b', belly: '#fff1c1', wing: '#d4a24c', fx: 'venom', style: 'tail', move: 3, ac: 12,
+           a1: { name: 'Bite', range: 1 }, a2: { name: 'Venom Barb', range: 2, status: 'poison' },
+           desc: 'Desert hunter with a poison tail barb.' },
+  mud:   { name: 'MudWing', el: 'Earth', body: '#7a5230', belly: '#a77a4b', wing: '#5c3b20', fx: 'mud', style: 'wobble', move: 2, ac: 13,
+           a1: { name: 'Mud Slam', range: 1, status: 'slow', chance: 0.5 }, a2: { name: 'Mud Spray', range: 3, status: 'blur' },
+           desc: 'Tough & slow. Mud makes you SLOWER and BLURS your vision so you miss more. Heals in mud once.' },
+  rain:  { name: 'RainWing', el: 'Acid', body: '#2ecc71', belly: '#f1c40f', wing: '#e84393', fx: 'acid', style: 'rainbow', move: 3, ac: 11,
+           a1: { name: 'Prehensile Tail', range: 1 }, a2: { name: 'Venom Spit', range: 3, status: 'melt' },
+           desc: 'Color-changer. Turns invisible (camouflage) and spits melting acid.' },
+  night: { name: 'NightWing', el: 'Shadow', body: '#1b1b3a', belly: '#2d2d6b', wing: '#111133', fx: 'dark', style: 'fade', move: 3, ac: 13, fly: true,
+           a1: { name: 'Shadow Bite', range: 1 }, a2: { name: 'Shadow Fire', range: 3, status: 'burn' },
+           desc: 'Reads minds to dodge attacks and always hunts the weakest hero.' },
+  silk:  { name: 'SilkWing', el: 'Silk', body: '#f8a5c2', belly: '#fde2ec', wing: '#a29bfe', fx: 'silk', style: 'flutter', move: 3, ac: 11,
+           a1: { name: 'Wing Buffet', range: 1 }, a2: { name: 'Silk Web', range: 3, status: 'root' },
+           desc: 'Four butterfly wings. Shoots silk webs that ROOT you in place.' },
+  hive:  { name: 'HiveWing', el: 'Sting', body: '#f1c40f', belly: '#222222', wing: '#d35400', fx: 'sting', style: 'buzz', move: 3, ac: 12,
+           a1: { name: 'Stinger Strike', range: 1 }, a2: { name: 'Paralyzing Venom', range: 2, status: 'stun' },
+           desc: 'Buzzing and jittery. Paralyzing venom STUNS you.' },
+  leaf:  { name: 'LeafWing', el: 'Plant', body: '#2d8f3c', belly: '#9be564', wing: '#3fae4a', fx: 'leaf', style: 'leafy', move: 3, ac: 12,
+           a1: { name: 'Thorn Tail', range: 1, status: 'poison', chance: 0.4 }, a2: { name: 'Leafspeak Vines', range: 3, status: 'root' },
+           desc: 'Commands plants: vines root you and thorns poison you.' },
+  pearl: { name: 'Pearl', el: 'Pearl', body: '#f4eefa', belly: '#ffd6ea', wing: '#a8e4f0', fx: 'water', style: 'shimmer', move: 4, ac: 14, fly: true, special: true, blink: true,
+           moves: ['m1', 'm2', 'm3', 'm4', 'm5'],
+           m1: { name: 'Pearl Claws', range: 1, dice: [3, 10, 4] },
+           m2: { name: 'Shimmer Beam', range: 4, dice: [2, 8, 2], status: 'blur', turns: [2, 3], aoe: 1 },
+           m3: { name: 'Tidal Crush', range: 2, dice: [3, 8, 2], status: 'slow', turns: [2, 3], aoe: 1 },
+           m4: { name: 'Pearl Prison', range: 4, dice: [2, 6, 2], status: 'root', turns: [2, 2] },
+           m5: { name: 'Riptide Bite', range: 1, dice: [4, 8, 0], status: 'bleed', turns: [2, 3] },
+           a1: { name: 'Pearl Claws', range: 1, dice: [3, 10, 4] }, a2: { name: 'Shimmer Beam', range: 4, status: 'blur', aoe: 1, dice: [2, 8, 2] },
+           desc: 'The undefeated champion of the SkyWing Arena. Her shimmering beam blinds everyone near you.' },
+  darkstalker: { name: 'Darkstalker', el: 'Animus', body: '#1c1530', belly: '#5a3a9a', wing: '#4b2a8a', fx: 'dark', style: 'hover', move: 4, ac: 15, fly: true, special: true, blink: true,
+           moves: ['m1', 'm2', 'm3', 'm4', 'm5'],
+           m1: { name: 'Shadow Claws', range: 1, dice: [3, 10, 5] },
+           m2: { name: 'Animus Lightning', range: 5, dice: [3, 8, 2], status: 'stun', turns: [1, 1] },
+           m3: { name: 'Mind Read', range: 4, dice: [2, 6, 2], status: 'blur', turns: [2, 3], aoe: 1 },
+           m4: { name: 'Darkfire Breath', range: 3, dice: [3, 8, 3], status: 'burn', turns: [2, 3], aoe: 1 },
+           m5: { name: 'Moonlight Curse', range: 4, dice: [2, 8, 2], status: 'hexed', turns: [2, 3] },
+           a1: { name: 'Shadow Claws', range: 1, dice: [3, 10, 5] }, a2: { name: 'Darkfire Breath', range: 3, status: 'burn', aoe: 1, dice: [3, 8, 3] },
+           desc: 'The most powerful NightWing ever. He reads minds, sees the future and does ANIMUS magic.' },
+  magmaw: { name: 'Warden Magmaw', el: 'Lava', body: '#3a1a10', belly: '#ff7b00', wing: '#c0392b', fx: 'fire', style: 'tail', move: 3, ac: 15, special: true,
+           moves: ['m1', 'm2', 'm3', 'm4', 'm5'],
+           m1: { name: 'Magma Claws', range: 1, dice: [3, 10, 4], status: 'burn', turns: [2, 2], chance: 0.5 },
+           m2: { name: 'Lava Spit', range: 4, dice: [2, 8, 3], status: 'burn', turns: [2, 3] },
+           m3: { name: 'Eruption', range: 3, dice: [3, 8, 2], aoe: 1 },
+           m4: { name: 'Prison Chains', range: 3, dice: [2, 6, 2], status: 'root', turns: [2, 2] },
+           m5: { name: 'Obsidian Tail', range: 1, dice: [4, 8, 2], status: 'stun', turns: [1, 1], chance: 0.4 },
+           a1: { name: 'Magma Claws', range: 1, dice: [3, 10, 4] }, a2: { name: 'Lava Spit', range: 4, status: 'burn', dice: [2, 8, 3] },
+           desc: 'The warden of the Volcano Prison. Made of living lava. When he gets angry, the volcano ERUPTS.' },
+  leviathan: { name: 'The Leviathan', el: 'Deep Sea', body: '#0e3b4a', belly: '#5ff2d0', wing: '#1a7a8a', fx: 'water', style: 'sway', move: 4, ac: 15, special: true, blink: true,
+           moves: ['m1', 'm2', 'm3', 'm4', 'm5'],
+           m1: { name: 'Crushing Coils', range: 1, dice: [3, 10, 4], status: 'root', turns: [1, 2] },
+           m2: { name: 'Whirlpool', range: 4, dice: [2, 8, 2], status: 'slow', turns: [2, 3], aoe: 1 },
+           m3: { name: 'Electric Shock', range: 3, dice: [3, 8, 2], status: 'stun', turns: [1, 1], chance: 0.5 },
+           m4: { name: 'Ink Cloud', range: 4, dice: [2, 6, 2], status: 'blur', turns: [2, 3], aoe: 1 },
+           m5: { name: 'Abyss Bite', range: 1, dice: [4, 8, 2], status: 'bleed', turns: [2, 3] },
+           a1: { name: 'Crushing Coils', range: 1, dice: [3, 10, 4] }, a2: { name: 'Whirlpool', range: 4, status: 'slow', aoe: 1, dice: [2, 8, 2] },
+           desc: 'A giant electric sea serpent from the deepest trench. It captured the SeaWing prince!' },
+};
+// dragons you can pick in the Dragon Arena (special bosses are left out)
+const ARENA_TRIBES = Object.keys(TRIBES).filter(k => !TRIBES[k].special);
+
+// ================= WORLD =================
+// Each dragon map has ONE home tribe: dragons only appear where they come from.
+// start = enemies at the start, kills = defeats needed before the exit opens,
+// every = a new enemy appears every N rounds (anywhere), exit = tile you must walk to.
+const MAPS = [
+  { key: 'ship', type: 'dragon', name: 'The Storm Galleon', tribe: 'sea', icon: '🚢', stages: [
+    { name: 'Deck 1 — Lower Hold', start: 1, kills: 2, every: 3, exit: [11, 4], exitIcon: '🪜' },
+    { name: 'Deck 2 — Gun Deck', start: 2, kills: 3, every: 3, exit: [11, 4], exitIcon: '🪜' },
+    { name: 'Deck 3 — Top Deck: the SeaWing Queen', start: 1, every: 3, queen: true } ] },
+  { key: 'pond', type: 'dragon', name: 'The Muddy Pond', tribe: 'mud', icon: '🟤', stages: [
+    { name: 'Reed Marsh', start: 1, kills: 3, every: 3, exit: [13, 7], exitIcon: '➡️' },
+    { name: 'The Mud Wallow', start: 2, kills: 3, every: 3, exit: [7, 0], exitIcon: '⬆️' },
+    { name: 'The Sinking Bog', start: 2, kills: 4, every: 2, exit: [13, 4], exitIcon: '➡️' },
+    { name: "The Queen's Nest: the MudWing Queen", start: 1, every: 3, queen: true } ] },
+  { key: 'village', type: 'village', name: 'Peaceful Village', icon: '🏘️', stages: [
+    { name: 'Peaceful Village', exit: [13, 4], exitIcon: '🏜️' } ] },
+  { key: 'desert', type: 'dragon', name: 'The Scorching Desert', tribe: 'sky', icon: '🏜️', stages: [
+    { name: 'Burning Dunes', tribes: ['sand', 'sky'], start: 1, kills: 3, every: 3, exit: [7, 8], exitIcon: '⬇️' },
+    { name: 'Canyon of Traps', tribes: ['sky', 'sand'], start: 2, kills: 4, every: 2, exit: [13, 1], exitIcon: '➡️' },
+    { name: 'Quicksand Valley', tribes: ['sand', 'sky'], start: 2, kills: 4, every: 2, exit: [13, 4], exitIcon: '➡️' },
+    { name: 'Sky Fortress Ruins: the SkyWing Queen', start: 1, every: 3, queen: true } ] },
+  { key: 'forest', type: 'dragon', name: 'The Wild Forest', tribe: 'rain', icon: '🌲', stages: [
+    { name: 'Rainforest Canopy', tribes: ['rain', 'leaf'], start: 2, kills: 4, every: 3, exit: [13, 4], exitIcon: '➡️' },
+    { name: 'Silk & Hive Grove', tribes: ['silk', 'hive'], start: 2, kills: 4, every: 2, exit: [7, 0], exitIcon: '⬆️' },
+    { name: 'Mushroom Marsh', tribes: ['leaf', 'rain', 'silk'], start: 2, kills: 4, every: 2, exit: [13, 7], exitIcon: '➡️' },
+    { name: 'The Frozen Hollow', tribes: ['ice', 'leaf', 'rain', 'silk', 'hive'], start: 2, kills: 5, every: 2, exit: [13, 4], exitIcon: '🏰' } ] },
+  { key: 'stronghold', type: 'dragon', name: 'The Stronghold', tribe: 'night', icon: '🏰', stages: [
+    { name: 'Stronghold Gate', start: 2, kills: 4, every: 2, exit: [13, 4], exitIcon: '🚪' },
+    { name: 'The Night Bridge', start: 2, kills: 4, every: 2, exit: [13, 4], exitIcon: '🚪' },
+    { name: 'The Time Vault', start: 1, every: 3, boss: 'NightWing Timekeeper' } ] },
+  { key: 'school', type: 'school', name: 'Yorkson Creek Middle School', icon: '🏫', stages: [
+    { name: 'Floor 1', floor: 1, doors: 1 }, { name: 'Floor 2', floor: 2, doors: 1 }, { name: 'Floor 3', floor: 3, doors: 2 },
+    { name: 'Floor 4', floor: 4, doors: 2 }, { name: 'Floor 5 — Dorm', floor: 5, doors: 2, bed: true } ] },
+  { key: 'arena', type: 'dragon', name: 'The SkyWing Arena (another timeline)', tribe: 'sky', icon: '🏟️', noGear: true, stages: [
+    { name: 'Prisoner Fight 1', prisoner: 'ice' }, { name: 'Prisoner Fight 2', prisoner: 'sand' },
+    { name: 'Prisoner Fight 3', prisoner: 'rain' }, { name: 'Prisoner Fight 4', prisoner: 'hive' },
+    { name: 'Champion Fight: PEARL', boss: 'Pearl', bossTribe: 'pearl', final: true } ] },
+  { key: 'tower', type: 'dragon', name: "The Queens' Tower", tribe: 'sky', icon: '🗼', epilogue: true,
+    stages: Array.from({ length: 15 }, (_, i) => ({ name: `Floor ${i + 1} of 15`, towerFloor: i + 1, start: 2, kills: 2,
+      tribes: [ARENA_TRIBES[i % ARENA_TRIBES.length], ARENA_TRIBES[(i + 4) % ARENA_TRIBES.length]], exit: [13, 4], exitIcon: i < 14 ? '🪜' : '👑' })) },
+  { key: 'battlefield', type: 'dragon', name: 'The Last Stand', tribe: 'sky', icon: '⚔️', epilogue: true, stages: [
+    { name: 'The Last Stand: ALL THE QUEENS', allQueens: ['sea', 'mud', 'sky', 'sand', 'ice'] } ] },
+  { key: 'darkpeak', type: 'dragon', name: "Darkstalker's Peak", tribe: 'night', icon: '🌑', epilogue: true, stages: [
+    { name: 'Moonlit Slopes', tribes: ['night', 'ice'], start: 2, kills: 4, every: 2, exit: [13, 4], exitIcon: '⛰️' },
+    { name: 'The Scroll Vault', tribes: ['night', 'rain', 'sand'], start: 3, kills: 5, every: 2, exit: [13, 4], exitIcon: '🌑' },
+    { name: 'The Peak: DARKSTALKER', boss: 'Darkstalker', bossTribe: 'darkstalker', darkBoss: true } ] },
+  { key: 'volcano', type: 'dragon', name: 'The Volcano Prison', tribe: 'sky', icon: '🌋', epilogue: true, stripGear: true, stages: [
+    { name: 'The Prison Cells', tribes: ['sky', 'sand'], start: 2, kills: 3, every: 2, exit: [13, 4], exitIcon: '🔓' },
+    { name: 'The Lava Bridge — RUN!', tribes: ['sky'], start: 1, kills: 3, every: 2, exit: [13, 4], exitIcon: '🌋', lava: true },
+    { name: "The Warden's Throne: WARDEN MAGMAW", boss: 'Warden Magmaw', bossTribe: 'magmaw', warden: true } ] },
+  { key: 'seakingdom', type: 'dragon', name: 'The Kingdom of the Sea', tribe: 'sea', icon: '🌊', epilogue: true, stages: [
+    { name: 'The Coral Reef', tribes: ['sea'], start: 2, kills: 4, every: 2, exit: [13, 4], exitIcon: '🐚', underwater: true },
+    { name: 'The Sunken Palace', tribes: ['sea', 'ice'], start: 2, kills: 5, every: 2, exit: [13, 4], exitIcon: '🔱', underwater: true },
+    { name: 'The Deep Trench: THE LEVIATHAN', boss: 'The Leviathan', bossTribe: 'leviathan', seaBoss: true, underwater: true } ] },
+  { key: 'school2', skin: 'school', type: 'school', revisit: true, name: 'Back to Yorkson Creek Middle', icon: '🏫', epilogue: true, stages: [
+    { name: 'Floor 1 — The Revenge', floor: 1, doors: 1 },
+    { name: 'Floor 2 — The School Dance', floor: 2, doors: 1, dance: true },
+    { name: 'The Rooftop: MECHA-BRUTUS', floor: 5, doors: 0, boss: 'MECHA-BRUTUS', mecha: true } ] },
+];
+const QUEEN = { hp: 140, ac: 2, pow: 2, guardHp: 50 };
+const TOTAL_QUEENS = MAPS.filter(m => m.stages.some(s => s.queen)).length;
+const SCHOOL_DAYS = 5;
+
+// ================= SCHOOL PEOPLE =================
+// Students are neutral and smart (talk to them for a test hint). Attack them and they fight back!
+// Bullies always attack and chase you. dice = [count, sides, bonus]
+const PEOPLE = {
+  bullyking: { kind: 'bully', boss: true, title: 'BULLY KING', icon: '👑', shirt: '#1b1b1b', move: 4, ac: 15, hp: [170, 200], blink: true, steal: true,
+    moves: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'],
+    m1: { name: 'Mega Noogie', range: 1, dice: [3, 8, 3], status: 'stun', chance: 0.5, turns: [1, 1] },
+    m2: { name: 'Dodgeball Storm', range: 4, dice: [2, 8, 2], aoe: 1 },
+    m3: { name: 'Atomic Wedgie', range: 1, dice: [2, 8, 2], status: 'root', turns: [2, 3] },
+    m4: { name: 'Spitball Barrage', range: 4, dice: [2, 6, 2], status: 'blur', turns: [2, 3] },
+    m5: { name: 'Lunch Money Grab', range: 1, dice: [2, 6, 0], steal: true },
+    m6: { name: 'Detention Doom', range: 4, dice: [2, 8, 0], status: 'slow', turns: [2, 3] },
+    a1: { name: 'Mega Noogie', range: 1, dice: [3, 8, 3], status: 'stun', chance: 0.5, turns: [1, 1] },
+    a2: { name: 'Dodgeball Storm', range: 4, dice: [2, 8, 2], aoe: 1 },
+    desc: 'The leader of ALL the bullies. Attacks TWICE a turn with every bully power, teleports, and calls for backup!' },
+  mechabrutus: { kind: 'bully', boss: true, title: 'MECHA BULLY KING', icon: '🤖', shirt: '#5d6d7e', move: 4, ac: 16, hp: [220, 240], blink: true, steal: true,
+    moves: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'],
+    m1: { name: 'Rocket Punch', range: 1, dice: [3, 10, 4], status: 'stun', chance: 0.4, turns: [1, 1] },
+    m2: { name: 'Dodgeball Cannon', range: 5, dice: [2, 8, 3], aoe: 1 },
+    m3: { name: 'Laser Eyes', range: 5, dice: [3, 6, 2], status: 'blur', turns: [2, 3] },
+    m4: { name: 'Magnet Wedgie', range: 3, dice: [2, 8, 2], status: 'root', turns: [2, 2] },
+    m5: { name: 'Lunch Money Vacuum', range: 2, dice: [2, 6, 2], steal: true },
+    m6: { name: 'Wi-Fi Hack', range: 4, dice: [2, 8, 0], status: 'slow', turns: [2, 3] },
+    a1: { name: 'Rocket Punch', range: 1, dice: [3, 10, 4] }, a2: { name: 'Dodgeball Cannon', range: 5, dice: [2, 8, 3], aoe: 1 },
+    desc: 'Brutus came back… inside a GIANT ROBOT SUIT. Rocket boots, laser eyes and a dodgeball cannon!' },
+  teacher:   { kind: 'student', teacher: true, title: 'Teacher', icon: '🍎', shirt: '#2c3e50', move: 4, ac: 14, hp: [80, 100],
+    a1: { name: 'Ruler Smack', range: 1, dice: [2, 8, 3] }, a2: { name: 'DETENTION!', range: 4, dice: [2, 6, 2], status: 'stun', chance: 0.5, turns: [1, 1] },
+    desc: 'Patrols the hallway and stops bullies. Friendly to you — unless you attack them.' },
+  brainiac:  { kind: 'student', title: 'Brainiac', icon: '🧠', shirt: '#8e44ad', move: 2, ac: 11, hp: [30, 45],
+    a1: { name: 'Textbook Bonk', range: 1, dice: [2, 6, 2] }, a2: { name: 'Big Brain Blast', range: 4, dice: [2, 6, 0], status: 'stun', chance: 0.5, turns: [1, 1] }, desc: 'Super smart. Big Brain Blast can stun you.' },
+  athlete:   { kind: 'student', title: 'Athlete', icon: '🏀', shirt: '#e67e22', move: 5, ac: 13, hp: [40, 55],
+    a1: { name: 'Body Check', range: 1, dice: [3, 6, 0] }, a2: { name: 'Fastball', range: 4, dice: [2, 6, 0], status: 'slow', turns: [2, 3] }, desc: 'Super Sprint: moves 5 tiles a turn.' },
+  artist:    { kind: 'student', title: 'Artist', icon: '🎨', shirt: '#e84393', move: 3, ac: 11, hp: [28, 40],
+    a1: { name: 'Brush Swipe', range: 1, dice: [2, 6, 0] }, a2: { name: 'Paint Splash', range: 3, dice: [1, 8, 0], status: 'blur', turns: [2, 3] }, desc: 'Paint Splash blurs your vision.' },
+  gamer:     { kind: 'student', title: 'Gamer', icon: '🎮', shirt: '#27ae60', move: 3, ac: 12, hp: [30, 45],
+    a1: { name: 'Controller Smack', range: 1, dice: [2, 6, 1] }, a2: { name: 'Combo Chain', range: 2, dice: [4, 4, 0] }, desc: 'Combo Chain hits 4 times.' },
+  musician:  { kind: 'student', title: 'Musician', icon: '🎺', shirt: '#2980b9', move: 3, ac: 11, hp: [28, 40],
+    a1: { name: 'Drumstick Tap', range: 1, dice: [2, 6, 0] }, a2: { name: 'Sonic Note', range: 3, aoe: 1, dice: [1, 8, 0], status: 'stun', chance: 0.3, turns: [1, 1] }, desc: 'Sonic Note hits everyone nearby.' },
+  scientist: { kind: 'student', title: 'Science Kid', icon: '🧪', shirt: '#f1c40f', move: 3, ac: 11, hp: [28, 42],
+    a1: { name: 'Beaker Bash', range: 1, dice: [2, 6, 0] }, a2: { name: 'Volcano Experiment', range: 3, aoe: 1, dice: [2, 6, 0], status: 'burn', turns: [2, 3] }, desc: 'Volcano Experiment burns an area.' },
+  robotics:  { kind: 'student', title: 'Robotics Kid', icon: '🤖', shirt: '#7f8c8d', move: 3, ac: 13, hp: [32, 48], shieldPower: 15,
+    a1: { name: 'Robo Punch', range: 1, dice: [2, 8, 0] }, a2: { name: 'Laser Pointer', range: 5, dice: [2, 6, 0], status: 'blur', turns: [1, 2] }, desc: 'Robo Buddy gives them a shield.' },
+  // ---- bullies ----
+  lockerlord: { kind: 'bully', title: 'Locker Lord', icon: '🚪', shirt: '#922b21', move: 3, ac: 13, hp: [45, 70],
+    a1: { name: 'Shove', range: 1, dice: [3, 6, 2] }, a2: { name: 'Locker Slam', range: 1, dice: [2, 6, 2], status: 'stun', turns: [1, 2] }, desc: 'Slams you into a locker (stun).' },
+  dodgeball:  { kind: 'bully', title: 'Dodgeball Demon', icon: '🔴', shirt: '#cb4335', move: 3, ac: 12, hp: [40, 60],
+    a1: { name: 'Punch', range: 1, dice: [3, 6, 0] }, a2: { name: 'Dodgeball Barrage', range: 5, dice: [3, 6, 0] }, desc: 'Throws dodgeballs from far away.' },
+  wedgie:     { kind: 'bully', title: 'Wedgie Wizard', icon: '🩲', shirt: '#6c3483', move: 4, ac: 12, hp: [40, 60],
+    a1: { name: 'Noogie', range: 1, dice: [3, 6, 0] }, a2: { name: 'Mega Wedgie', range: 1, dice: [2, 6, 0], status: 'root', turns: [2, 3] }, desc: 'Mega Wedgie: you are stuck in place!' },
+  spitball:   { kind: 'bully', title: 'Spitball Sniper', icon: '🎯', shirt: '#1e8449', move: 3, ac: 12, hp: [35, 55],
+    a1: { name: 'Flick', range: 1, dice: [2, 6, 2] }, a2: { name: 'Spitball', range: 6, dice: [2, 6, 0], status: 'blur', turns: [2, 3] }, desc: 'Spitballs blur your vision from far away.' },
+  ghost:      { kind: 'bully', title: 'Rumor Ghost', icon: '👻', shirt: '#566573', move: 3, ac: 13, hp: [35, 55], blink: true,
+    a1: { name: 'Mean Whisper', range: 1, dice: [3, 6, 0] }, a2: { name: 'Spread Rumors', range: 3, aoe: 1, dice: [1, 8, 0], status: 'slow', turns: [2, 3] }, desc: 'Teleports right next to you!' },
+  thief:      { kind: 'bully', title: 'Lunch Thief', icon: '🥪', shirt: '#b7950b', move: 4, ac: 12, hp: [35, 55], steal: true,
+    a1: { name: 'Trip', range: 1, dice: [3, 6, 0] }, a2: { name: 'Steal Lunch', range: 1, dice: [1, 6, 0] }, desc: 'Steals your gold or items!' },
+  monitor:    { kind: 'bully', title: 'Hall Monitor Tyrant', icon: '🚨', shirt: '#2e4053', move: 3, ac: 14, hp: [50, 75],
+    a1: { name: 'Clipboard Whack', range: 1, dice: [3, 6, 2] }, a2: { name: 'Detention Beam', range: 4, dice: [2, 6, 0], status: 'slow', turns: [2, 3] }, desc: 'Detention Beam slows you down!' },
+};
+const STUDENT_TYPES = Object.keys(PEOPLE).filter(k => PEOPLE[k].kind === 'student' && !PEOPLE[k].teacher);
+const TEACHER_NAMES = ['Mr. Hollis', 'Ms. Ortega', 'Mrs. Pemberton', 'Mr. Okafor', 'Ms. Lindqvist', 'Mr. Castellan', 'Mrs. Duvall', 'Ms. Tanaka'];
+const BULLY_TYPES = Object.keys(PEOPLE).filter(k => PEOPLE[k].kind === 'bully' && !PEOPLE[k].boss);
+// all made-up names
+const FIRST_NAMES = ['Alex', 'Jordan', 'Riley', 'Sam', 'Casey', 'Taylor', 'Morgan', 'Jamie', 'Quinn', 'Avery', 'Rowan', 'Skyler', 'Dakota', 'Reese', 'Parker',
+  'Emerson', 'Kai', 'Nova', 'Milo', 'Iris', 'Luca', 'Theo', 'Ivy', 'Owen', 'Hazel', 'Leo', 'Ruby', 'Finn', 'Maya', 'Zara', 'Eli', 'Nico', 'Juno', 'Remy', 'Sage'];
+const BULLY_NAMES = ['Brick', 'Knuckles', 'Smash', 'Vex', 'Grim', 'Tank', 'Spike', 'Rocco', 'Crusher', 'Duke', 'Slick', 'Boulder'];
+const SUBJECTS = ['Math', 'Science', 'Dragon Lore', 'Geography', 'English', 'History'];
+const STUDENT_TIPS = ['Read every answer before you pick!', 'In math, check your work twice.', 'Dragons hatch from eggs, obviously.',
+  'The Pacific is the biggest ocean.', 'Water boils at 100°C at sea level.', 'A noun is a person, place or thing.', 'Bullies hate it when you stick together.'];
+
+// Quiz bank: q, answers, c = index of the correct answer
+const QUESTIONS = {
+  Science: [
+    ['What planet is known as the Red Planet?', ['Venus', 'Mars', 'Jupiter', 'Saturn'], 1],
+    ['What do plants need to make food from sunlight?', ['Photosynthesis', 'Digestion', 'Erosion', 'Gravity'], 0],
+    ['At what temperature does water boil (sea level)?', ['50°C', '90°C', '100°C', '150°C'], 2],
+    ['What gas do humans breathe in to live?', ['Carbon dioxide', 'Oxygen', 'Helium', 'Nitrogen'], 1],
+    ['What is the center of an atom called?', ['Nucleus', 'Electron', 'Shell', 'Cell'], 0],
+    ['Which organ pumps blood around the body?', ['Lungs', 'Brain', 'Heart', 'Liver'], 2],
+    ['What force pulls things down to Earth?', ['Magnetism', 'Friction', 'Gravity', 'Wind'], 2],
+    ['What is H2O?', ['Salt', 'Water', 'Air', 'Gold'], 1],
+    ['Which is the closest star to Earth?', ['The Sun', 'Polaris', 'Sirius', 'The Moon'], 0],
+    ['What do bees make?', ['Milk', 'Silk', 'Honey', 'Wax only'], 2],
+  ],
+  'Dragon Lore': [
+    ['Which tribe lives in the sea in this game?', ['MudWings', 'SeaWings', 'SkyWings', 'IceWings'], 1],
+    ['What does an IceWing breath do?', ['Burns', 'Freezes', 'Poisons', 'Heals'], 1],
+    ['Which dragons turn invisible (camouflage)?', ['RainWings', 'SandWings', 'MudWings', 'SkyWings'], 0],
+    ['MudWing mud makes you…', ['Faster', 'Slower & blurry', 'Invisible', 'Stronger'], 1],
+    ['SkyWings in the desert hide…', ['Gold', 'Fire traps', 'Eggs', 'Water'], 1],
+    ['What do dragons hatch from?', ['Cocoons', 'Eggs', 'Seeds', 'Clouds'], 1],
+    ['Which tribe has a poison tail barb?', ['SandWings', 'SeaWings', 'IceWings', 'SilkWings'], 0],
+    ['How many queens must you defeat for peace?', ['1', '2', '3', '10'], 2],
+  ],
+  Geography: [
+    ['What is the largest ocean?', ['Atlantic', 'Indian', 'Arctic', 'Pacific'], 3],
+    ['What is the capital of Canada?', ['Toronto', 'Vancouver', 'Ottawa', 'Montreal'], 2],
+    ['Which continent is Egypt in?', ['Asia', 'Africa', 'Europe', 'South America'], 1],
+    ['What is the longest river in the world?', ['Nile', 'Amazon', 'Fraser', 'Thames'], 0],
+    ['Which is the biggest country by area?', ['Canada', 'USA', 'Russia', 'China'], 2],
+    ['How many continents are there?', ['5', '6', '7', '8'], 2],
+    ['What is the tallest mountain on Earth?', ['K2', 'Everest', 'Kilimanjaro', 'Denali'], 1],
+    ['Which province is Vancouver in?', ['Alberta', 'Ontario', 'British Columbia', 'Quebec'], 2],
+  ],
+  English: [
+    ['Which word is a noun?', ['Run', 'Happy', 'Dragon', 'Quickly'], 2],
+    ['Which word is a verb?', ['Jump', 'Blue', 'Table', 'Soft'], 0],
+    ['What is the plural of "mouse"?', ['Mouses', 'Mice', 'Meese', 'Mousies'], 1],
+    ['Which is spelled correctly?', ['Recieve', 'Receive', 'Receeve', 'Riceive'], 1],
+    ['What is the opposite of "ancient"?', ['Old', 'Modern', 'Huge', 'Dusty'], 1],
+    ['Which word is an adjective?', ['Slowly', 'Brave', 'Swim', 'Castle'], 1],
+    ['"Their / There / They\'re": ___ going to school.', ['Their', 'There', "They're", 'Thier'], 2],
+  ],
+  History: [
+    ['Who were the first people to live in Canada?', ['Vikings', 'Indigenous peoples', 'Romans', 'Pirates'], 1],
+    ['The pyramids were built in…', ['Egypt', 'France', 'Japan', 'Mexico only'], 0],
+    ['Knights lived mostly in the…', ['Stone Age', 'Middle Ages', 'Space Age', 'Ice Age'], 1],
+    ['What did people use before light bulbs?', ['Phones', 'Candles', 'Lasers', 'TVs'], 1],
+    ['In what year did Canada become a country?', ['1492', '1867', '1967', '2001'], 1],
+    ['Who built castles to protect kingdoms?', ['Kings & lords', 'Astronauts', 'Cowboys', 'Robots'], 0],
+  ],
+};
+
+// ================= GEAR & ITEMS =================
+// Equipment slots: weapon, armor (has durability), offhand (shield or other thing)
+const ITEMS = {
+  potion: { name: 'Healing Potion', icon: '🧪', desc: 'Heal 25 HP (you or an ally)', target: 'ally', price: 20 },
+  mana:   { name: 'Mana Potion', icon: '🔷', desc: '+15 MP', target: 'self', price: 20 },
+  herb:   { name: 'Cleansing Herb', icon: '🌿', desc: 'Removes burn, freeze, poison, blur…', target: 'ally', price: 15 },
+  bomb:   { name: 'Fire Bomb', icon: '💣', desc: 'Throw at an enemy: 3d6 damage (range 5)', target: 'enemy', price: 30 },
+  scale:  { name: 'Dragon Scale', icon: '🐲', desc: 'Gain 15 shield', target: 'self', price: 35 },
+  clover: { name: 'Lucky Clover', icon: '🍀', desc: 'Inspired for 3 turns', target: 'self', price: 25 },
+  elixir: { name: 'Phoenix Elixir', icon: '🪶', desc: 'Revive a fallen ally at 50% HP (or full heal)', target: 'ally', dead: true, price: 80 },
+  repair: { name: 'Repair Kit', icon: '🔧', desc: 'Restore 15 armor durability', target: 'self', price: 25 },
+  ticket: { name: 'Wheel Ticket', icon: '🎟️', desc: 'Spin the Wheel of Fortune for free!', target: 'self', price: 25 },
+  treat:  { name: 'Dragon Treat', icon: '🍖', desc: 'Feed your pet dragon: +1 level (max 5)', target: 'self', price: 40 },
+  egg_guard:  { name: 'Guardian Dragon Egg', icon: '🥚', desc: 'Hatches a Guardian dragon: gives you bonus HP', target: 'self', price: 120, egg: 'guard' },
+  egg_fury:   { name: 'Fury Dragon Egg', icon: '🥚', desc: 'Hatches a Fury dragon: gives you bonus damage', target: 'self', price: 120, egg: 'fury' },
+  egg_battle: { name: 'Battle Dragon Egg', icon: '🥚', desc: 'Hatches a Battle dragon that fights with you', target: 'self', price: 140, egg: 'battle' },
+  // weapons (+dmg to every attack, +hit)
+  w_dagger: { name: 'Iron Dagger', icon: '🗡️', slot: 'weapon', dmg: 2, hit: 1, price: 40, desc: '+2 damage, +1 hit' },
+  w_sword:  { name: 'Steel Sword', icon: '⚔️', slot: 'weapon', dmg: 4, hit: 1, price: 90, desc: '+4 damage, +1 hit' },
+  w_staff:  { name: 'Crystal Staff', icon: '🪄', slot: 'weapon', dmg: 3, hit: 2, mp: 10, price: 100, desc: '+3 damage, +2 hit, +10 max MP' },
+  w_axe:    { name: 'Dragonbone Axe', icon: '🪓', slot: 'weapon', dmg: 6, hit: 0, price: 160, desc: '+6 damage' },
+  w_laser:  { name: 'Laser Sword', icon: '🔆', slot: 'weapon', dmg: 8, hit: 2, price: 300, desc: '+8 damage, +2 hit (from the future!)' },
+  // armor (+armor class, durability goes down when you get hit)
+  a_cloth:  { name: 'Cloth Tunic', icon: '👕', slot: 'armor', ac: 1, dur: 12, price: 10, desc: '+1 armor' },
+  a_leather:{ name: 'Leather Armor', icon: '🦺', slot: 'armor', ac: 2, dur: 20, price: 50, desc: '+2 armor' },
+  a_chain:  { name: 'Chain Mail', icon: '⛓️', slot: 'armor', ac: 4, dur: 30, price: 110, desc: '+4 armor' },
+  a_scale:  { name: 'Dragon Scale Mail', icon: '🧥', slot: 'armor', ac: 6, dur: 40, price: 200, desc: '+6 armor' },
+  // off-hand
+  o_shield: { name: 'Wooden Shield', icon: '🛡️', slot: 'offhand', ac: 2, block: 0.15, price: 40, desc: '+2 armor, 15% block (half damage)' },
+  o_tower:  { name: 'Tower Shield', icon: '🔰', slot: 'offhand', ac: 3, block: 0.25, price: 100, desc: '+3 armor, 25% block' },
+  o_torch:  { name: 'Torch', icon: '🔥', slot: 'offhand', burn: 0.25, price: 30, desc: 'Your hits may set enemies on fire' },
+  o_tome:   { name: 'Spell Tome', icon: '📕', slot: 'offhand', spell: 3, price: 80, desc: '+3 damage on Energy attacks' },
+  o_charm:  { name: 'Lucky Charm', icon: '🧿', slot: 'offhand', hit: 3, price: 60, desc: '+3 hit chance' },
+  // pants & boots (they also show on your hero!)
+  p_cloth:   { name: 'Cloth Pants', icon: '👖', slot: 'pants', ac: 1, price: 15, color: '#3b5998', desc: '+1 armor' },
+  p_leather: { name: 'Leather Pants', icon: '👖', slot: 'pants', ac: 2, price: 60, color: '#6b4a2a', desc: '+2 armor' },
+  p_dragon:  { name: 'Dragonhide Pants', icon: '👖', slot: 'pants', ac: 3, hp: 10, price: 150, color: '#2e7d32', desc: '+3 armor, +10 max HP' },
+  b_leather: { name: 'Leather Boots', icon: '👢', slot: 'boots', move: 1, price: 45, color: '#5a3418', desc: '+1 walk distance' },
+  b_iron:    { name: 'Iron Boots', icon: '🥾', slot: 'boots', ac: 2, price: 70, color: '#7f8c8d', desc: '+2 armor' },
+  b_swift:   { name: 'Swift Boots', icon: '👟', slot: 'boots', move: 2, price: 140, color: '#e74c3c', desc: '+2 walk distance' },
+  // food from Chef Gus
+  pie:  { name: 'Berry Pie', icon: '🥧', desc: 'Heal 40 HP (you or an ally)', target: 'ally', price: 30 },
+  stew: { name: 'Dragon Stew', icon: '🍲', desc: 'Heal 15 HP and Inspired for 3 turns', target: 'self', price: 35 },
+  // power potions
+  pot_speed: { name: 'Speed Potion', icon: '💨', desc: 'Speedy for 4 turns: +3 walk and +15% dodge', target: 'self', price: 35, buff: 'haste' },
+  pot_str:   { name: 'Strength Potion', icon: '💪', desc: 'Strong for 4 turns: +5 damage on every hit', target: 'self', price: 35, buff: 'mighty' },
+  pot_res:   { name: 'Resistance Potion', icon: '🪨', desc: 'Tough for 4 turns: take 4 less damage from every hit', target: 'self', price: 35, buff: 'tough' },
+  // crafting materials
+  ore: { name: 'Iron Ore', icon: '⛏️', desc: 'Crafting material (🛠️ Crafting)', mat: true, price: 15 },
+  gem: { name: 'Magic Gem', icon: '💎', desc: 'Crafting material (🛠️ Crafting)', mat: true, price: 30 },
+  // gear you can only CRAFT
+  w_frost:   { name: 'Frost Blade', icon: '❄️', slot: 'weapon', dmg: 7, hit: 3, price: 260, desc: '+7 damage, +3 hit (crafted)' },
+  w_dragon:  { name: 'Dragonfire Blade', icon: '🐉', slot: 'weapon', dmg: 11, hit: 3, price: 500, desc: '+11 damage, +3 hit (crafted)' },
+  o_crown:   { name: 'Sea Crown', icon: '👑', slot: 'offhand', ac: 3, hit: 3, spell: 3, price: 400, desc: '+3 armor, +3 hit, +3 Energy damage (the SeaWing treasure)' },
+  a_crystal: { name: 'Crystal Armor', icon: '💠', slot: 'armor', ac: 7, dur: 55, price: 320, desc: '+7 armor (crafted)' },
+};
+// 🛠️ CRAFTING: put items together to make something better
+const CRAFTS = [
+  { out: 'pot_speed', need: { herb: 1, mana: 1 } },
+  { out: 'pot_str', need: { potion: 1, bomb: 1 } },
+  { out: 'pot_res', need: { potion: 1, scale: 1 } },
+  { out: 'elixir', need: { potion: 2, gem: 1 } },
+  { out: 'w_sword', need: { w_dagger: 1, ore: 2 } },
+  { out: 'o_tower', need: { o_shield: 1, ore: 2 } },
+  { out: 'b_swift', need: { b_leather: 1, gem: 1 } },
+  { out: 'w_frost', need: { w_sword: 1, gem: 2, ore: 1 } },
+  { out: 'a_crystal', need: { a_chain: 1, gem: 2, ore: 2 } },
+  { out: 'w_dragon', need: { w_axe: 1, scale: 2, gem: 2 } },
+];
+const EMOTES = ['👋', '😂', '😡', '😮', '👍', '😎', '💪', 'GG'];
+const RIDE_LVL = 3; // your dragon must be this level to ride it
+const iid = e => e ? String(e).split(':')[0] : null;           // inventory entry -> item id ("a_chain:17" -> "a_chain")
+const idur = e => { const p = String(e).split(':'); return p[1] != null ? +p[1] : (ITEMS[p[0]] && ITEMS[p[0]].dur) || 0; };
+const BAGS = { bag_small: { name: 'Leather Backpack', icon: '🎒', price: 60, slots: 5, desc: '+5 inventory slots' },
+               bag_big: { name: "Adventurer's Pack", icon: '🧳', price: 120, slots: 10, desc: '+10 inventory slots' } };
+const START_SLOTS = 10, MAX_SLOTS = 20, START_GOLD = 30;
+const GOLD_PER_KILL = [15, 30], GOLD_PER_QUEEN = 100;
+const CHEST_EXTRA = ['p_cloth', 'p_leather', 'b_leather', 'b_iron', 'pie', 'stew', 'w_sword', 'a_chain', 'b_swift', 'gem', 'gem', 'ore', 'ore', 'pot_speed', 'pot_str', 'pot_res'];
+const LOOT_TABLE = ['pot_speed', 'pot_str', 'pot_res', 'ore', 'gem', 'potion', 'potion', 'potion', 'mana', 'mana', 'herb', 'herb', 'bomb', 'scale', 'clover', 'elixir', 'repair', 'ticket', 'w_dagger', 'o_shield', 'a_leather'];
+
+// ================= PET DRAGONS =================
+const PETS = {
+  guard:  { name: 'Guardian', tribe: 'ice', desc: '+8 max HP per level' },
+  fury:   { name: 'Fury', tribe: 'sky', desc: '+1 damage +1 per level' },
+  battle: { name: 'Battle', tribe: 'night', desc: 'Attacks a nearby enemy every turn (1d6 + 2×level)' },
+};
+const PET_NAMES = ['Ember', 'Frost', 'Shadow', 'Pebble', 'Sparky', 'Nibbles', 'Comet', 'Biscuit', 'Storm', 'Mochi'];
+const PET_MAX = 5;
+
+// ================= VILLAGE =================
+// house = [x, y, roof color] (2x2 building), npc stands at x,y
+const VILLAGE_NPCS = [
+  { role: 'inn', name: 'Innkeeper Rosa', icon: '🛏️', shirt: '#c0392b', x: 2, y: 2, house: [1, 0, '#a0412d'], sign: 'Inn', greet: 'Welcome, heroes! Rest here — healing is free.' },
+  { role: 'store', name: 'Shopkeeper Bram', icon: '🧪', shirt: '#27ae60', x: 5, y: 2, house: [5, 0, '#2e7d4f'], sign: 'General Store', greet: 'Potions, bombs, tickets… I have it all!',
+    goods: ['potion', 'mana', 'herb', 'pot_speed', 'pot_str', 'pot_res', 'bomb', 'scale', 'clover', 'elixir', 'repair', 'ticket', 'ore', 'gem'] },
+  { role: 'bags', name: 'Bag Maker Wren', icon: '🎒', shirt: '#8e44ad', x: 9, y: 2, house: [9, 0, '#6b4c9a'], sign: 'Bag Maker', greet: 'Out of space? My backpacks hold more!', goods: ['bag_small', 'bag_big'] },
+  { role: 'smith', name: 'Blacksmith Hilda', icon: '⚒️', shirt: '#34495e', x: 2, y: 6, house: [1, 7, '#3d6e9e'], sign: 'Blacksmith', greet: 'Weapons, armor, shields — and I fix broken armor!',
+    goods: ['w_dagger', 'w_sword', 'w_staff', 'w_axe', 'a_leather', 'a_chain', 'a_scale', 'o_shield', 'o_tower', 'o_torch', 'o_tome', 'o_charm', 'p_cloth', 'p_leather', 'p_dragon', 'b_leather', 'b_iron', 'b_swift'], repair: true },
+  { role: 'dragon', name: 'Dragon Keeper Ash', icon: '🥚', shirt: '#b9770e', x: 6, y: 6, house: [5, 7, '#b9770e'], sign: 'Dragon Nest', greet: 'Hatch a baby dragon, or let me train yours!',
+    goods: ['egg_guard', 'egg_fury', 'egg_battle', 'treat'], train: true },
+  { role: 'wheel', name: 'Wheel Master Zed', icon: '🎡', shirt: '#d4ac0d', x: 10, y: 6, house: [9, 7, '#d4ac0d'], sign: 'Wheel of Fortune', greet: 'Step right up! 25 gold a spin!', wheel: true },
+  { role: 'trader', name: 'Trader Pip', icon: '💰', shirt: '#16a085', x: 11, y: 3, stall: [11, 2, '#16a085'], sign: 'Sell Stall', greet: 'I buy ANYTHING! Sell me your loot — fair prices!', sellAll: true },
+  { role: 'chef', name: 'Chef Gus', icon: '👨‍🍳', shirt: '#ecf0f1', x: 8, y: 5, stall: [8, 6, '#c0392b'], sign: 'Kitchen', greet: 'Hungry, hero? My cooking fixes everything!', goods: ['pie', 'stew'], hire: 'gus' },
+  { role: 'base', name: 'Your Base', icon: '🏠', shirt: '#d35400', x: 12, y: 5, house: [12, 6, '#d35400'], sign: 'Your Base', greet: 'Home sweet home! Your boss trophies go on the shelf — and you can buy furniture.' },
+];
+const WHEEL_COST = 25;
+const WHEEL = [
+  { label: '50 gold', color: '#f1c40f', gold: 50, w: 3 },
+  { label: '2 Potions', color: '#e74c3c', items: ['potion', 'potion'], w: 3 },
+  { label: 'Dragon Egg!', color: '#9b59b6', egg: true, w: 1 },
+  { label: 'Nothing', color: '#7f8c8d', w: 3 },
+  { label: '150 gold', color: '#f39c12', gold: 150, w: 1 },
+  { label: 'Steel Sword', color: '#3498db', items: ['w_sword'], w: 1 },
+  { label: 'Mana + Herb', color: '#1abc9c', items: ['mana', 'herb'], w: 2 },
+  { label: 'Phoenix Elixir', color: '#e67e22', items: ['elixir'], w: 1 },
+  { label: 'Repair Kit', color: '#95a5a6', items: ['repair'], w: 2 },
+  { label: 'Dragon Treat', color: '#d35400', items: ['treat'], w: 2 },
+];
+
+// ---------- HERO LOOKS (chosen by the player, not the class) ----------
+const LOOK_OPTS = {
+  gender: [['boy', '👦 Boy'], ['girl', '👧 Girl']],
+  skin: ['#ffe0c2', '#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#5c3a1e', '#b8e0b0', '#c9b8f0'],
+  hairColor: ['#1b1b1b', '#5a3825', '#a0522d', '#e8c45c', '#f2f2f2', '#d9433b', '#3b7dd8', '#e05fb4', '#4caf50', '#8e44ad'],
+  hair: [['short', 'Short'], ['spiky', 'Spiky'], ['curly', 'Curly'], ['long', 'Long'], ['ponytail', 'Ponytail'], ['pigtails', 'Pigtails'], ['bun', 'Bun'], ['mohawk', 'Mohawk'], ['bald', 'Bald']],
+  outfit: ['#c0392b', '#e67e22', '#f1c40f', '#27ae60', '#16a085', '#2980b9', '#8e44ad', '#e84393', '#34495e', '#ecf0f1', '#6d4c41', '#111111'],
+  hat: [['none', 'None'], ['wizard', '🧙 Wizard hat'], ['helmet', '⛑️ Helmet'], ['hood', 'Hood'], ['cap', '🧢 Cap'], ['crown', '👑 Crown'], ['bow', '🎀 Bow'], ['horns', '😈 Horns'], ['cat', '🐱 Cat ears']],
+};
+function defaultLook(gender) {
+  return gender === 'girl' ? { gender: 'girl', skin: '#f1c27d', hairColor: '#5a3825', hair: 'ponytail', outfit: '#e84393', hat: 'none' }
+    : { gender: 'boy', skin: '#f1c27d', hairColor: '#1b1b1b', hair: 'short', outfit: '#2980b9', hat: 'none' };
+}
+function cleanLook(l) {
+  const d = defaultLook(l && l.gender === 'girl' ? 'girl' : 'boy'), out = { ...d };
+  if (!l) return out;
+  const ok = (k, v) => LOOK_OPTS[k].some(o => (Array.isArray(o) ? o[0] : o) === v);
+  for (const k in d) if (ok(k, l[k])) out[k] = l[k];
+  if (validDrawn(l.drawn)) out.drawn = l.drawn;
+  return out;
+}
+// 🎨 a hero you drew yourself: a tiny 24x32 PNG picture
+const DRAW_W = 24, DRAW_H = 32;
+function validDrawn(d) { return typeof d === 'string' && d.length < 12000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d);
+}
+
+
+// ---------- harder test questions (later days) ----------
+const HARD_QUESTIONS = {
+  Science: [
+    ['What gas do plants take in from the air?', ['Oxygen', 'Carbon dioxide', 'Helium', 'Nitrogen'], 1],
+    ['What is the center of an atom called?', ['Nucleus', 'Electron', 'Shell', 'Membrane'], 0],
+    ['Which organ pumps blood around your body?', ['Lungs', 'Liver', 'Heart', 'Kidney'], 2],
+    ['What force pulls things toward Earth?', ['Magnetism', 'Friction', 'Gravity', 'Static'], 2],
+    ['What is H2O?', ['Salt', 'Water', 'Air', 'Sugar'], 1],
+    ['What part of the cell holds the DNA?', ['Nucleus', 'Cell wall', 'Ribosome', 'Vacuole'], 0] ],
+  'Dragon Lore': [
+    ['Which tribe can breathe underwater?', ['SkyWings', 'SeaWings', 'SandWings', 'MudWings'], 1],
+    ['Which tribe can change its scale colors?', ['RainWings', 'IceWings', 'NightWings', 'HiveWings'], 0],
+    ['Which tribe has a poison barb on its tail?', ['MudWings', 'SilkWings', 'SandWings', 'LeafWings'], 2],
+    ['Which tribe has four wings?', ['SilkWings', 'SkyWings', 'SeaWings', 'IceWings'], 0],
+    ['Whose frost breath can freeze you solid?', ['RainWings', 'IceWings', 'MudWings', 'SandWings'], 1] ],
+  Geography: [
+    ['What is the longest river in the world?', ['Amazon', 'Nile', 'Mississippi', 'Yangtze'], 1],
+    ['Which is the smallest continent?', ['Europe', 'Antarctica', 'Australia', 'South America'], 2],
+    ['What is the capital of Canada?', ['Toronto', 'Vancouver', 'Montreal', 'Ottawa'], 3],
+    ['Mount Everest is in which mountain range?', ['Alps', 'Andes', 'Himalayas', 'Rockies'], 2],
+    ['Which ocean is the deepest?', ['Atlantic', 'Pacific', 'Indian', 'Arctic'], 1] ],
+  English: [
+    ['Which word is an ADVERB?', ['Quickly', 'Quick', 'Quicken', 'Quickness'], 0],
+    ['What is a simile?', ['A comparison using like or as', 'A rhyme', 'A question', 'A very long word'], 0],
+    ['Which is spelled correctly?', ['Recieve', 'Receive', 'Receeve', 'Riceive'], 1],
+    ['What is the plural of "mouse"?', ['Mouses', 'Mice', 'Mouse', 'Meese'], 1],
+    ['"Their", "there" and "they\'re" are called…', ['Synonyms', 'Antonyms', 'Homophones', 'Verbs'], 2] ],
+  History: [
+    ['Who was the first President of the United States?', ['Abraham Lincoln', 'George Washington', 'Thomas Jefferson', 'John Adams'], 1],
+    ['Which ancient people built the pyramids of Giza?', ['Romans', 'Greeks', 'Egyptians', 'Vikings'], 2],
+    ['In what year did humans first land on the Moon?', ['1959', '1969', '1979', '1989'], 1],
+    ['What wall was built to protect ancient China?', ["Hadrian's Wall", 'The Great Wall', 'Berlin Wall', 'Stone Wall'], 1],
+    ['Who invented the light bulb (most famously)?', ['Thomas Edison', 'Isaac Newton', 'Albert Einstein', 'Galileo'], 0] ],
+};
+
+// ---------- what students and bullies say when you talk to them ----------
+const TALK = {
+  studentPet: ['Whoa, is {pet} a REAL dragon?! Can I pet it?', 'What kind of dragon is {pet}? Does it breathe fire?', 'Does {pet} do homework? Asking for a friend.', 'Where did you get {pet}? I want one so bad!'],
+  studentNoPet: ['Do you have a dragon? Everyone from the past rides dragons, right?', 'You came from the past? Did you see any dragons there?', 'If you had a dragon, I bet it would be the coolest one ever.'],
+  bullyPet: ["Nice lizard, nerd. Bet {pet} can't even fly.", 'Hand over {pet}, or else!', 'Is {pet} supposed to be scary? HA!'],
+  bullyNoPet: ["No dragon? You're even weaker than you look!", "Where's your dragon, time-traveler? Scared?", "Heard you fight dragons. You don't even HAVE one!"],
+  rumorEarly: ['My cousin says something is going to ATTACK the school on Day 4…', 'Did you hear? Something big is coming on Day 4. Something with WINGS.', 'The teachers are whispering about Day 4. Nobody will say why.'],
+  rumorDay4: ["It's Day 4… I saw giant wings outside the window!", 'Something is attacking TODAY! Stay away from the windows!', 'Dragons in the hallway?! I KNEW the rumors were true!'],
+  rumorDay5: ['Tonight feels weird… I hear roaring from the front doors.', 'Whatever attacked yesterday is coming back. I can feel it.', "Don't fall asleep tonight. Please."],
+  bullyRumor: ["Even I'm not messing around on Day 4. Something's coming.", 'Day 4, nerd. Hope your dragon friends are ready.', 'You hear the roaring at night? …Yeah, me neither.'],
+};
+
+
+// ---------- DIFFICULTY ----------
+// hp: enemies are this many times tougher · dmg: enemy damage × · hit: enemy accuracy bonus · reward: XP & gold ×
+// ================= STORY PART 2 =================
+const AIR_MAX = 6; // underwater: turns of air before you start drowning
+// 🤝 companions: friends who join your team (the computer plays them)
+const COMPANIONS = {
+  gus:     { name: 'Chef Gus', cls: 'cleric', weapon: 'w_staff', look: { gender: 'boy', skin: '#e0ac69', hairColor: '#5a3825', hair: 'short', outfit: '#ecf0f1', hat: 'none' }, price: 150,
+             join: '👨‍🍳 Chef Gus takes off his apron and grabs a ladle: "I\'m coming with you! Somebody has to keep you fed AND healed!"' },
+  nova:    { name: 'Nova', cls: 'ranger', weapon: 'w_dagger', look: { gender: 'girl', skin: '#8d5524', hairColor: '#e05fb4', hair: 'ponytail', outfit: '#8e44ad', hat: 'cap' },
+             join: '🏹 Your school friend Nova runs up: "You\'re BACK! The bullies built a robot… I\'m helping you this time!"' },
+  kestrel: { name: 'Kestrel', cls: 'fighter', weapon: 'w_sword', look: { gender: 'girl', skin: '#c68642', hairColor: '#d9433b', hair: 'long', outfit: '#6d4c41', hat: 'helmet' },
+             join: '⛓️ Kestrel, a prisoner you set free, breaks her chains: "You saved me. Now I fight for YOU."' },
+};
+const MAX_COMPANIONS = 3;
+// 📜 villager side quests
+const QUESTS = {
+  lostpet: { giver: 'dragon', icon: '🐣', name: 'The Lost Baby Dragon', text: 'My baby dragon Squeaky ran away! Look for it while you travel — it hides on the battle maps.', done: 'SQUEAKY! You found him! Take this egg as a thank-you!', gold: 150, item: 'egg_battle' },
+  pie:     { giver: 'chef', to: 'inn', icon: '🥧', name: 'Pie Delivery', text: 'Can you bring this warm pie to Innkeeper Rosa? Don\'t eat it!', done: 'A pie from Gus? You\'re the best! Here, take some gold.', gold: 60, item: 'clover' },
+  ore:     { giver: 'smith', icon: '⛏️', name: 'Iron for Hilda', text: 'Bring me 3 Iron Ore and I\'ll make you something special.', done: 'Perfect ore! Here — Swift Boots, made just for you.', gold: 80, item: 'b_swift', need: { ore: 3 } },
+  escort:  { giver: 'bags', icon: '🧒', name: 'Safe Road for Pell', text: 'My little brother Pell is scared to walk home. Beat 6 dragons so the roads are safe!', count: 6, done: 'Pell made it home safe! Have a bigger backpack.', gold: 100, slots: 5 },
+  chests:  { giver: 'wheel', icon: '🧰', name: 'Treasure Hunter', text: 'Open 3 treasure chests out there and I\'ll give you free spins!', count: 3, done: 'A real treasure hunter! 3 free Wheel Tickets!', gold: 50, items: ['ticket', 'ticket', 'ticket'] },
+};
+// 🏆 trophies from bosses (each one gives everyone +3 max HP) and 🛋️ furniture for your base
+const TROPHIES = {
+  sea: ['🔱', 'SeaWing Queen\'s Trident'], mud: ['🟤', 'MudWing Queen\'s Mud Crown'], sky: ['🔥', 'SkyWing Queen\'s Flame'],
+  timekeeper: ['⏳', 'Golden Hourglass'], bullyking: ['🥊', 'Bully King\'s Glove'], pearl: ['🐚', "Pearl's Shell"], allqueens: ['👑', 'Crown of All Queens'],
+  darkstalker: ['🌑', "Darkstalker's Scroll"], warden: ['⛓️', "Warden's Key"], leviathan: ['🐍', 'Leviathan Scale'], mecha: ['🤖', 'Robot Head'],
+};
+const DECOR = {
+  plant:     { icon: '🪴', name: 'Plant', price: 40, hp: 3 },
+  lamp:      { icon: '💡', name: 'Lamp', price: 60, mp: 3 },
+  couch:     { icon: '🛋️', name: 'Comfy Couch', price: 90, hp: 5 },
+  painting:  { icon: '🖼️', name: 'Painting', price: 110, mp: 5 },
+  books:     { icon: '📚', name: 'Bookshelf', price: 150, mp: 8 },
+  fireplace: { icon: '🔥', name: 'Fireplace', price: 170, hp: 8 },
+  aquarium:  { icon: '🐠', name: 'Aquarium', price: 220, hp: 10 },
+  bed:       { icon: '🛏️', name: 'Dragon Bed', price: 260, mp: 10 },
+  statue:    { icon: '🗿', name: 'Dragon Statue', price: 400, hp: 15 },
+};
+// 🔀 story choices — they change what happens and which ending you get
+const CHOICES = {
+  dark: { title: '🌑 Darkstalker is beaten…', text: 'Darkstalker lies on the ground, his magic broken. "Please… spare me. I can change," he whispers.',
+    opts: [{ k: 'spare', good: true, label: '🕊️ Spare him', desc: 'Let him fly away. Maybe he really can change…' },
+           { k: 'finish', label: '⚔️ Take his power', desc: 'Take his scroll of animus magic: +500 gold and 800 XP. His followers will be ANGRY.' }] },
+  prisoners: { title: '⛓️ You beat the Warden!', text: 'The Warden\'s keys jingle on the floor. Other prisoners rattle their cages: "Help us!" But the volcano is shaking…',
+    opts: [{ k: 'free', good: true, label: '🔓 Free the prisoners', desc: 'Open every cage. A brave prisoner named Kestrel joins your team!' },
+           { k: 'alone', label: '🏃 Grab the treasure and run', desc: 'Take the Warden\'s gold (+400 gold, 2 Phoenix Elixirs) and escape alone.' }] },
+  crown: { title: '🌊 Prince Riptide is free!', text: 'The SeaWing prince is safe. He holds out the shining Sea Crown: "It\'s yours if you want it… but my people need it."',
+    opts: [{ k: 'return', good: true, label: '🤝 Let him keep it', desc: 'The SeaWings bless your team: everyone gets +2 to ALL stats.' },
+           { k: 'keep', label: '👑 Keep the Sea Crown', desc: 'Take the 👑 Sea Crown: +3 armor, +3 hit, +3 Energy damage.' }] },
+};
+const ENDINGS = {
+  peace:  { icon: '🕊️', name: 'The Peace Ending', text: 'You spared Darkstalker, freed the prisoners and gave back the Sea Crown. Dragons and humans live together in peace — FOREVER. Everyone remembers you as the kindest hero ever.' },
+  hero:   { icon: '⚔️', name: 'The Hero Ending', text: 'You made some kind choices and some tough ones. The world is safe, the bullies are beaten, and songs are sung about your adventure.' },
+  shadow: { icon: '🌑', name: 'The Shadow Ending', text: 'You took every power for yourself. You are the STRONGEST hero who ever lived… but dragons whisper your name in fear. Is that a happy ending?' },
+};
+function endingOf(ch) { ch = ch || {}; const good = ['dark', 'prisoners', 'crown'].filter(k => (CHOICES[k].opts.find(o => o.k === ch[k]) || {}).good).length; return good >= 3 ? 'peace' : good === 0 ? 'shadow' : 'hero'; }
+// ⏱️ BOSS RUSH: every boss in a row
+const BOSS_RUSH = [['ship', 2], ['pond', 3], ['desert', 3], ['stronghold', 2], ['arena', 4], ['darkpeak', 2], ['volcano', 2], ['seakingdom', 2], ['school2', 2]];
+const RUSH_LVL = 10;
+
+const DIFFICULTY = {
+  noob:       { name: 'Noob',       icon: '🍼', hp: 0.6, dmg: 0.5, hit: -3, reward: 1.5, desc: 'Weak enemies, extra XP & gold. Great for learning!' },
+  normal:     { name: 'Normal',     icon: '⚔️', hp: 1,   dmg: 1,   hit: 0,  reward: 1,   desc: 'The game as it was made.' },
+  pro:        { name: 'Pro',        icon: '🔥', hp: 1.5, dmg: 1.4, hit: 2,  reward: 1,   desc: 'Tougher, smarter, hits harder.' },
+  impossible: { name: 'Impossible', icon: '💀', hp: 2.4, dmg: 2.2, hit: 5,  reward: 0.8, desc: 'Good luck. You will need it.' },
+};
+
+
+// ---------- the Bully King shows up on this school day (Floor 5) ----------
+const BULLY_BOSS_DAY = 3;
+
+// ---------- ABILITIES: two lists, 8 in total, learned by leveling up ----------
+const ABILITY_BOOK = {
+  support: [
+    { k: 'move', icon: '🚶', name: 'Walk', lvl: 1, desc: 'Walk to a blue tile.' },
+    { k: 'heal', icon: '💚', name: 'Heal', lvl: 1, magic: true, desc: 'Magic: heal yourself or a friend within 4 tiles (3 MP).' },
+    { k: 'bandage', icon: '🩹', name: 'Bandage', lvl: 1, desc: 'No magic: wrap your wounds and heal a little (0 MP).' },
+    { k: 'dash', icon: '💨', name: 'Dash', lvl: 3, desc: 'Walk AGAIN this turn (2 MP, uses your action).' },
+    { k: 'groupheal', icon: '💞', name: 'Healing Circle', lvl: 6, magic: true, desc: 'Heal EVERY friend at once (6 MP).' } ],
+  attack: [
+    { k: 'atk', icon: '⚔️', lvl: 1 },
+    { k: 'bolt', icon: '✨', name: 'Arcane Bolt', lvl: 1, magic: true, desc: 'Magic: a glowing bolt, 2d6 + Energy, range 4 (2 MP).' },
+    { k: 'ability', icon: '💥', lvl: 2 },
+    { k: 'spell', icon: '🔮', lvl: 4, magic: true },
+    { k: 'finisher', icon: '☄️', name: 'Finishing Blow', lvl: 8, desc: 'Your strongest move: 4d10 that hits around the target (10 MP).' } ],
+};
+const ALL_ABILITIES = ABILITY_BOOK.support.concat(ABILITY_BOOK.attack);
+function learnLvl(k) { const a = ALL_ABILITIES.find(x => x.k === k); return a ? a.lvl : 1; }
+function knows(p, k, s) { return (s && s.arena) || p.lvl >= learnLvl(k); }
+function abilitySpec(p, kind) {
+  const C = CLASSES[p.cls];
+  if (kind === 'atk') return C.atk;
+  if (kind === 'finisher') return { name: 'Finishing Blow', mp: 10, dice: [4, 10], range: Math.max(2, C.atk.range), aoe: 1, stat: C.atk.stat || 'str', desc: '4d10 that hits around the target' };
+  if (kind === 'bolt') return { name: 'Arcane Bolt', mp: 2, dice: [2, 6], range: 4, stat: 'eng', desc: 'Magic bolt: 2d6 + Energy, range 4' };
+  if (kind === 'bandage') return { name: 'Bandage', mp: 0, target: 'self', selfHeal: [1, 6], desc: 'No magic: heal 1d6 + a bit (0 MP)' };
+  if (kind === 'groupheal') return { name: 'Healing Circle', mp: 6, target: 'party', partyHeal: [C.heal[0] + 1, C.heal[1]], desc: 'Heal every friend at once' };
+  return C[kind];
+}
+function abilityName(p, a) { return a.name || (abilitySpec(p, a.k) || {}).name || a.k; }
+
+// which list a move goes in: Attack or Support, and Magic or No magic
+function abilitySlot(p, k) {
+  const a = ALL_ABILITIES.find(x => x.k === k), sp = abilitySpec(p, k) || {};
+  const support = k === 'move' || k === 'heal' || k === 'dash' || k === 'bandage' || k === 'groupheal' || (sp.target && sp.target !== 'enemy');
+  const magic = k === 'ability' ? (sp.stat === 'eng' || !!sp.partyHeal) : !!(a && a.magic);
+  return (support ? 'sup' : 'atk') + (magic ? 'Magic' : 'Phys');
+}

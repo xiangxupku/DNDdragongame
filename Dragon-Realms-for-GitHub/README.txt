@@ -1,0 +1,111 @@
+DRAGON REALMS D&D
+=================
+
+PLAY ALONE (no Wi-Fi):   double-click  public\index.html   -> Story Mode
+PLAY ONLINE TOGETHER:    double-click  start-server.bat on ONE computer.
+                         It prints an address like  http://192.168.1.5:8080
+                         Everyone on the same Wi-Fi opens that address in a browser.
+                         Host: Online Co-op -> Create Room -> tell friends the 4-letter code.
+                         Friends: Online Co-op -> type the code -> Join Room.
+HERO LOOK:               pick boy or girl, skin, hair, outfit color and hat - any class can look any way.
+DIFFICULTY:              pick Noob / Normal / Pro / Impossible on the main menu.
+WATCH MODE:              main menu -> Watch Mode: a MAXED-OUT bot (Lv 20, every stat 40, best gear) zooms through
+                         the whole game and can attack anywhere on the map. 1x / 2x / 4x speed, cutscenes skipped.
+PVP:                     main menu -> PvP Battle (2+ heroes on one device), or online: Create Room -> tick "PvP mode".
+                         Heroes fight each other in the arena - last hero standing wins!
+ONLINE PVP LOBBY:        run start-server.bat, then main menu -> Online PvP Lobby. You see everyone online.
+                         Click a player to send a challenge; they press Accept or No thanks.
+                         If they accept, the duel starts. After it: Rematch or Back to the PvP lobby.
+                         🤝 Team up: press "Team up" on a player. Two teams can fight a 2v2 (press "2v2").
+                         💬 Lobby chat, 🏆 trophies (+30 for a win, -15 for a loss) and a top-10 leaderboard.
+                         Ranks: Bronze 0, Silver 100, Gold 250, Diamond 500, Dragon Lord 1000 trophies.
+3 SERVERS:               pick 🐉 Server 1, 🔥 Server 2 or ❄️ Server 3 on the online screen (it shows who's online).
+                         Each server has its own rooms and its own PvP lobby.
+POTIONS:                 💨 Speed (+3 walk, +15% dodge), 💪 Strength (+5 damage), 🪨 Resistance (take 4 less damage).
+                         4 turns each. Buy them at the General Store, find them in chests, or craft them.
+CRAFTING:                🛠️ Crafting button: combine items into better ones (potions, Frost Blade, Crystal Armor,
+                         Dragonfire Blade…). Find ⛏️ Iron Ore and 💎 Magic Gems from dragons and chests. Not during fights.
+RIDE YOUR DRAGON:        when your pet dragon is level 3: 🐉 Ride (Support section). +2 walk, +2 armor, and your
+                         dragon breathes on a nearby enemy every turn.
+DAILY QUESTS:            🎯 3 new quests every day (beat enemies, open chests, craft, drink potions, win duels).
+                         Claim gold + XP while you are in a game.
+EMOTES:                  👋 😂 😡 😮 👍 😎 💪 GG buttons pop up over your hero (great in PvP!).
+WHEN YOU DIE:            you spectate! The camera follows your friends (Auto follows whoever's turn it is,
+                         or use the arrows to pick a friend, Zoom on/off). You come back in the next area,
+                         or when a friend uses God Power.
+SPECTATE:                Online Co-op -> type a room code -> 👀 Spectate. Watch a game live and chat,
+                         without playing (up to 20 spectators per room).
+FULL SCREEN:             press F (or the Full screen button).
+
+ABILITIES:  two sections — ⚔️ ATTACK and 💚 SUPPORT (healing & walking), each split into 💪 No magic and 🔮 Magic.
+            10 moves: Attack, Arcane Bolt, Walk, Heal and Bandage from the start; class ability (Lv 2), Dash (Lv 3),
+            class magic (Lv 4), Healing Circle (Lv 6) and Finishing Blow (Lv 8).
+SPEED:      fast heroes can DODGE attacks (up to 35%) and then may FIGHT BACK (50%). Enemies can dodge and fight back too!
+SOUNDS:     sound effects for walking, attacks, magic, breath, hits, dodges, healing, level ups, chests… Press N (or 🔔) to turn them on/off.
+LEVELS:     dragons match your level (shown as "Lv" in the foes list): more HP, better aim and harder hits as you level up.
+MUSIC:      every map, boss and cutscene has its own theme song. Press M (or 🔊) to turn music on/off.
+BULLIES:    beating a bully makes everyone INSPIRED and heals you. On Day 3, Floor 5 the BULLY KING blocks the bed!
+
+THE JOURNEY (every new place has its own cutscene)
+ 1. The Storm Galleon (SeaWings)  - wake up on a ship as a dragon tries to eat you; climb 3 decks, beat the SeaWing Queen
+    -> SAVE YOUR ACCOUNT unlocks here (💾 Save button + autosave; load it from the main menu)
+ 2. The Muddy Pond (MudWings)     - the ship crashes, you fall in the mud. Mud puddles HEAL dragons!
+ 3. Peaceful Village              - Chef Gus gives you the VILLAGE CRYSTAL: if your party falls, you teleport back
+                                    here fully healed. Shops, Sell Stall, Kitchen, Dragon Keeper, Wheel.
+ 4. The Scorching Desert (SandWings + SkyWings) - heat, fire traps, QUICKSAND that sinks you; beat the SkyWing Queen
+ 5. The Wild Forest (RainWings, LeafWings, SilkWings, HiveWings, IceWings)
+ 6. The Stronghold (NightWings)   - beat the NightWing Timekeeper to open the time portal
+ 7. Yorkson Creek Middle School   - (easy mode) 5 days x 5 floors, 3-question tests, pizza, food fights, bullies (Lv 5-10), teachers (Lv 10-15),
+                                    students only fight bullies. Bully King on Day 3. Dragons attack on Day 4.
+ 8. The SkyWing Arena (another timeline) - no gear AND back to level 1! Each of the 4 prisoner dragons gives your
+                                    levels and points back. Then PEARL (nightmare boss: mirror images, enrage). THE END... Keep going?
+    THE END: choose 🎬 End (watch the credits) or ⚔️ Keep playing (watch the fighting credits of the
+    last humans battling dragons, who then summon YOU)
+ 9. The Queens' Tower             - climb 15 floors, 2 dragon guards on every floor (they get tougher as you go up)
+10. The Last Stand                - summoned by the last humans: fight ALL the queens at once!
+11. Darkstalker's Peak           - a dark NightWing wakes under the three moons. 2 areas, then fight DARKSTALKER:
+                                    animus shadows at 60% HP, three-moons power (3 attacks a turn) at 30%.
+    🔀 CHOICE: spare Darkstalker, or take his power (+500 gold, +800 XP, but his followers get angry)
+12. The Volcano Prison (NEW!)     - you get captured! Your weapons and armor are taken (and your items too,
+                                    unless you spared Darkstalker). Escape the cells, RUN across the Lava Bridge
+                                    (the lava moves right every 2 rounds — don't stand in it!), then beat WARDEN MAGMAW
+                                    (he makes the volcano ERUPT at 50% HP). You get all your gear back.
+    🔀 CHOICE: free the prisoners (Kestrel joins your team) or grab the treasure and run
+13. The Kingdom of the Sea (NEW!) - UNDERWATER: you lose 1 air every turn (6 max). Walk onto bubbles 🫧 to breathe,
+                                    or you start drowning! Coral Reef, Sunken Palace, then THE LEVIATHAN (giant electric
+                                    sea serpent) to rescue Prince Riptide.
+    🔀 CHOICE: let the prince keep the Sea Crown (+2 to ALL stats) or keep it (👑 Sea Crown off-hand)
+14. Back to Yorkson Creek (NEW!)  - the bullies want revenge! Your school friend Nova joins you. The School Dance 🪩,
+                                    then the rooftop: MECHA-BRUTUS, the Bully King in a giant robot suit (OVERDRIVE at 30%).
+    THE ENDING depends on your 3 choices: 🕊️ Peace Ending, ⚔️ Hero Ending or 🌑 Shadow Ending. Find all 3!
+
+🤝 COMPANIONS (NEW!): friends who join your team — the computer plays their turns.
+   Chef Gus (Cleric, heals you) — hire him at his Kitchen in the village for 150 gold.
+   Kestrel (Fighter) — free the prisoners in the Volcano.   Nova (Ranger) — joins when you go back to school.
+   Up to 3 companions. They level up with you. If all real heroes fall, the party falls.
+📜 SIDE QUESTS (NEW!): talk to villagers! Lost Baby Dragon (Dragon Keeper Ash — find Squeaky on the battle maps),
+   Pie Delivery (Chef Gus -> Innkeeper Rosa), Iron for Hilda (bring 3 ore), Safe Road for Pell (Bag Maker Wren — beat
+   6 dragons), Treasure Hunter (Wheel Master Zed — open 3 chests). Rewards: gold, XP, eggs, boots, backpack slots, tickets.
+🏘️ VISIT THE VILLAGE (NEW!): after most battles you can press "Visit the village first" to shop, turn in quests and
+   decorate your base — then you go right back to your journey.
+🏠 YOUR BASE (NEW!): the house next to the village exit. Boss trophies go on the shelf (11 to collect, each one gives
+   everyone +3 max HP). Buy furniture (plant, couch, fireplace, aquarium, dragon statue…) for more max HP / MP.
+✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
+   glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
+   Guardian elder shields you +5 every turn.
+🖌️ DRAW YOURSELF (NEW!): when you make a hero, press "Draw yourself!" under Your look. Draw your hero on a 24x32
+   pixel grid: 24 colors, pen, fill bucket, eraser, MIRROR (paints both sides at once), undo, and "Start from my look"
+   (turns your normal look into pixels so you can change it). Press "Use my drawing" — your drawing IS your hero in
+   battles, cutscenes and online. "Use the normal look" switches back.
+💬 FEEDBACK (NEW!): from the main menu — give stars, pick Idea / Bug / I love it / Too hard / Too easy and write a message.
+   When you play through the server, everyone sees the Feedback wall, and all feedback is saved in feedback.json
+   (next to server.js) so you can read it. Played as a file, feedback is saved on that computer.
+⏱️ BOSS RUSH: from the main menu — fight all 9 bosses in a row (your heroes start at level 10 with gear).
+   Fewer rounds = better score (each retry counts as +5 rounds). Best scores on this device + an online leaderboard
+   when you play through the server (saved in rush.json).
+
+GEAR: weapon, armor, off-hand, PANTS and BOOTS (boots = walk farther). Treasure chests 🧰 hide in every area.
+DRAGONS: hatch up to 6 dragons. In "My Dragons" you can switch, rename, and make them do tricks.
+
+All students and bullies in the school are made-up characters.
+Needs Node.js only for online play (https://nodejs.org).

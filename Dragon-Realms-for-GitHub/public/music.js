@@ -1,0 +1,126 @@
+// ============ MUSIC: every map and cutscene has its own theme, made live with Web Audio (no files needed) ============
+const SCALES = {
+  major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], mixo: [0, 2, 4, 5, 7, 9, 10],
+  phrygdom: [0, 1, 4, 5, 7, 8, 10], lydian: [0, 2, 4, 6, 7, 9, 11], harm: [0, 2, 3, 5, 7, 8, 11], pent: [0, 2, 4, 7, 9],
+};
+// 16 steps per bar: k = kick, s = snare, h = hi-hat
+const GROOVES = {
+  none:   { k: '', s: '', h: '' },
+  soft:   { k: 'x.......x.......', s: '', h: '..x...x...x...x.' },
+  march:  { k: 'x...x...x...x...', s: '....x.......x.xx', h: 'x.x.x.x.x.x.x.x.' },
+  shanty: { k: 'x.....x.x.....x.', s: '...x.....x.....x', h: 'x..x..x.x..x..x.' },
+  swamp:  { k: 'x.......x..x....', s: '....x.......x...', h: '.....x.......x..' },
+  skip:   { k: 'x.....x...x.....', s: '....x.......x...', h: 'x.xxx.xxx.xxx.xx' },
+  tribal: { k: 'x..x..x...x..x..', s: '..x...x...x...xx', h: 'x.xxx.xxx.xxx.xx' },
+  pop:    { k: 'x...x...x...x...', s: '....x.......x...', h: '.x.x.x.x.x.x.x.x' },
+  rock:   { k: 'x...x.x.x...x.x.', s: '....x.......x...', h: 'xxxxxxxxxxxxxxxx' },
+  epic:   { k: 'x..x..x.x..x..x.', s: '....x.......x..x', h: 'x.x.x.x.x.x.x.x.' },
+  boss:   { k: 'x.x.x.x.x.x.x.x.', s: '....x.......x.x.', h: 'xxxxxxxxxxxxxxxx' },
+};
+// root = MIDI note, prog = chord roots (scale degrees), one per bar
+const THEMES = {
+  menu:       { name: 'Dragon Realms',        bpm: 100, root: 60, scale: 'major',    prog: [0, 5, 3, 4],             lead: 'square',   pad: 'sawtooth', groove: 'march',  density: 0.45, arp: true },
+  ship:       { name: 'Storm Galleon Shanty', bpm: 116, root: 62, scale: 'dorian',   prog: [0, 0, 6, 4, 0, 3, 6, 0], lead: 'triangle', pad: 'sawtooth', groove: 'shanty', density: 0.6 },
+  pond:       { name: 'Muddy Bog Blues',      bpm: 78,  root: 57, scale: 'minor',    prog: [0, 3, 0, 4],             lead: 'triangle', pad: 'sine',     groove: 'swamp',  density: 0.35, wobble: true },
+  village:    { name: 'Peaceful Village',     bpm: 112, root: 67, scale: 'major',    prog: [0, 3, 4, 0, 5, 3, 1, 4], lead: 'square',   pad: 'triangle', groove: 'skip',   density: 0.55, arp: true },
+  desert:     { name: 'Burning Sands',        bpm: 96,  root: 64, scale: 'phrygdom', prog: [0, 1, 0, 6],             lead: 'sawtooth', pad: 'sine',     groove: 'tribal', density: 0.5 },
+  forest:     { name: 'The Wild Forest',      bpm: 88,  root: 65, scale: 'lydian',   prog: [0, 1, 4, 3],             lead: 'sine',     pad: 'triangle', groove: 'soft',   density: 0.4, arp: true },
+  stronghold: { name: 'Night Stronghold',     bpm: 84,  root: 48, scale: 'harm',     prog: [0, 5, 3, 4],             lead: 'sawtooth', pad: 'sawtooth', groove: 'march',  density: 0.35 },
+  school:     { name: 'Yorkson Creek Bop',    bpm: 124, root: 60, scale: 'major',    prog: [0, 4, 5, 3],             lead: 'square',   pad: 'triangle', groove: 'pop',    density: 0.6 },
+  arena:      { name: 'SkyWing Arena',        bpm: 128, root: 50, scale: 'minor',    prog: [0, 5, 6, 4],             lead: 'sawtooth', pad: 'sawtooth', groove: 'epic',   density: 0.5 },
+  pearl:      { name: "Pearl's Nightmare",    bpm: 146, root: 51, scale: 'harm',     prog: [0, 0, 5, 4, 0, 1, 5, 6], lead: 'square',   pad: 'sawtooth', groove: 'boss',   density: 0.7 },
+  boss:       { name: 'Royal Battle',         bpm: 136, root: 52, scale: 'minor',    prog: [0, 5, 3, 4],             lead: 'sawtooth', pad: 'sawtooth', groove: 'boss',   density: 0.6 },
+  tower:      { name: "The Queens' Tower",  bpm: 120, root: 52, scale: 'harm',     prog: [0, 5, 6, 4, 0, 3, 4, 4], lead: 'sawtooth', pad: 'sawtooth', groove: 'march',  density: 0.55 },
+  darkpeak:   { name: "Darkstalker's Peak", bpm: 96,  root: 45, scale: 'harm',     prog: [0, 6, 5, 4],             lead: 'triangle', pad: 'sawtooth', groove: 'march',  density: 0.45 },
+  darkstalker:{ name: 'The Animus King',    bpm: 144, root: 47, scale: 'harm',     prog: [0, 1, 5, 4],             lead: 'sawtooth', pad: 'sawtooth', groove: 'boss',   density: 0.65 },
+  volcano:    { name: 'Volcano Prison Break', bpm: 126, root: 45, scale: 'phrygdom', prog: [0, 1, 0, 6],             lead: 'sawtooth', pad: 'sawtooth', groove: 'rock',   density: 0.55 },
+  magmaw:     { name: 'The Lava Warden',      bpm: 140, root: 43, scale: 'phrygdom', prog: [0, 1, 6, 5],             lead: 'square',   pad: 'sawtooth', groove: 'boss',   density: 0.65 },
+  seakingdom: { name: 'Kingdom Under the Sea', bpm: 90, root: 62, scale: 'lydian',   prog: [0, 4, 5, 3],             lead: 'sine',     pad: 'triangle', groove: 'soft',   density: 0.4, arp: true, wobble: true },
+  leviathan:  { name: 'Terror of the Deep',   bpm: 138, root: 46, scale: 'harm',     prog: [0, 5, 1, 4],             lead: 'sawtooth', pad: 'sawtooth', groove: 'boss',   density: 0.6, wobble: true },
+  school2:    { name: 'Back to School Bop',   bpm: 132, root: 62, scale: 'mixo',     prog: [0, 3, 4, 6],             lead: 'square',   pad: 'triangle', groove: 'pop',    density: 0.65, arp: true },
+  mecha:      { name: 'Mecha-Brutus',         bpm: 150, root: 48, scale: 'minor',    prog: [0, 6, 5, 4],             lead: 'square',   pad: 'sawtooth', groove: 'rock',   density: 0.7 },
+  rush:       { name: 'Boss Rush',            bpm: 156, root: 50, scale: 'harm',     prog: [0, 5, 6, 4, 0, 1, 5, 4], lead: 'sawtooth', pad: 'sawtooth', groove: 'boss',   density: 0.7 },
+  laststand:  { name: 'The Last Stand',       bpm: 132, root: 50, scale: 'dorian',   prog: [0, 6, 5, 6, 0, 3, 4, 4], lead: 'square',   pad: 'sawtooth', groove: 'epic',   density: 0.65 },
+  victory:    { name: 'Victory!',             bpm: 120, root: 60, scale: 'major',    prog: [0, 3, 4, 0],             lead: 'square',   pad: 'triangle', groove: 'march',  density: 0.6, arp: true },
+  sad:        { name: 'Fallen',               bpm: 66,  root: 57, scale: 'minor',    prog: [0, 5, 3, 4],             lead: 'sine',     pad: 'triangle', groove: 'none',   density: 0.3 },
+  credits:    { name: 'Thanks for Playing',   bpm: 92,  root: 62, scale: 'major',    prog: [0, 4, 5, 3, 0, 4, 3, 4], lead: 'triangle', pad: 'triangle', groove: 'soft',   density: 0.45, arp: true },
+  storm:      { name: 'Storm at Sea',         bpm: 104, root: 50, scale: 'minor',    prog: [0, 6, 5, 4],             lead: 'sawtooth', pad: 'sawtooth', groove: 'shanty', density: 0.45 },
+  danger:     { name: 'Danger!',              bpm: 138, root: 49, scale: 'harm',     prog: [0, 1, 0, 6],             lead: 'square',   pad: 'sawtooth', groove: 'rock',   density: 0.55 },
+  epic:       { name: 'Legends',              bpm: 118, root: 55, scale: 'mixo',     prog: [0, 6, 3, 0],             lead: 'square',   pad: 'sawtooth', groove: 'epic',   density: 0.5 },
+  wonder:     { name: 'Wonder',               bpm: 84,  root: 64, scale: 'lydian',   prog: [0, 1, 3, 4],             lead: 'sine',     pad: 'triangle', groove: 'soft',   density: 0.35, arp: true },
+};
+
+class Music {
+  constructor() { this.ctx = null; this.on = true; this.theme = null; this.want = 'menu'; this.timer = null; try { this.on = localStorage.getItem('dnd_music') !== 'off'; } catch (e) {} }
+  unlock() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = this.on ? 0.16 : 0; this.master.connect(this.ctx.destination);
+      const len = this.ctx.sampleRate; this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.timer = setInterval(() => this.tick(), 30);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.want && this.theme !== this.want) this.start(this.want);
+  }
+  setOn(v) { this.on = v; try { localStorage.setItem('dnd_music', v ? 'on' : 'off'); } catch (e) {} if (this.master) this.master.gain.setTargetAtTime(v ? 0.16 : 0, this.ctx.currentTime, 0.1); }
+  play(key) { if (!THEMES[key]) key = 'menu'; this.want = key; if (this.ctx && this.theme !== key) this.start(key); }
+  start(key) {
+    const T = THEMES[key]; this.theme = key; this.T = T; this.sc = SCALES[T.scale]; this.step = 0;
+    this.nextTime = this.ctx.currentTime + 0.08; this.melody = this.compose(key);
+    this.master.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.master.gain.setValueAtTime(0, this.ctx.currentTime); this.master.gain.linearRampToValueAtTime(this.on ? 0.16 : 0, this.ctx.currentTime + 0.6);
+  }
+  // a catchy, repeating melody made from the theme's name (so each theme always sounds the same)
+  compose(key) {
+    let seed = 0; for (const c of key) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const T = this.T, n = this.sc.length, bars = T.prog.length, notes = [];
+    const motif = []; let deg = T.prog[0] + 2;
+    for (let s = 0; s < 32; s++) { // a 2-bar motif, reused with variations
+      const strong = s % 4 === 0, play = strong ? rnd() < 0.85 : rnd() < T.density;
+      if (!play) continue;
+      deg += Math.round((rnd() - 0.5) * 4); deg = Math.max(-2, Math.min(n + 4, deg));
+      motif.push({ s, deg, len: [1, 2, 2, 3, 4][Math.floor(rnd() * 5)] });
+    }
+    for (let b = 0; b < bars; b += 2) {
+      const shift = T.prog[b] - T.prog[0], vary = b % 4 === 2;
+      for (const m of motif) notes.push({ step: b * 16 + m.s, deg: m.deg + shift + (vary && m.s >= 24 ? 1 : 0), len: m.len });
+    }
+    return notes;
+  }
+  freq(deg, oct) { const n = this.sc.length, o = Math.floor(deg / n), i = ((deg % n) + n) % n; return 440 * Math.pow(2, (this.T.root + 12 * (o + oct) + this.sc[i] - 69) / 12); }
+  tick() {
+    if (!this.ctx || !this.T) return;
+    while (this.nextTime < this.ctx.currentTime + 0.15) { this.schedule(this.step, this.nextTime); this.step++; this.nextTime += 60 / this.T.bpm / 4; }
+  }
+  schedule(step, t) {
+    const T = this.T, bars = T.prog.length, s16 = step % 16, bar = Math.floor(step / 16) % bars, chord = T.prog[bar], sd = 60 / T.bpm / 4, G = GROOVES[T.groove];
+    if (G.k[s16] === 'x') this.kick(t);
+    if (G.s[s16] === 'x') this.snare(t);
+    if (G.h[s16] === 'x') this.hat(t);
+    // bass
+    if ([0, 6, 8, 14].includes(s16) && (s16 === 0 || s16 === 8 || T.bpm > 110)) this.tone(this.freq(chord, -2), t, sd * (s16 % 8 === 0 ? 3 : 1.5), 'triangle', 0.5, T.wobble ? 300 + 200 * Math.sin(step / 3) : 900);
+    // pad chord, one per bar
+    if (s16 === 0) for (const d of [0, 2, 4]) this.tone(this.freq(chord + d, -1), t, sd * 15, T.pad, 0.07, 1200, 0.2);
+    // arpeggio
+    if (T.arp && s16 % 2 === 1) this.tone(this.freq(chord + [0, 2, 4, 7][(s16 >> 1) % 4], 1), t, sd * 0.9, 'sine', 0.06, 3000);
+    // lead melody
+    const loopStep = step % (bars * 16);
+    for (const m of this.melody) if (m.step === loopStep) this.tone(this.freq(m.deg, 0), t, sd * m.len * 0.95, T.lead, 0.16, T.lead === 'sawtooth' ? 1800 : 4000);
+  }
+  tone(f, t, dur, wave, vol, cutoff, attack = 0.01) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
+    o.type = wave; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = cutoff || 3000;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(attack + 0.02, dur));
+    o.connect(fl); fl.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  kick(t) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+    g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.2); }
+  noiseHit(t, type, freq, vol, dur) { const c = this.ctx, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = this.noise;
+    f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); n.connect(f); f.connect(g); g.connect(this.master); n.start(t); n.stop(t + dur + 0.02); }
+  snare(t) { this.noiseHit(t, 'bandpass', 1800, 0.35, 0.14); }
+  hat(t) { this.noiseHit(t, 'highpass', 7000, 0.08, 0.04); }
+}
+const music = new Music();
+// browsers only allow sound after the first click or key press
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => music.unlock(), { passive: true }));

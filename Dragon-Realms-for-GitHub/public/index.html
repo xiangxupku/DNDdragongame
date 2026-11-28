@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14100c">
+<title>Dragon Realms D&amp;D</title>
+<style>
+:root { --bg:#14100c; --panel:#241b13; --panel2:#2f2318; --gold:#ffd166; --text:#f3e9d7; --muted:#b9a88f; --red:#e74c3c; --green:#3fd16b; --blue:#4aa3ff; --border:#5a4630; }
+* { box-sizing:border-box; }
+body { margin:0; background:radial-gradient(circle at 50% 0%, #2a1f14, var(--bg) 70%); color:var(--text); font-family:'Segoe UI', system-ui, sans-serif; min-height:100vh; }
+h1,h2,h3 { font-family:Georgia, 'Times New Roman', serif; color:var(--gold); margin:.3em 0; }
+button { background:linear-gradient(#6b4a2a,#4a321c); color:var(--text); border:2px solid var(--border); border-radius:8px; padding:8px 14px; font-size:15px; cursor:pointer; font-weight:600; }
+button:hover:not(:disabled) { border-color:var(--gold); filter:brightness(1.15); }
+button:disabled { opacity:.4; cursor:not-allowed; }
+button.big { font-size:20px; padding:14px 26px; min-width:260px; margin:6px; }
+button.gold { background:linear-gradient(#e0a93a,#a8701a); color:#1b1206; border-color:#ffe199; }
+button.on { border-color:var(--gold); box-shadow:0 0 10px var(--gold); }
+input, select { background:#120d08; color:var(--text); border:2px solid var(--border); border-radius:6px; padding:8px; font-size:15px; }
+.screen { display:none; padding:16px; max-width:1300px; margin:0 auto; }
+.screen.show { display:block; }
+.center { text-align:center; }
+.card { background:var(--panel); border:2px solid var(--border); border-radius:12px; padding:14px; margin:8px 0; }
+.muted { color:var(--muted); font-size:13px; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+#menu .title { font-size:56px; margin-top:30px; text-shadow:0 0 20px #ff7b00; }
+#classGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
+.cls { padding:8px; text-align:center; font-size:14px; }
+.cls .ic { font-size:26px; display:block; }
+.lookWrap { display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; }
+#lookCv { background:radial-gradient(#3a4a6a,#1a2236); border-radius:12px; flex:none; }
+#lookRows { flex:1; min-width:240px; }
+.lookRow { display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin:4px 0; }
+.lookRow > span { width:62px; font-weight:bold; }
+.lookRow button { padding:3px 8px; font-size:13px; }
+.lookRow button.on { outline:2px solid #ffd700; background:#5a4a1a; }
+.sw { width:24px; height:24px; border-radius:50%; padding:0 !important; border:2px solid #0006; }
+.sw.on { outline:3px solid #ffd700 !important; }
+#cutscene { position:fixed; inset:0; z-index:500; background:#000; display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:10px; }
+#csCv { width:min(96vw, calc((100dvh - 140px) * 16 / 9)); aspect-ratio:16/9; border-radius:10px; border:2px solid #5a4a2a; cursor:pointer; }
+#csCap { color:#ffe9a8; font-size:clamp(16px, 2.4vw, 24px); font-weight:bold; text-align:center; max-width:900px; min-height:2.6em; text-shadow:0 2px 4px #000; }
+.statrow { display:grid; grid-template-columns:110px 40px 36px 36px 1fr; gap:6px; align-items:center; margin:4px 0; }
+.statrow b { font-size:18px; text-align:center; }
+.statrow button { padding:2px 0; }
+/* ---- game screen always fits inside the window ---- */
+#game.show { display:flex; flex-direction:column; height:100vh; height:100dvh; max-width:none; padding:6px 8px; overflow:hidden; }
+#gameWrap { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:8px; }
+#leftCol { min-height:0; min-width:0; display:flex; align-items:center; justify-content:center; }
+#side { min-height:0; overflow-y:auto; display:flex; flex-direction:column; }
+#side .logCard { flex:1; min-height:110px; display:flex; flex-direction:column; }
+#side #log { flex:1; height:auto; min-height:60px; }
+@media (max-width:900px) {
+  #gameWrap { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
+  #leftCol { align-items:flex-start; }
+}
+#topbar { flex:none; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px; font-size:13px; }
+#topbar button { padding:4px 10px; font-size:13px; }
+#turnInfo { font-weight:700; color:var(--gold); }
+#board { position:relative; }
+#cv { width:100%; height:100%; display:block; border:3px solid var(--border); border-radius:10px; background:#000; touch-action:manipulation; image-rendering:auto; transition:filter .4s; }
+#hint { position:absolute; top:6px; left:50%; transform:translateX(-50%); background:rgba(20,14,8,.85); border:1px solid var(--gold); border-radius:14px; padding:3px 12px; font-size:13px; color:#ffdf9e; z-index:4; pointer-events:none; max-width:90%; text-align:center; }
+#hint:empty { display:none; }
+#infoBox { position:absolute; left:6px; bottom:6px; max-width:min(62%,420px); background:rgba(20,14,8,.88); border:1px solid var(--border); border-radius:8px; padding:6px 8px; font-size:12px; z-index:3; pointer-events:none; }
+#infoBox:empty { display:none; }
+#dice { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); background:rgba(20,14,8,.92); border:2px solid var(--gold); border-radius:12px; padding:10px 16px; min-width:280px; max-width:92%; text-align:center; display:none; z-index:5; }
+#dice .dies { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px 0; }
+.die { width:46px; height:46px; border-radius:9px; background:#f8f1e0; color:#222; font-weight:800; font-size:20px; display:flex; align-items:center; justify-content:center; position:relative; box-shadow:0 3px 0 #a99; }
+.die small { position:absolute; bottom:1px; right:3px; font-size:9px; color:#776; }
+.die.d20 { background:#ffe8a3; }
+.die.crit { background:#ffd700; box-shadow:0 0 14px #ffd700; }
+.die.nat1 { background:#ff8a80; }
+.die.enemy { background:#ffcdd2; }
+.die.rolling { animation:spin .15s linear infinite; }
+@keyframes spin { 0%{transform:rotate(-12deg) scale(1)} 50%{transform:rotate(12deg) scale(1.1)} 100%{transform:rotate(-12deg) scale(1)} }
+#modal { position:absolute; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:6; border-radius:10px; }
+/* ---- menu ---- */
+#menu.show { display:block; position:relative; min-height:100vh; max-width:none; padding:0; overflow:hidden; }
+#menuBg { position:fixed; inset:0; width:100%; height:100%; z-index:0; }
+.menuWrap { position:relative; z-index:1; max-width:1000px; margin:0 auto; padding:10px 14px; }
+.subtitle { color:#e8d9b8; font-size:15px; margin:0 0 8px; text-shadow:0 1px 3px #000; }
+.menuGrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:760px) { .menuGrid { grid-template-columns:1fr; } }
+.heroShow { background:rgba(36,27,19,.88); }
+.heroShow .hs { display:flex; gap:10px; align-items:center; padding:6px; border-bottom:1px solid #4a3a28; }
+.heroShow .hs .big { font-size:42px; }
+.menuBtns { display:flex; flex-direction:column; gap:8px; }
+#diffPick { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 10px; margin:0; }
+.diffBtn { padding:4px 10px; font-size:13px; }
+.diffBtn.on { outline:2px solid #ffd700; }
+.diffBtn.on.d_noob { background:#2e7d32; } .diffBtn.on.d_normal { background:#5a4a1a; } .diffBtn.on.d_pro { background:#c75b12; } .diffBtn.on.d_impossible { background:#8b0000; }
+#specBar { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); z-index:5; display:none; gap:6px; align-items:center; flex-wrap:wrap; justify-content:center;
+  background:rgba(10,10,25,.88); border:2px solid #5ad8ff; border-radius:12px; padding:5px 10px; color:#dff6ff; font-size:13px; box-shadow:0 4px 14px #000a; max-width:96%; }
+#specBar #specTitle { color:#ff9a9a; font-weight:bold; }
+#specBar button { padding:2px 9px; font-size:13px; }
+#specBar button.on { outline:2px solid #5ad8ff; background:#16465a; }
+#watchBar { position:fixed; left:50%; top:6px; transform:translateX(-50%); z-index:400; display:none; gap:6px; align-items:center; background:rgba(20,10,30,.92); border:2px solid #ffd700; border-radius:12px; padding:6px 12px; color:#ffe9a8; font-weight:bold; box-shadow:0 4px 16px #000a; }
+#watchBar button { padding:3px 10px; font-size:13px; }
+#watchBar button.on { outline:2px solid #ffd700; }
+.mbtn { display:grid; grid-template-columns:52px 1fr; grid-template-rows:auto auto; text-align:left; padding:10px 12px; border-radius:12px; background:linear-gradient(135deg,rgba(107,74,42,.95),rgba(58,40,24,.95)); }
+.mbtn .mi { grid-row:span 2; font-size:34px; align-self:center; }
+.mbtn b { font-size:19px; font-family:Georgia,serif; }
+.mbtn small { color:#e8d9b8; font-weight:400; font-size:12px; }
+.mbtn.gold small { color:#3a2408; }
+.mbtn:hover:not(:disabled) { transform:translateY(-2px); }
+.smallBtns button { flex:1; font-size:13px; padding:6px; }
+.journeyCard { background:rgba(36,27,19,.88); }
+.journey { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:6px; font-size:13px; }
+.journey .stop { background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:4px 8px; text-align:center; }
+.journey .stop b { display:block; font-size:22px; }
+.how { background:rgba(36,27,19,.88); } .how ul { font-size:13px; margin:6px 0 0; }
+/* ---- equipment ---- */
+.equip { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:4px; }
+#dragonArea .dr { display:flex; align-items:center; gap:6px; background:#120d08; border:1px solid var(--border); border-radius:8px; padding:4px 6px; margin-top:4px; font-size:12px; flex-wrap:wrap; }
+#dragonArea .dr.act { border-color:var(--gold); }
+#dragonArea .dr canvas { flex:none; }
+#dragonArea button { padding:2px 7px; font-size:12px; }
+#saveList .sv { display:flex; gap:6px; align-items:center; justify-content:space-between; background:#120d08; border:1px solid var(--border); border-radius:8px; padding:5px 8px; margin-top:5px; }
+.theEnd { font-family:Georgia,serif; font-size:64px; color:#ffd700; letter-spacing:6px; text-shadow:0 0 20px #ffb300; margin:10px 0; }
+.eqs { background:#120d08; border:2px solid var(--border); border-radius:8px; padding:4px; text-align:center; font-size:11px; cursor:pointer; min-height:62px; }
+.eqs .ic { font-size:22px; display:block; }
+.eqs .lab { color:var(--muted); font-size:10px; }
+.eqs .bar { height:6px; }
+/* ---- talk / shop dialog ---- */
+#talk { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.35); z-index:7; border-radius:10px; }
+#talk .card { max-width:620px; width:94%; max-height:94%; overflow:auto; background:rgba(36,27,19,.97); border-color:var(--gold); font-size:13px; }
+#talk .who { display:flex; gap:10px; align-items:center; }
+#talk .who .face { font-size:40px; }
+#talk .bubble { background:#fff8e6; color:#3a2408; border-radius:12px; padding:6px 10px; font-size:14px; }
+/* ---- wheel ---- */
+#wheelBox { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:40; }
+#wheelBox .card { text-align:center; border-color:var(--gold); max-width:380px; width:92%; }
+#wheelCv { width:min(300px,70vw); height:auto; }
+#wheelRes { font-size:18px; font-weight:700; color:var(--gold); min-height:24px; }
+/* ---- tests ---- */
+.quiz button.ans { display:block; width:100%; margin:5px 0; text-align:left; font-size:15px; }
+.quiz button.hid { text-decoration:line-through; opacity:.35; }
+#popup { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:50; }
+#popup .card { max-width:420px; width:90%; text-align:center; border-color:var(--gold); }
+#modal.village { align-items:flex-start; background:rgba(0,0,0,.25); overflow:auto; }
+#modal.village .card { max-width:640px; margin-top:8px; background:rgba(36,27,19,.94); }
+.shop { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px; margin:8px 0; }
+.shop button { font-size:13px; padding:6px; text-align:left; }
+.shop button .ic { font-size:22px; float:left; margin-right:6px; }
+#modal .card { max-width:520px; width:94%; max-height:94%; overflow:auto; text-align:center; padding:10px; font-size:13px; }
+#modal h2 { font-size:22px; margin:2px 0; }
+#side .card { padding:6px 8px; margin:0 0 6px; font-size:13px; flex:none; }
+#side .mini { margin:2px 0; padding:3px 6px; }
+#side .bar { height:11px; margin:2px 0; }
+.slot { aspect-ratio:auto !important; height:36px; font-size:20px !important; }
+#party, #foes { max-height:150px; overflow-y:auto; }
+/* compact class picker / stats screens so they fit */
+#pickClass, #create { padding:8px 12px; }
+#pickClass .title { margin:4px 0 !important; font-size:32px !important; }
+#pickClass p { margin:4px 0; }
+#pickClass .card, #create .card { padding:8px 10px; margin:6px 0; }
+#classGrid { grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:5px; }
+#classGrid h3 { font-size:15px; margin:2px 0; }
+.cls { padding:4px; font-size:12px; }
+.cls .ic { font-size:20px; }
+#classInfo, #chosenClass { font-size:13px; }
+#classInfo h3, #chosenClass h3 { margin:0 0 2px; font-size:17px; }
+.statrow { margin:2px 0; }
+button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
+#menu .title { margin-top:10px; font-size:42px; }
+.shop { grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:4px; }
+.shop button { font-size:11px; padding:4px; line-height:1.25; }
+.shop button .ic { font-size:18px; }
+.bar { height:12px; background:#000; border-radius:6px; overflow:hidden; margin:3px 0; position:relative; }
+.bar > div { height:100%; }
+.bar span { position:absolute; inset:0; font-size:10px; text-align:center; line-height:12px; color:#fff; text-shadow:0 0 2px #000; }
+#actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+#actions { gap:4px !important; }
+#actions button { font-size:12px; padding:5px 3px; }
+#actions .wide { grid-column:span 2; }
+#actions .alist { font-size:12px; color:#ffd98a; border-bottom:1px solid #5a4a2a; padding:2px 0 1px; margin-top:2px; }
+#actions button.locked { opacity:.55; font-style:italic; }
+#actions .sec { font-size:13px; padding:3px 6px; border-radius:6px; background:linear-gradient(90deg,#5a1a1a,transparent); border:none; margin-top:4px; }
+#actions .sec.sup { background:linear-gradient(90deg,#1a4a2a,transparent); }
+#actions .sub { font-size:11px; color:#e8d9b8; padding:1px 4px; border-left:3px solid #c98a3a; margin-top:2px; }
+#actions .sub.magic { border-left-color:#9b6bff; color:#d9c8ff; }
+#actions .sub.empty { opacity:.5; }
+#inv { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
+.slot { aspect-ratio:1; background:#120d08; border:2px solid var(--border); border-radius:8px; font-size:24px; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+.slot.sel { border-color:var(--gold); box-shadow:0 0 8px var(--gold); }
+#log { height:170px; overflow:auto; font-size:12px; line-height:1.45; }
+#log div { border-bottom:1px solid #3a2c1e; padding:1px 0; }
+.pips span { display:inline-block; width:16px; height:10px; margin-right:2px; border-radius:3px; background:#3a2c1e; }
+.pips span.f { background:linear-gradient(#fff3b0,#ffc400); box-shadow:0 0 5px #ffd700; }
+.mini { font-size:12px; margin:3px 0; padding:4px 6px; border-radius:6px; background:var(--panel2); }
+.mini.cur { outline:2px solid var(--gold); }
+#hint { min-height:20px; font-size:13px; color:#ffdf9e; }
+.tribe { display:inline-flex; align-items:center; gap:4px; margin:3px; padding:6px 10px; }
+#chatBox { display:none; }
+#arenaList { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
+.arenaP { width: 150px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,215,0,0.3); cursor: pointer; transition: transform .15s, border-color .15s; }
+.arenaP:hover { transform: translateY(-3px) scale(1.04); border-color: #ffd700; }
+.arenaP.me { cursor: default; border-color: #6cf; } .arenaP.busy { opacity: 0.5; cursor: not-allowed; }
+.arenaP canvas { display: block; margin: 0 auto; }
+.arenaP .mini2 { margin-top: 4px; display: flex; gap: 4px; justify-content: center; } .arenaP .mini2 button { padding: 2px 6px; font-size: 12px; }
+.arenaP.mate { border-color: #4aa3ff; box-shadow: 0 0 12px rgba(74,163,255,0.5); }
+.arenaCols { display: flex; gap: 12px; flex-wrap: wrap; text-align: left; margin-top: 8px; }
+.arenaChat { flex: 2; min-width: 240px; } .arenaBoard { flex: 1; min-width: 200px; }
+#lchatLog { height: 160px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 6px; margin: 4px 0; font-size: 13px; }
+#lchatLog .sys { color: #9fd0ff; font-style: italic; }
+#arenaBoard div { display: flex; justify-content: space-between; font-size: 13px; padding: 2px 4px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.srvPick button.on { border-color: #ffd700; background: #4a3a10; }
+#challengeBox { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; gap: 10px; }
+#challengeBox .card { animation: chIn .4s ease-out; border: 3px solid #ffd700; box-shadow: 0 0 25px rgba(255,215,0,0.5); max-width: 320px; }
+@keyframes chIn { from { transform: translateX(120%) rotate(8deg); } to { transform: none; } }
+#emoteBar button { padding: 2px 6px; font-size: 15px; margin: 1px; }
+.craftRow { display: flex; align-items: center; gap: 8px; text-align: left; background: rgba(0,0,0,0.25); border-radius: 8px; padding: 5px 8px; margin: 4px 0; }
+.craftRow .ic { font-size: 24px; } .craftRow .need { flex: 1; font-size: 13px; } .craftRow .ok { color: #7dffa0; } .craftRow .no { color: #ff8a80; }
+.drawWrap { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; }
+#drawCv { background:#fff; border-radius:8px; cursor:crosshair; touch-action:none; image-rendering:pixelated; flex:none; }
+.drawTools { flex:1; min-width:220px; } .drawTools .row { flex-wrap:wrap; gap:6px; margin:6px 0; } .drawTools button.on { outline:3px solid var(--gold); }
+#drawPal { display:grid; grid-template-columns:repeat(8, 28px); gap:4px; }
+#drawPal button { width:28px; height:28px; padding:0; border-radius:6px; border:2px solid rgba(255,255,255,.3); }
+#drawPal button.on { border:3px solid #fff; outline:2px solid var(--gold); }
+.fbStars button { font-size:22px; background:none; border:none; padding:0 2px; cursor:pointer; filter:grayscale(1); opacity:.5; } .fbStars button.on { filter:none; opacity:1; }
+.fbKinds button.on { outline:3px solid var(--gold); }
+#fbText { width:100%; min-height:90px; box-sizing:border-box; font-size:15px; border-radius:8px; padding:8px; }
+.fbItem { text-align:left; background:rgba(0,0,0,.25); border-radius:8px; padding:6px 10px; margin:5px 0; font-size:14px; white-space:pre-wrap; word-break:break-word; }
+.qRow { text-align: left; background: rgba(0,0,0,0.25); border-radius: 8px; padding: 6px 10px; margin: 5px 0; }
+.choiceOpt { margin: 10px 0; } .choiceOpt .muted { margin-top: 4px; }
+.baseRoom { background: linear-gradient(#6b4a2a, #4a3220); border: 3px solid #2b1a0e; border-radius: 10px; padding: 8px; margin: 6px 0; }
+.baseRoom .shelf { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; background: #3a2414; border-radius: 6px; padding: 4px; font-size: 22px; }
+.baseRoom .shelf .dim { opacity: 0.35; }
+.baseRoom .floorGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 6px; }
+.baseRoom .floorGrid span { background: rgba(255,255,255,0.08); border-radius: 6px; text-align: center; font-size: 26px; padding: 4px 0; color: rgba(255,255,255,0.25); }
+.rushBoards { display: flex; gap: 12px; flex-wrap: wrap; text-align: left; } .rushBoards > div { flex: 1; min-width: 220px; }
+.rushRow { display: flex; justify-content: space-between; gap: 8px; background: rgba(0,0,0,0.25); border-radius: 6px; padding: 3px 8px; margin: 3px 0; font-size: 13px; }
+.qBar { height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin: 4px 0; } .qBar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd166, #7dffa0); }
+#popup .card.wide { max-width: 560px; max-height: 85vh; overflow: auto; }
+#dailyDot { color: #7dffa0; }
+</style>
+</head>
+<body>
+
+<!-- STEP 1: CHOOSE CLASS (first thing you see) -->
+<div id="pickClass" class="screen show">
+  <h1 class="title center" style="font-size:44px;text-shadow:0 0 20px #ff7b00">🐉 Dragon Realms D&amp;D</h1>
+  <p class="center muted" style="font-size:16px">You are a <b>scavenger</b> blessed by the gods to balance the world.<br><b style="color:var(--gold);font-size:20px">Step 1: Choose your class</b></p>
+  <div class="card"><div id="classGrid"></div><div id="classInfo" class="card" style="background:var(--panel2)"></div></div>
+  <div class="row" style="justify-content:center">
+    <button id="pickBack" style="display:none">⬅ Back</button>
+    <button class="gold big" id="pickNext">Next: Name &amp; Stats ➡</button>
+  </div>
+</div>
+
+<!-- MAIN MENU -->
+<div id="menu" class="screen">
+  <canvas id="menuBg"></canvas>
+  <div class="menuWrap">
+    <h1 class="title center">🐉 Dragon Realms D&amp;D</h1>
+    <p class="center subtitle">A scavenger blessed by the gods must balance the world… and survive the future.</p>
+    <div class="menuGrid">
+      <div class="card heroShow" id="partySummary"></div>
+      <div class="menuBtns">
+        <div class="card" id="diffPick"></div>
+        <button class="mbtn gold" id="btnSingle"><span class="mi">🧍</span><b>Story Mode</b><small>Play alone or take turns on one screen — no Wi-Fi needed</small></button>
+        <button class="mbtn" id="btnOnline"><span class="mi">🌐</span><b>Online Co-op</b><small>Team up with friends on different devices — or 👀 spectate a game</small></button>
+        <button class="mbtn" id="btnWatch"><span class="mi">🎬</span><b>Watch Mode</b><small>Watch a hero beat the whole game first — learn how to play</small></button>
+        <button class="mbtn" id="btnDailyMenu"><span class="mi">🎯</span><b>Daily Quests</b><small>3 new quests every day — finish them in a game for gold &amp; XP</small></button>
+        <button class="mbtn" id="btnPvpOnline"><span class="mi">🏟️</span><b>Online PvP Lobby</b><small>See who's online, click a player to challenge them to a duel</small></button>
+        <button class="mbtn" id="btnFeedback"><span class="mi">💬</span><b>Feedback</b><small>Tell us what you like, ideas, or bugs — and read what others said</small></button>
+        <button class="mbtn" id="btnRush"><span class="mi">⏱️</span><b>Boss Rush</b><small>Fight EVERY boss in a row — get the best score on the leaderboard</small></button>
+        <button class="mbtn" id="btnPvp"><span class="mi">🤺</span><b>PvP Battle</b><small>Heroes fight each other — on one device or online</small></button>
+        <button class="mbtn" id="btnArena"><span class="mi">🏟️</span><b>Dragon Arena</b><small>Quick battle against any dragon tribe</small></button>
+        <div class="row smallBtns">
+          <button id="btnAddHero">➕ Add hero</button>
+          <button id="btnNewHero">🔄 New hero</button>
+          <button class="fsBtn" title="Full screen (F key)">⛶ Full screen</button>
+          <button class="musicBtn" title="Music on/off (M key)">🔊 Music</button>
+          <button class="sfxBtn" title="Sound effects on/off (N key)">🔔 Sounds</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="saveList" style="display:none"></div>
+    <div class="card journeyCard"><b>🗺️ Your journey</b><div id="journey" class="journey"></div></div>
+    <details class="card how"><summary><b>📖 How to play</b></summary>
+      <ul class="muted">
+        <li>Each turn: <b>walk once</b> + <b>one action</b> (fight, ability, magic or heal) + <b>1 item</b>. Dice decide everything!</li>
+        <li>🧰 Equip a <b>weapon</b>, <b>armor</b> (it wears out — repair it!) and an <b>off-hand</b> (shield, torch, tome, charm).</li>
+        <li>🥚 Hatch dragon eggs: Guardian (+HP), Fury (+damage) or Battle (fights with you). Train them to level 5.</li>
+        <li>🎡 Spin the Wheel of Fortune with tickets or gold. 🏘️ In the village, walk up to people and talk to them to shop.</li>
+        <li>🏫 In the future school: pass the classroom tests on every floor, dodge bullies, and sleep on Floor 5. Survive 5 days!</li>
+        <li>🌟 God Power charges every turn: Divine Balance heals & revives everyone and smites all enemies.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<!-- ARENA SETUP -->
+<div id="arena" class="screen center">
+  <h2>🏟️ Dragon Arena</h2>
+  <div class="card">
+    <div class="row" style="justify-content:center">Battlefield: <select id="arenaMap"></select></div>
+    <p class="muted">Pick 1–3 dragons to fight (click again to add another of the same tribe):</p>
+    <div id="arenaTribes"></div>
+    <p>Chosen: <b id="arenaChosen">none</b> <button id="arenaClear">Clear</button></p>
+  </div>
+  <button id="arenaBack">⬅ Back</button> <button class="gold" id="arenaNext">Next: Create hero ➡</button>
+</div>
+
+<!-- CHARACTER CREATION -->
+<div id="create" class="screen">
+  <h2>Step 2: Name your hero &amp; train your stats</h2>
+  <div class="card" id="chosenClass"></div>
+  <div class="row"><label>Name: <input id="heroName" maxlength="16" placeholder="Your hero name"></label></div>
+  <div class="card lookCard"><h3>🎨 Your look <span class="muted">(any class can look any way)</span></h3>
+    <div class="lookWrap"><canvas id="lookCv" width="140" height="160"></canvas><div id="lookRows"></div></div></div>
+  <div class="card" id="drawBox" style="display:none"><h3>🖌️ Draw yourself! <span class="muted">(click or drag on the squares)</span></h3>
+    <div class="drawWrap"><canvas id="drawCv" width="240" height="320"></canvas>
+      <div class="drawTools"><div id="drawPal"></div>
+        <div class="row"><button id="dPen" class="on">✏️ Pen</button><button id="dFill">🪣 Fill</button><button id="dErase">🧽 Eraser</button><button id="dMirror">🪞 Mirror: off</button></div>
+        <div class="row"><button id="dUndo">↩️ Undo</button><button id="dTrace">📋 Start from my look</button><button id="dClear">🗑️ Clear</button></div>
+        <div class="row"><button class="gold" id="dUse">✔ Use my drawing</button><button id="dStop">❌ Use the normal look</button></div>
+        <p class="muted" id="drawInfo">Your drawing becomes your hero in the game — in battles, cutscenes and online!</p></div></div></div>
+  <div class="card"><h3>Stat points — <span id="ptsLeft"></span> left</h3><div id="statRows"></div></div>
+  <div class="row">
+    <button id="createBack">⬅ Change class</button>
+    <button class="gold big" id="createDone">✔ Enter the world</button>
+  </div>
+</div>
+
+<!-- ONLINE LOBBY -->
+<div id="online" class="screen center">
+  <h2>🌐 Online Multiplayer</h2>
+  <div class="card" id="connectBox">
+    <p class="muted">One computer runs <b>start-server.bat</b> (or <code>node server.js</code>). Everyone on the same Wi-Fi opens the address it shows.</p>
+    <div class="row" style="justify-content:center">Address: <input id="serverAddr" placeholder="192.168.1.5:8080" size="22"></div>
+    <div class="row srvPick" style="justify-content:center;margin-top:8px"></div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="gold" id="btnCreateRoom">➕ Create Room</button>
+      <span>or</span>
+      <input id="roomCode" placeholder="CODE" size="6" maxlength="4" style="text-transform:uppercase">
+      <button id="btnJoinRoom">🚪 Join Room</button>
+      <button id="btnSpectate" title="Watch a game without playing">👀 Spectate</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="gold" id="btnArenaLobby">🏟️ Enter the PvP Lobby</button></div>
+    <p id="netStatus" class="muted"></p>
+  </div>
+  <div class="card" id="lobbyBox" style="display:none">
+    <h3>Room code: <span id="lobbyCode" style="font-size:32px;letter-spacing:6px"></span></h3>
+    <p class="muted">Tell your friends this code. Players:</p>
+    <div id="lobbyList"></div>
+    <p id="pvpRow" style="display:none"><label><input type="checkbox" id="pvpCheck"> 🤺 <b>PvP mode</b> — players fight EACH OTHER instead of dragons</label></p>
+    <p><button class="gold big" id="btnStartOnline">⚔️ Start the adventure</button></p>
+    <p id="lobbyWait" class="muted">Waiting for the host to start…</p>
+  </div>
+  <div class="card" id="arenaBox" style="display:none">
+    <h3>🏟️ PvP Lobby <span class="muted" id="arenaSrv"></span></h3>
+    <div class="row srvPick" style="justify-content:center"></div>
+    <p class="muted">Fighting as <select id="arenaHero"></select> — click a player to send a ⚔️ challenge. 🤝 Team up with a friend, then challenge another team for a <b>2v2</b>!</p>
+    <div id="arenaList"></div>
+    <p id="arenaStatus" class="muted"></p>
+    <div class="arenaCols">
+      <div class="arenaChat"><b>💬 Lobby chat</b><div id="lchatLog"></div>
+        <div class="row"><input id="lchatIn" placeholder="Say hi to everyone…" maxlength="200" style="flex:1"><button id="lchatSend">Send</button></div></div>
+      <div class="arenaBoard"><b>🏆 Leaderboard</b><div id="arenaBoard"></div></div>
+    </div>
+  </div>
+  <button id="onlineBack">⬅ Main menu</button>
+</div>
+<div id="challengeBox"></div>
+
+<!-- GAME -->
+<div id="watchBar"><span>🎬 WATCH MODE — the bot is playing</span> <span class="muted">Speed:</span>
+  <button data-sp="1">1×</button><button data-sp="2">2×</button><button data-sp="4">4×</button> <button id="watchStop">⏹ Stop</button></div>
+<div id="cutscene"><canvas id="csCv" width="960" height="540"></canvas><div id="csCap"></div>
+  <div class="row" style="justify-content:center"><span class="muted" id="csSong"></span> <span class="muted">Click the picture for the next scene</span> <button id="csSkip">⏭️ Skip cutscene</button></div></div>
+
+<div id="game" class="screen">
+  <div id="topbar">
+    <div><b id="stageTitle"></b> <span class="muted" id="roundInfo"></span></div>
+    <div id="turnInfo"></div>
+    <div><span class="muted" id="roomInfo"></span> <button class="fsBtn" title="Full screen (F key)">⛶ Full screen</button> <button class="musicBtn" title="Music on/off (M key)">🔊</button> <button class="sfxBtn" title="Sound effects on/off (N key)">🔔</button> <button id="btnSave" style="display:none" title="Save your account">💾 Save</button> <button id="btnQuit">☰ Menu</button></div>
+  </div>
+  <div id="gameWrap">
+    <div id="leftCol">
+      <div id="board">
+        <canvas id="cv"></canvas>
+        <div id="hint"></div>
+        <div id="specBar"><span id="specTitle"></span><button id="specPrev" title="Previous friend">◀</button><span id="specWho"></span><button id="specNext" title="Next friend">▶</button><button id="specAuto" title="Follow whoever is taking their turn">🎯 Auto</button><button id="specZoom" title="Zoom in on who you follow">🔍 Zoom</button></div>
+        <div id="infoBox"></div>
+        <div id="dice"></div>
+        <div id="talk"></div>
+        <div id="modal"></div>
+      </div>
+    </div>
+    <div id="side">
+      <div class="card">
+        <div id="actions">
+          <div class="alist wide sec" id="hdrAtk"><b>⚔️ ATTACK</b> <span class="muted" id="abilCount"></span></div>
+          <div class="sub wide" id="atkPhys">💪 No magic</div>
+          <div class="sub wide magic" id="atkMagic">🔮 Magic</div>
+          <div class="alist wide sec sup" id="hdrSup"><b>💚 SUPPORT</b> <span class="muted">(healing &amp; walking)</span></div>
+          <div class="sub wide" id="supPhys">💪 No magic</div>
+          <div class="sub wide magic" id="supMagic">🔮 Magic</div>
+          <button id="aAtk">⚔️ Attack</button>
+          <button id="aBolt">✨ Arcane Bolt</button>
+          <button id="aAbility">💥 Ability</button>
+          <button id="aSpell">🔮 Magic</button>
+          <button id="aFinish">☄️ Finishing Blow</button>
+          <button id="aMove">🚶 Walk</button>
+          <button id="aDash">💨 Dash</button>
+          <button id="aBandage">🩹 Bandage</button>
+          <button id="aHeal">💚 Heal (3 MP)</button>
+          <button id="aGroup">💞 Healing Circle</button>
+          <button id="aRide">🐉 Ride dragon</button>
+          <button id="aGod">🌟 God Power</button>
+          <button id="aEnd" class="gold">⏭️ End Turn</button>
+        </div>
+      </div>
+      <div class="card" id="heroCard"></div>
+      <div class="card"><b>🧰 Equipment</b> <span class="muted">(click a slot to take it off)</span><div id="equip" class="equip"></div></div>
+      <div class="card" id="dragonArea"></div>
+      <div class="card"><button id="btnCraft">🛠️ Crafting</button> <button id="btnDaily">🎯 Daily quests <span id="dailyDot"></span></button>
+        <div id="emoteBar" style="margin-top:6px"><span class="muted">Emotes:</span></div></div>
+      <div class="card"><b id="invTitle">🎒 Inventory (10 slots)</b><div id="inv" style="margin-top:6px"></div><div id="itemInfo" class="muted" style="margin-top:6px"></div></div>
+      <div class="card"><b>Party</b><div id="party"></div><b>Dragons</b><div id="foes"></div></div>
+      <div class="card logCard"><b>📜 Battle log</b><div id="log"></div>
+        <div id="chatBox" class="row" style="margin-top:6px"><input id="chatIn" placeholder="Chat…" style="flex:1"><button id="chatSend">Send</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="popup"></div>
+<div id="wheelBox"><div class="card"><h2 id="wheelTitle">🎡 Wheel of Fortune</h2><canvas id="wheelCv" width="320" height="320"></canvas><p id="wheelRes"></p><button class="gold" id="wheelOk">OK</button></div></div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="render.js"></script>
+<script src="music.js"></script>
+<script src="sfx.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

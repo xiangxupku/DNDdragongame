@@ -1,0 +1,14 @@
+{
+  "name": "dragon-realms-dnd",
+  "version": "1.1.0",
+  "description": "Dragon Realms D&D — a browser D&D game with online multiplayer",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
