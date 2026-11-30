@@ -183,11 +183,33 @@ input, select { background:#120d08; color:var(--text); border:2px solid var(--bo
 #pickClass .title { margin:4px 0 !important; font-size:32px !important; }
 #pickClass p { margin:4px 0; }
 #pickClass .card, #create .card { padding:8px 10px; margin:6px 0; }
-#classGrid { grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:5px; }
+#classGrid { grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:8px; align-content:start; }
+.pickTop { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin:6px 0; }
+.roleChips { display:flex; flex-wrap:wrap; gap:6px; } .roleChips button.on { background:linear-gradient(135deg,#ffd700,#e08a00); color:#2a1606; }
+.pickLayout { display:grid; grid-template-columns:1fr 340px; gap:12px; align-items:start; }
+@media (max-width:820px) { .pickLayout { grid-template-columns:1fr; } }
+.ccard { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 6px 8px; border-radius:14px; border:2px solid rgba(255,255,255,.1);
+  background:linear-gradient(160deg, color-mix(in srgb, var(--cc) 35%, #2a1e14), #1d150e); transition:transform .12s, box-shadow .12s; }
+.ccard:hover { transform:translateY(-3px); box-shadow:0 6px 16px rgba(0,0,0,.5); }
+.ccard.on { border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,215,0,.35), 0 6px 18px rgba(0,0,0,.6); transform:translateY(-3px); }
+.ccard .cic { font-size:34px; line-height:1.1; filter:drop-shadow(0 2px 3px #000); } .ccard b { font-size:14px; }
+.ccard .crole { font-size:11px; color:#e8d9b8; opacity:.85; }
+.ccard .cbars { display:flex; gap:3px; align-items:flex-end; height:22px; margin-top:2px; } .ccard .cbars i { width:7px; border-radius:2px 2px 0 0; display:block; }
+.ccard .newTag { position:absolute; top:4px; right:4px; font-size:10px; font-weight:bold; background:#ff3b6b; color:#fff; border-radius:6px; padding:1px 5px; }
+.ccard .phbTag { position:absolute; top:4px; left:5px; font-size:11px; opacity:.6; }
+.classDetail { position:sticky; top:8px; background:linear-gradient(160deg,#2f2418,#1d150e) !important; border:2px solid rgba(255,215,0,.35); }
+.classDetail .cdTop { display:flex; gap:10px; align-items:center; } .classDetail canvas { background:radial-gradient(#3a4a6a,#1a2236); border-radius:12px; flex:none; }
+.classDetail h2 { margin:0; font-size:24px; } .classDetail .tags span { display:inline-block; font-size:12px; background:rgba(255,255,255,.1); border-radius:8px; padding:1px 7px; margin:2px 2px 0 0; }
+.cdStat { display:grid; grid-template-columns:86px 1fr 22px; gap:6px; align-items:center; font-size:13px; margin:2px 0; }
+.cdStat .sb { height:9px; background:rgba(0,0,0,.4); border-radius:5px; overflow:hidden; } .cdStat .sb i { display:block; height:100%; border-radius:5px; }
+.cdMove { background:rgba(0,0,0,.25); border-radius:8px; padding:5px 8px; margin:4px 0; font-size:13px; }
+.quizOpt { display:block; width:100%; text-align:left; margin:6px 0; font-size:16px; padding:10px 12px; }
+.quizOpt b { display:inline-block; width:26px; color:var(--gold); }
+.quizRes { font-size:30px; font-family:Georgia,serif; color:var(--gold); margin:4px 0; }
 #classGrid h3 { font-size:15px; margin:2px 0; }
 .cls { padding:4px; font-size:12px; }
 .cls .ic { font-size:20px; }
-#classInfo, #chosenClass { font-size:13px; }
+#chosenClass { font-size:13px; } #classInfo { font-size:14px; }
 #classInfo h3, #chosenClass h3 { margin:0 0 2px; font-size:17px; }
 .statrow { margin:2px 0; }
 button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
@@ -305,7 +327,8 @@ button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
 <div id="pickClass" class="screen">
   <h1 class="title center" style="font-size:44px;text-shadow:0 0 20px #ff7b00">🐉 Dragon Realms D&amp;D</h1>
   <p class="center muted" style="font-size:16px">You are a <b>scavenger</b> blessed by the gods to balance the world.<br><b style="color:var(--gold);font-size:20px">Step 1: Choose your class</b></p>
-  <div class="card"><div id="classGrid"></div><div id="classInfo" class="card" style="background:var(--panel2)"></div></div>
+  <div class="pickTop"><div class="roleChips" id="roleChips"></div><button class="gold" id="btnQuiz">🧭 Not sure? Take the quiz!</button></div>
+  <div class="pickLayout"><div id="classGrid"></div><div class="card classDetail" id="classInfo"></div></div>
   <div class="row" style="justify-content:center">
     <button class="homeBtn" id="pickHome">🏠 Main screen</button>
     <button id="pickBack" style="display:none">⬅ Back</button>

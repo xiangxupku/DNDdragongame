@@ -93,6 +93,13 @@ THE JOURNEY (every new place has its own cutscene)
 ✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
    glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
    Guardian elder shields you +5 every turn.
+🆕 6 NEW CLASSES (32 in total!): 🌩️ Stormcaller (lightning + makes the team fast), 🎭 Illusionist (fake copies + nightmares),
+   🍳 Battle Chef (hot sauce + a Feast that heals and powers up the team), 🌙 Moon Priest (moon healing + curses),
+   💃 Flame Dancer (super fast, burning fan spins), 🔱 Tide Warden (tanky trident, tidal waves, Coral Wall shields).
+🎨 NEW CLASS PICKER: colored class cards with stat bars, filter buttons (Fighters, Magic, Healers, Fast & Sneaky, Ranged, New),
+   and a big info panel that shows YOUR hero, stat bars and all 3 moves.
+🧭 PERSONALITY QUIZ: "Not sure? Take the quiz!" — 5 questions (A, B, C or D). You get a 4-letter type like the MBTI
+   (for example ENFP) and the classes that fit you best. Click one to pick it. (Just for fun — any class is fun!)
 📦 BIGGER BACKPACK (NEW!): you start with 12 slots (was 10). The same items STACK up to 5 in one slot (potions,
    herbs, bombs, ore, gems, tickets…; gear doesn't stack). Using or selling takes 1 from the stack. Your bag grows
    +1 slot every 3 levels, and every queen gives a Queen's Pouch (+2 slots). Max 25 slots. The big backpack is now 100 gold.

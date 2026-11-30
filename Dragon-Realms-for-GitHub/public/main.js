@@ -215,14 +215,74 @@ function classInfoHtml(cls) {
     <div>💥 <b>${C.ability.name}</b> (${C.ability.mp} MP): ${C.ability.desc}</div>
     <div>🔮 <b>${C.spell.name}</b> (${C.spell.mp} MP): ${C.spell.desc}</div>`;
 }
+const STAT_COLORS = { spd: '#5dade2', str: '#e74c3c', eng: '#9b59b6', lck: '#2ecc71', res: '#f39c12' };
+let pickRole = 'all';
+function pickClassNow(k) { if (draft.cls !== k) { draft.cls = k; draft.stats = { ...CLASSES[k].base }; } renderPick(); }
 function renderPick() {
-  const btn = ([k, C]) => `<button class="cls ${k === draft.cls ? 'on' : ''}" data-c="${k}"><span class="ic">${C.icon}</span>${C.name}</button>`;
-  const all = Object.entries(CLASSES), phb = all.filter(([k]) => PHB_CLASSES.includes(k)), extra = all.filter(([k]) => !PHB_CLASSES.includes(k));
-  $('classGrid').innerHTML = `<h3 style="grid-column:1/-1">📖 Player's Handbook classes (all ${phb.length})</h3>${phb.map(btn).join('')}
-    <h3 style="grid-column:1/-1;margin-top:10px">✨ Extra classes (${extra.length})</h3>${extra.map(btn).join('')}`;
-  $('classGrid').querySelectorAll('button').forEach(b => b.onclick = () => { if (draft.cls !== b.dataset.c) { draft.cls = b.dataset.c; draft.stats = { ...CLASSES[draft.cls].base }; } renderPick(); });
-  $('classInfo').innerHTML = classInfoHtml(draft.cls);
+  const n = Object.keys(CLASSES).length;
+  $('roleChips').innerHTML = `<button data-r="all" class="${pickRole === 'all' ? 'on' : ''}">🌟 All (${n})</button>` +
+    Object.entries(CLASS_ROLES).map(([k, R]) => `<button data-r="${k}" class="${pickRole === k ? 'on' : ''}">${R.icon} ${R.name}</button>`).join('') +
+    `<button data-r="new" class="${pickRole === 'new' ? 'on' : ''}">🆕 New</button>`;
+  $('roleChips').querySelectorAll('button').forEach(b => b.onclick = () => { pickRole = b.dataset.r; renderPick(); });
+  const list = Object.entries(CLASSES).filter(([k, C]) => pickRole === 'all' || (pickRole === 'new' ? C.isNew : roleOf(k) === pickRole));
+  $('classGrid').innerHTML = list.map(([k, C]) => { const R = CLASS_ROLES[roleOf(k)];
+    return `<button class="ccard ${k === draft.cls ? 'on' : ''}" data-c="${k}" style="--cc:${C.color}" title="${esc(C.desc)}">
+      ${C.isNew ? '<span class="newTag">NEW</span>' : ''}${PHB_CLASSES.includes(k) ? '<span class="phbTag" title="Player\'s Handbook class">📖</span>' : ''}
+      <span class="cic">${C.icon}</span><b>${C.name}</b><span class="crole">${R.icon} ${R.name}</span>
+      <span class="cbars">${Object.keys(STAT_NAMES).map(s => `<i title="${STAT_NAMES[s]} ${C.base[s]}" style="height:${Math.max(3, C.base[s] * 2.6)}px;background:${STAT_COLORS[s]}"></i>`).join('')}</span></button>`; }).join('');
+  $('classGrid').querySelectorAll('.ccard').forEach(b => b.onclick = () => pickClassNow(b.dataset.c));
+  const C = CLASSES[draft.cls], R = CLASS_ROLES[roleOf(draft.cls)], mv = (ic, A, extra) => `<div class="cdMove">${ic} <b>${A.name}</b>${A.mp ? ` <span class="muted">(${A.mp} MP)</span>` : ''} — ${extra || A.desc}</div>`;
+  $('classInfo').innerHTML = `<div class="cdTop"><canvas id="pickCv" width="100" height="120"></canvas><div><h2>${C.icon} ${C.name}</h2>
+      <div class="tags"><span>${R.icon} ${R.name}</span>${C.healer ? '<span>💚 Great healer</span>' : ''}${PHB_CLASSES.includes(draft.cls) ? '<span>📖 Handbook</span>' : '<span>✨ Extra</span>'}${C.isNew ? '<span style="background:#ff3b6b">🆕 New</span>' : ''}</div>
+      <div style="margin-top:4px">${esc(C.desc)}</div></div></div>
+    ${Object.keys(STAT_NAMES).map(s => `<div class="cdStat"><span>${STAT_NAMES[s]}</span><span class="sb"><i style="width:${Math.min(100, C.base[s] * 12.5)}%;background:${STAT_COLORS[s]}"></i></span><b>${C.base[s]}</b></div>`).join('')}
+    <div class="muted" style="margin:4px 0">❤️ HP ${C.hp} · 🛡️ Armor +${C.ac} · 💚 Heal ${C.heal[0]}d${C.heal[1]}${C.healer ? ' (+cures)' : ''}</div>
+    ${mv('⚔️', C.atk, `${C.atk.dice[0]}d${C.atk.dice[1]}${C.atk.hits ? ' ×' + C.atk.hits : ''}, range ${C.atk.range}${C.atk.lifesteal ? ', drinks HP' : ''}${C.atk.effect ? ', may cause ' + STATUS[C.atk.effect.type].icon : ''}`)}
+    ${mv('💥', C.ability)}${mv('🔮', C.spell)}`;
+  drawPickPreview();
 }
+function drawPickPreview() {
+  const cv = $('pickCv'); if (!cv) return; const g = cv.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.scale(1.6, 1.6);
+  renderer.drawPlayer(g, { id: 'pickPrev', name: '', cls: draft.cls, look: draft.look, alive: true, status: {}, x: 0, y: 0 }, 31, 42, performance.now() / 1000, true);
+}
+setInterval(() => { if ($('pickClass').classList.contains('show')) drawPickPreview(); }, 60);
+
+// ---------------- 🧭 PERSONALITY QUIZ (which class fits you?) ----------------
+function openQuiz(i = 0, ans = []) {
+  const box = $('popup');
+  if (i < QUIZ.length) {
+    const Q = QUIZ[i];
+    box.innerHTML = `<div class="card wide"><h2>🧭 Which class are you?</h2><p class="muted">Question ${i + 1} of ${QUIZ.length}</p>
+      <div class="qBar"><i style="width:${i / QUIZ.length * 100}%"></i></div><h3 style="color:#fff">${esc(Q.q)}</h3>
+      ${Q.a.map((o, j) => `<button class="quizOpt" data-j="${j}"><b>${'ABCD'[j]}</b>${esc(o[0])}</button>`).join('')}
+      <p>${i ? '<button id="qBack">⬅ Back</button> ' : ''}<button id="popOk">Close</button></p></div>`;
+    box.style.display = 'flex';
+    box.querySelectorAll('.quizOpt').forEach(b => b.onclick = () => openQuiz(i + 1, ans.concat([+b.dataset.j])));
+    $('popOk').onclick = () => { box.style.display = 'none'; };
+    if (i) $('qBack').onclick = () => openQuiz(i - 1, ans.slice(0, -1));
+    return;
+  }
+  const score = {}, L = {};
+  ans.forEach((j, k) => { const o = QUIZ[k].a[j]; score[o[1]] = (score[o[1]] || 0) + 1; for (const c of o[2]) L[c] = (L[c] || 0) + 1; });
+  const order = Object.keys(CLASS_ROLES).sort((a, b) => (score[b] || 0) - (score[a] || 0));
+  const top = order[0], second = order.find(r => r !== top && score[r]) || order[1];
+  const code = [['E', 'I'], ['S', 'N'], ['T', 'F'], ['J', 'P']].map(([x, y]) => (L[x] || 0) > (L[y] || 0) ? x : (L[y] || 0) > (L[x] || 0) ? y : [x, y][ans.reduce((a, b) => a + b, 0) % 2]).join('');
+  const seed = ans.reduce((a, b) => a * 4 + b, 0), R = CLASS_ROLES[top], cl = R.classes;
+  const picks = [0, 1, 2].map(n => cl[(seed + n) % cl.length]).filter((v, x, a) => a.indexOf(v) === x);
+  const also = CLASS_ROLES[second].classes[seed % CLASS_ROLES[second].classes.length];
+  const card = k => { const C = CLASSES[k]; return `<button class="ccard" style="--cc:${C.color};min-width:120px" data-pick="${k}"><span class="cic">${C.icon}</span><b>${C.name}</b><span class="crole">${esc(C.desc)}</span></button>`; };
+  box.innerHTML = `<div class="card wide"><h2>🧭 Your result!</h2><div class="quizRes">${R.icon} ${code} — ${R.type}</div>
+    <p>You are most like the <b>${R.name}</b>${score[second] ? `, with a bit of <b>${CLASS_ROLES[second].icon} ${CLASS_ROLES[second].name}</b>` : ''}! Classes that fit you:</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${picks.map(card).join('')}</div>
+    <p class="muted">Also try: ${CLASSES[also].icon} <b>${CLASSES[also].name}</b> · Click a class to pick it!</p>
+    <p class="muted" style="font-size:12px">This is a fun personality quiz like MBTI, not a real test. Any class can be fun to play!</p>
+    <p><button id="qAgain">🔁 Take it again</button> <button id="popOk">Close</button></p></div>`;
+  box.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { box.style.display = 'none'; pickRole = 'all'; pickClassNow(b.dataset.pick); const el = document.querySelector(`.ccard[data-c="${b.dataset.pick}"]`); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  $('qAgain').onclick = () => openQuiz(0, []);
+  $('popOk').onclick = () => { box.style.display = 'none'; };
+}
+$('btnQuiz').onclick = () => openQuiz();
 $('pickNext').onclick = () => { renderCreate(); show('create'); };
 $('pickBack').onclick = () => showMenu();
 

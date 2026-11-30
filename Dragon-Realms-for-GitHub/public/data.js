@@ -143,7 +143,60 @@ const CLASSES = {
     ability: { name: 'Dragonbane', mp: 6, dice: [3, 10], range: 2, stat: 'str', desc: '3d10 dragon-killing strike' },
     spell: { name: 'Scale Shield', mp: 3, target: 'self', shield: 15, cleanse: true, desc: '15 shield + remove bad effects' },
     heal: [1, 6] },
+  // ---- NEW classes ----
+  stormcaller: { name: 'Stormcaller', icon: '🌩️', color: '#5dade2', hp: 32, ac: 1, base: { spd: 4, str: 1, eng: 7, lck: 4, res: 2 }, desc: 'Calls lightning and wind down from the sky.', extra: true, isNew: true,
+    atk: { name: 'Spark', dice: [1, 8], range: 5, stat: 'eng', effect: { type: 'stun', turns: [1, 1], chance: 0.15 } },
+    ability: { name: 'Thunderclap', mp: 5, dice: [2, 8], range: 5, aoe: 1, stat: 'eng', auto: true, effect: { type: 'stun', turns: [1, 1], chance: 0.35 }, desc: 'Lightning hits an area, may stun' },
+    spell: { name: 'Tailwind', mp: 4, target: 'party', party: { type: 'haste', turns: 3 }, desc: 'All allies Speedy (+3 walk, +15% dodge) for 3 turns' },
+    heal: [1, 6] },
+  illusionist: { name: 'Illusionist', icon: '🎭', color: '#af7ac5', hp: 30, ac: 2, base: { spd: 5, str: 1, eng: 6, lck: 5, res: 1 }, desc: 'Tricks enemies with fake copies and scary dreams.', extra: true, isNew: true,
+    atk: { name: 'Mind Needle', dice: [1, 8], range: 5, stat: 'eng', effect: { type: 'blur', turns: [1, 2], chance: 0.3 } },
+    ability: { name: 'Phantom Copies', mp: 4, target: 'self', self: { type: 'camo', turns: 3 }, shield: 6, desc: 'Fake copies: 50% dodge for 3 turns + 6 shield' },
+    spell: { name: 'Nightmare', mp: 5, dice: [3, 6], range: 5, stat: 'eng', auto: true, effect: { type: 'hexed', turns: [3, 3], chance: 1 }, desc: '3d6 scary dream + Hexed' },
+    heal: [1, 6] },
+  battlechef: { name: 'Battle Chef', icon: '🍳', color: '#e59866', hp: 40, ac: 2, base: { spd: 3, str: 4, eng: 4, lck: 3, res: 4 }, desc: 'Cooks in the middle of battle: hot pans and tasty heals!', extra: true, isNew: true,
+    atk: { name: 'Frying Pan', dice: [1, 10], range: 1, stat: 'str' },
+    ability: { name: 'Hot Sauce Splash', mp: 4, dice: [2, 6], range: 3, aoe: 1, stat: 'str', effect: { type: 'burn', turns: [2, 3], chance: 0.7 }, desc: 'A spicy splash burns an area' },
+    spell: { name: 'Feast!', mp: 6, target: 'party', partyHeal: [2, 8], party: { type: 'mighty', turns: 2 }, desc: 'Team heals 2d8 + Strong (+5 dmg) for 2 turns' },
+    heal: [2, 6], healer: true },
+  moonpriest: { name: 'Moon Priest', icon: '🌙', color: '#5b6abf', hp: 34, ac: 1, base: { spd: 3, str: 1, eng: 7, lck: 3, res: 4 }, desc: 'Prays to the three moons for healing and curses.', extra: true, isNew: true,
+    atk: { name: 'Moonbeam', dice: [1, 8], range: 5, stat: 'eng', auto: true },
+    ability: { name: 'Lunar Curse', mp: 4, dice: [2, 6], range: 5, stat: 'eng', auto: true, effect: { type: 'hexed', turns: [3, 3], chance: 1 }, desc: '2d6 + Hexed (takes more damage)' },
+    spell: { name: 'Three Moons Blessing', mp: 6, target: 'party', partyHeal: [2, 8], shield: 6, desc: 'Team heals 2d8 + 6 shield' },
+    heal: [2, 8], healer: true },
+  flamedancer: { name: 'Flame Dancer', icon: '💃', color: '#e74c3c', hp: 34, ac: 3, base: { spd: 7, str: 3, eng: 4, lck: 4, res: 1 }, desc: 'Spins through battle with burning fans.', extra: true, isNew: true,
+    atk: { name: 'Fire Fans', dice: [1, 6], hits: 2, range: 2, stat: 'spd', effect: { type: 'burn', turns: [2, 2], chance: 0.25 } },
+    ability: { name: 'Blazing Spin', mp: 5, dice: [2, 8], range: 1, aoe: 1, stat: 'spd', effect: { type: 'burn', turns: [2, 3], chance: 0.6 }, desc: 'A spin attack that burns everyone next to the target' },
+    spell: { name: 'Dance of Embers', mp: 4, target: 'self', self: { type: 'haste', turns: 3 }, shield: 8, desc: 'Speedy for 3 turns + 8 shield' },
+    heal: [1, 6] },
+  tidewarden: { name: 'Tide Warden', icon: '🔱', color: '#1f6fb2', hp: 46, ac: 3, base: { spd: 2, str: 5, eng: 3, lck: 2, res: 6 }, desc: 'Ocean guardian with a heavy trident. Protects the team.', extra: true, isNew: true,
+    atk: { name: 'Trident', dice: [1, 10], range: 2, stat: 'str' },
+    ability: { name: 'Tidal Wave', mp: 5, dice: [2, 8], range: 3, aoe: 1, stat: 'str', effect: { type: 'slow', turns: [2, 2], chance: 0.8 }, desc: 'A wave hits an area and slows enemies' },
+    spell: { name: 'Coral Wall', mp: 5, target: 'party', shield: 12, party: { type: 'tough', turns: 2 }, desc: 'All allies: 12 shield + Tough for 2 turns' },
+    heal: [1, 8] },
 };
+// 🎭 class groups (for the filter buttons and the personality quiz)
+const CLASS_ROLES = {
+  fighter: { icon: '⚔️', name: 'Fighters', type: 'The Brave Warrior', classes: ['fighter', 'barbarian', 'knight', 'samurai', 'paladin', 'tidewarden', 'dragonslayer', 'werewolf'] },
+  magic:   { icon: '🔮', name: 'Magic', type: 'The Clever Spellcaster', classes: ['wizard', 'sorcerer', 'stormcaller', 'warlock', 'illusionist', 'chronomancer', 'necromancer'] },
+  healer:  { icon: '💚', name: 'Healers', type: 'The Kind Protector', classes: ['cleric', 'moonpriest', 'battlechef', 'druid', 'bard', 'shaman', 'alchemist'] },
+  sneaky:  { icon: '💨', name: 'Fast & Sneaky', type: 'The Speedy Trickster', classes: ['rogue', 'ninja', 'flamedancer', 'monk', 'vampire', 'pirate'] },
+  ranged:  { icon: '🏹', name: 'Ranged', type: 'The Sharp-Eyed Hunter', classes: ['ranger', 'gunslinger', 'artificer', 'beastmaster'] },
+};
+function roleOf(cls) { for (const k in CLASS_ROLES) if (CLASS_ROLES[k].classes.includes(cls)) return k; return 'fighter'; }
+// 🧭 personality quiz: 5 questions, answers A-D
+const QUIZ = [
+  { q: 'A HUGE dragon blocks the road. What do you do?', a: [
+    ['Charge right at it! ⚔️', 'fighter', 'ET'], ['Cast a giant spell from far away 🔮', 'magic', 'IN'], ['Protect my friends first 🛡️', 'healer', 'FJ'], ['Sneak around it quietly 🥷', 'sneaky', 'IP']] },
+  { q: 'What do you like to do on a free day?', a: [
+    ['Play sports outside ⚽', 'fighter', 'ES'], ['Read, build or invent things 📚', 'magic', 'IN'], ['Hang out and help my friends 🤗', 'healer', 'EF'], ['Explore somewhere new 🗺️', 'ranged', 'NP']] },
+  { q: 'Pick your pet dragon:', a: [
+    ['A giant strong one I can ride 🐉', 'fighter', 'SJ'], ['A smart one that knows magic ✨', 'magic', 'NT'], ['A gentle one that heals 💚', 'healer', 'FJ'], ['A tiny fast one nobody can catch 💨', 'sneaky', 'EP']] },
+  { q: 'Your friend is in trouble. You…', a: [
+    ['Jump in and fight for them! 💪', 'fighter', 'ES'], ['Make a clever plan 🧠', 'magic', 'TJ'], ['Heal them and cheer them up 😊', 'healer', 'EF'], ['Hit the bad guys from far away 🏹', 'ranged', 'IT']] },
+  { q: 'Pick a superpower:', a: [
+    ['Super strength 💪', 'fighter', 'S'], ['Control time or minds 🌀', 'magic', 'N'], ['Healing touch 💚', 'healer', 'F'], ['Super speed ⚡', 'sneaky', 'P']] },
+];
 
 const PHB_CLASSES = ['barbarian', 'bard', 'cleric', 'druid', 'fighter', 'monk', 'paladin', 'ranger', 'rogue', 'sorcerer', 'warlock', 'wizard'];
 
