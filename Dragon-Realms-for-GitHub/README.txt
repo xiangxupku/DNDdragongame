@@ -93,6 +93,21 @@ THE JOURNEY (every new place has its own cutscene)
 ✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
    glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
    Guardian elder shields you +5 every turn.
+📦 BIGGER BACKPACK (NEW!): you start with 12 slots (was 10). The same items STACK up to 5 in one slot (potions,
+   herbs, bombs, ore, gems, tickets…; gear doesn't stack). Using or selling takes 1 from the stack. Your bag grows
+   +1 slot every 3 levels, and every queen gives a Queen's Pouch (+2 slots). Max 25 slots. The big backpack is now 100 gold.
+🔥 NEW MUSIC (NEW!): the music engine has new instruments: brass horns, a choir, bells, war drums, crackling fire,
+   power chords and an echo hall. Every place got instruments that fit it: "Dragon's Fire" on the main screen,
+   fire + war drums in the desert, arena, volcano and boss fights, bells and choir in the village, forest and the sea.
+🧳 TRADER TIBBS (NEW!): a traveling trader stands in a corner of EVERY battle map and school floor. Click him (or the
+   🧳 Trader button) to sell your loot or buy potions, mana, herbs, repair kits and dragon treats. It doesn't use your turn.
+🤝 PLAYER TRADING (NEW!): when 2+ players are in a game (online, or on one device), press 🤝 Trade and pick a player.
+   Both put items and gold on the table, then BOTH press ✔ Accept. If someone changes their offer, both must accept again.
+🏠 MAIN SCREEN (NEW!): the game opens on a title screen with 3 big buttons: ▶️ PLAY, 📖 HOW TO PLAY (a full guide
+   in 9 tabs: getting started, your turn, fighting, stats, items, pet dragons, village, the journey, online) and 💬 FEEDBACK.
+   "🏠 Main screen" buttons on the class picker and the menu take you back.
+   The game menu (after you make a hero) has the same 3 big buttons on top — ▶️ PLAY, 📖 How to Play, 💬 Feedback —
+   and all the other modes under "🎮 More ways to play".
 🖌️ DRAW YOURSELF (NEW!): when you make a hero, press "Draw yourself!" under Your look. Draw your hero on a 24x32
    pixel grid: 24 colors, pen, fill bucket, eraser, MIRROR (paints both sides at once), undo, and "Start from my look"
    (turns your normal look into pixels so you can change it). Press "Use my drawing" — your drawing IS your hero in

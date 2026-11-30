@@ -49,6 +49,34 @@ const THEMES = {
   epic:       { name: 'Legends',              bpm: 118, root: 55, scale: 'mixo',     prog: [0, 6, 3, 0],             lead: 'square',   pad: 'sawtooth', groove: 'epic',   density: 0.5 },
   wonder:     { name: 'Wonder',               bpm: 84,  root: 64, scale: 'lydian',   prog: [0, 1, 3, 4],             lead: 'sine',     pad: 'triangle', groove: 'soft',   density: 0.35, arp: true },
 };
+// 🔥 instruments for each theme: brass horns, choir, bells, war drums (toms), fire crackle, power chords, harmony
+const THEME_FX = {
+  menu:        { name: "Dragon's Fire", bpm: 112, root: 50, scale: 'dorian', prog: [0, 5, 6, 4, 0, 3, 6, 4], lead: 'brass', pad: 'choir', groove: 'epic', density: 0.55, fire: true, toms: 'x..x..x.x..x.x..', harmony: true },
+  ship:        { toms: 'x.......x.......', pad: 'choir' },
+  village:     { lead: 'bell', pad: 'choir' },
+  desert:      { fire: true, toms: 'x..x..x...x..x..', lead: 'brass' },
+  forest:      { lead: 'bell', pad: 'choir' },
+  stronghold:  { pad: 'choir', lead: 'brass', toms: 'x.......x..x....' },
+  arena:       { fire: true, toms: 'x..x..x.x..x..x.', lead: 'brass', harmony: true },
+  pearl:       { lead: 'brass', pad: 'choir', harmony: true, toms: 'x.x...x.x.x...x.' },
+  boss:        { fire: true, lead: 'brass', pad: 'choir', harmony: true, toms: 'x..x..x.x..x.xx.' },
+  tower:       { lead: 'brass', pad: 'choir', toms: 'x...x...x...x.x.' },
+  darkpeak:    { pad: 'choir', lead: 'bell' },
+  darkstalker: { lead: 'brass', pad: 'choir', harmony: true, toms: 'x.x.x..xx.x.x..x' },
+  laststand:   { fire: true, lead: 'brass', pad: 'choir', harmony: true, toms: 'x..x..x.x..x.xx.' },
+  volcano:     { fire: true, lead: 'brass', toms: 'x..x..x.x..x..x.' },
+  magmaw:      { fire: true, lead: 'brass', pad: 'choir', harmony: true, toms: 'x.x.x..xx.x.x..x' },
+  seakingdom:  { lead: 'bell', pad: 'choir' },
+  leviathan:   { pad: 'choir', lead: 'brass', toms: 'x..x....x..x..x.' },
+  mecha:       { toms: 'x.x.x.x.x.x.x.x.', harmony: true },
+  rush:        { fire: true, lead: 'brass', pad: 'choir', harmony: true, toms: 'x..x..x.x..x.xx.' },
+  victory:     { lead: 'brass', pad: 'choir', harmony: true, toms: 'x...x...x...x.x.' },
+  credits:     { lead: 'bell', pad: 'choir', harmony: true },
+  wonder:      { lead: 'bell', pad: 'choir' },
+  storm:       { pad: 'choir', toms: 'x..x....x..x....' },
+  epic:        { fire: true, lead: 'brass', pad: 'choir', harmony: true },
+};
+for (const k in THEME_FX) if (THEMES[k]) Object.assign(THEMES[k], THEME_FX[k]);
 
 class Music {
   constructor() { this.ctx = null; this.on = true; this.theme = null; this.want = 'menu'; this.timer = null; try { this.on = localStorage.getItem('dnd_music') !== 'off'; } catch (e) {} }
@@ -56,6 +84,9 @@ class Music {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = this.on ? 0.16 : 0; this.master.connect(this.ctx.destination);
+      { const c = this.ctx; this.fxIn = c.createGain(); const d = c.createDelay(1), fb = c.createGain(), lp = c.createBiquadFilter(), wet = c.createGain(); // echo hall
+        d.delayTime.value = 0.27; fb.gain.value = 0.33; lp.type = 'lowpass'; lp.frequency.value = 2400; wet.gain.value = 0.32;
+        this.fxIn.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(this.master); }
       const len = this.ctx.sampleRate; this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       this.timer = setInterval(() => this.tick(), 30);
     }
@@ -101,19 +132,35 @@ class Music {
     // bass
     if ([0, 6, 8, 14].includes(s16) && (s16 === 0 || s16 === 8 || T.bpm > 110)) this.tone(this.freq(chord, -2), t, sd * (s16 % 8 === 0 ? 3 : 1.5), 'triangle', 0.5, T.wobble ? 300 + 200 * Math.sin(step / 3) : 900);
     // pad chord, one per bar
-    if (s16 === 0) for (const d of [0, 2, 4]) this.tone(this.freq(chord + d, -1), t, sd * 15, T.pad, 0.07, 1200, 0.2);
+    if (s16 === 0) for (const d of [0, 2, 4]) this.tone(this.freq(chord + d, -1), t, sd * 15, T.pad, T.pad === 'choir' ? 0.05 : 0.07, 1200, 0.2, true);
+    if (T.toms && T.toms[s16] === 'x') this.tom(t, s16 % 8 === 0 ? 90 : 130);
+    if (T.fire && s16 === 0) this.tone(this.freq(chord, -1), t, sd * 6, 'power', 0.06, 1300, 0.01);
+    if (T.fire && Math.random() < 0.3) this.noiseHit(t + Math.random() * sd, 'highpass', 2500 + Math.random() * 4000, 0.025, 0.015); // crackling fire
     // arpeggio
     if (T.arp && s16 % 2 === 1) this.tone(this.freq(chord + [0, 2, 4, 7][(s16 >> 1) % 4], 1), t, sd * 0.9, 'sine', 0.06, 3000);
     // lead melody
     const loopStep = step % (bars * 16);
-    for (const m of this.melody) if (m.step === loopStep) this.tone(this.freq(m.deg, 0), t, sd * m.len * 0.95, T.lead, 0.16, T.lead === 'sawtooth' ? 1800 : 4000);
+    for (const m of this.melody) if (m.step === loopStep) {
+      this.tone(this.freq(m.deg, 0), t, sd * m.len * 0.95, T.lead, T.lead === 'brass' ? 0.12 : T.lead === 'bell' ? 0.13 : 0.16, T.lead === 'sawtooth' || T.lead === 'brass' ? 2200 : 4000, 0.01, true);
+      if (T.harmony) this.tone(this.freq(m.deg - 2, 0), t, sd * m.len * 0.95, T.lead === 'bell' ? 'sine' : T.lead, 0.06, 1800);
+    }
   }
-  tone(f, t, dur, wave, vol, cutoff, attack = 0.01) {
-    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
-    o.type = wave; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = cutoff || 3000;
+  tone(f, t, dur, wave, vol, cutoff, attack = 0.01, send = false) {
+    const c = this.ctx, g = c.createGain(), fl = c.createBiquadFilter(), oscs = [];
+    fl.type = 'lowpass'; fl.frequency.value = cutoff || 3000;
+    const mk = (type, fr, det = 0, lvl = 1) => { const o = c.createOscillator(), og = c.createGain(); o.type = type; o.frequency.value = fr; o.detune.value = det; og.gain.value = lvl; o.connect(og); og.connect(fl); oscs.push(o); };
+    if (wave === 'brass') { mk('sawtooth', f, -9); mk('sawtooth', f, 9); mk('square', f / 2, 0, 0.3); fl.frequency.setValueAtTime((cutoff || 2000) * 0.25, t); fl.frequency.linearRampToValueAtTime(cutoff || 2000, t + 0.09); attack = Math.max(attack, 0.035); }
+    else if (wave === 'bell') { mk('sine', f); mk('sine', f * 2.76, 0, 0.35); mk('sine', f * 5.4, 0, 0.12); dur = Math.max(dur, 0.9); attack = 0.004; }
+    else if (wave === 'choir') { mk('triangle', f, -12); mk('triangle', f, 12); mk('sine', f * 2, 5, 0.3); attack = Math.max(attack, 0.3); }
+    else if (wave === 'power') { mk('sawtooth', f); mk('sawtooth', f * 1.5, 0, 0.8); mk('sawtooth', f * 2, 0, 0.5); }
+    else mk(wave, f);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(attack + 0.02, dur));
-    o.connect(fl); fl.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+    fl.connect(g); g.connect(this.master); if (send && this.fxIn) g.connect(this.fxIn);
+    oscs.forEach(o => { o.start(t); o.stop(t + dur + 0.05); });
   }
+  tom(t, f) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.5, t + 0.25);
+    g.gain.setValueAtTime(0.45, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g); g.connect(this.master); if (this.fxIn) g.connect(this.fxIn); o.start(t); o.stop(t + 0.32);
+    this.noiseHit(t, 'lowpass', 400, 0.12, 0.08); }
   kick(t) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
     g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.2); }
   noiseHit(t, type, freq, vol, dur) { const c = this.ctx, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = this.noise;

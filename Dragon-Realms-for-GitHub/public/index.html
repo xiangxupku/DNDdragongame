@@ -78,7 +78,27 @@ input, select { background:#120d08; color:var(--text); border:2px solid var(--bo
 #modal { position:absolute; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:6; border-radius:10px; }
 /* ---- menu ---- */
 #menu.show { display:block; position:relative; min-height:100vh; max-width:none; padding:0; overflow:hidden; }
-#menuBg { position:fixed; inset:0; width:100%; height:100%; z-index:0; }
+#menuBg, #titleBg { position:fixed; inset:0; width:100%; height:100%; z-index:0; }
+#title { max-width:none; padding:0; }
+.titleWrap { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:20px; box-sizing:border-box; text-align:center; }
+.titleLogo { font-size:clamp(40px, 8vw, 84px); margin:0; font-family:Georgia,serif; color:var(--gold); text-shadow:0 0 24px #ff7b00, 0 4px 0 #3a1d0c; animation:logoGlow 3s ease-in-out infinite; }
+@keyframes logoGlow { 0%,100% { text-shadow:0 0 18px #ff7b00, 0 4px 0 #3a1d0c; } 50% { text-shadow:0 0 40px #ffb347, 0 4px 0 #3a1d0c; } }
+.titleSub { color:#f3e4c4; font-size:18px; margin:0 0 18px; text-shadow:0 2px 4px #000; }
+.titleBtns { display:flex; flex-direction:column; gap:14px; width:min(420px, 92vw); }
+.tbtn { font-size:26px; font-family:Georgia,serif; padding:16px 20px; border-radius:16px; display:flex; align-items:center; justify-content:center; gap:12px; border:3px solid rgba(255,215,0,.5);
+  background:linear-gradient(135deg,rgba(107,74,42,.95),rgba(58,40,24,.95)); box-shadow:0 6px 18px rgba(0,0,0,.5); transition:transform .15s; }
+.tbtn:hover { transform:translateY(-3px) scale(1.02); }
+.tbtn.play { background:linear-gradient(135deg,#ffd700,#e08a00); color:#2a1606; font-size:34px; border-color:#fff3a0; }
+.titleFoot { color:#cdbb98; font-size:13px; margin-top:16px; text-shadow:0 1px 3px #000; }
+.titleFoot button { font-size:13px; padding:4px 10px; }
+.homeBtn { position:relative; z-index:2; }
+#howto { max-width:1000px; }
+.howTabs { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+.howTabs button.on { background:linear-gradient(135deg,#ffd700,#e08a00); color:#2a1606; }
+.howBody { text-align:left; font-size:16px; line-height:1.55; }
+.howBody h3 { color:var(--gold); margin:14px 0 6px; } .howBody ul { margin:4px 0; padding-left:22px; } .howBody li { margin:3px 0; }
+.howBody .tip { background:rgba(255,215,0,.12); border-left:4px solid var(--gold); padding:6px 10px; border-radius:6px; margin:8px 0; }
+.howBody table { border-collapse:collapse; width:100%; } .howBody td { padding:4px 8px; border-bottom:1px solid rgba(255,255,255,.08); vertical-align:top; }
 .menuWrap { position:relative; z-index:1; max-width:1000px; margin:0 auto; padding:10px 14px; }
 .subtitle { color:#e8d9b8; font-size:15px; margin:0 0 8px; text-shadow:0 1px 3px #000; }
 .menuGrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -87,6 +107,13 @@ input, select { background:#120d08; color:var(--text); border:2px solid var(--bo
 .heroShow .hs { display:flex; gap:10px; align-items:center; padding:6px; border-bottom:1px solid #4a3a28; }
 .heroShow .hs .big { font-size:42px; }
 .menuBtns { display:flex; flex-direction:column; gap:8px; }
+.bigThree { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:12px; margin:8px 0 12px; }
+@media (max-width:760px) { .bigThree { grid-template-columns:1fr; } }
+.big3 { min-height:96px; border:3px solid rgba(255,215,0,.45); box-shadow:0 6px 18px rgba(0,0,0,.45); }
+.big3 .mi { font-size:42px; } .big3 b { font-size:26px; }
+.play3 b { font-size:36px; letter-spacing:2px; } .play3 { border-color:#fff3a0; }
+.moreTitle { color:var(--gold); text-align:center; margin:14px 0 6px; font-family:Georgia,serif; text-shadow:0 2px 4px #000; }
+.modeGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px; }
 #diffPick { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 10px; margin:0; }
 .diffBtn { padding:4px 10px; font-size:13px; }
 .diffBtn.on { outline:2px solid #ffd700; }
@@ -235,16 +262,52 @@ button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
 .qBar { height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin: 4px 0; } .qBar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd166, #7dffa0); }
 #popup .card.wide { max-width: 560px; max-height: 85vh; overflow: auto; }
 #dailyDot { color: #7dffa0; }
+.slot { position:relative; } .slot .cnt { position:absolute; right:2px; bottom:0; font-size:11px; font-weight:bold; color:#fff; text-shadow:0 0 3px #000, 0 0 2px #000; }
+#tradeBox { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:45; }
+#tradeBox .card { max-width:720px; width:94%; max-height:88vh; overflow:auto; border-color:var(--gold); }
+.tradeCols { display:flex; gap:12px; flex-wrap:wrap; } .tradeCols > div { flex:1; min-width:260px; background:rgba(0,0,0,.25); border-radius:10px; padding:8px; }
+.tradeCols .slots { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; } .tradeCols .slots button { width:40px; height:40px; font-size:20px; padding:0; }
+.tradeCols .slots button.on { outline:3px solid var(--gold); background:#6b4a2a; }
+.tradeCols .offer { min-height:44px; font-size:24px; background:rgba(255,215,0,.08); border-radius:8px; padding:4px 8px; margin:4px 0; }
+.tradeCols .ok { color:#7dffa0; font-weight:bold; }
 </style>
 </head>
 <body>
 
-<!-- STEP 1: CHOOSE CLASS (first thing you see) -->
-<div id="pickClass" class="screen show">
+<div id="tradeBox"></div>
+<!-- TITLE SCREEN (first thing you see) -->
+<div id="title" class="screen show">
+  <canvas id="titleBg"></canvas>
+  <div class="titleWrap">
+    <h1 class="titleLogo">🐉 Dragon Realms D&amp;D</h1>
+    <p class="titleSub">A scavenger blessed by the gods must balance the world… and survive the future.</p>
+    <div class="titleBtns">
+      <button class="tbtn play" id="tPlay">▶️ PLAY</button>
+      <button class="tbtn" id="tHow">📖 How to Play</button>
+      <button class="tbtn" id="tFeedback">💬 Feedback</button>
+    </div>
+    <div class="titleFoot"><button class="musicBtn" id="tMusic">🔊</button> Press <b>M</b> for music · <b>N</b> for sounds · <b>F</b> for full screen</div>
+  </div>
+</div>
+
+<!-- HOW TO PLAY -->
+<div id="howto" class="screen">
+  <div class="row" style="justify-content:space-between;align-items:center">
+    <button id="howBack">⬅ Back</button>
+    <h1 class="title" style="margin:0;font-size:34px">📖 How to Play</h1>
+    <button class="gold" id="howPlay">▶️ Play!</button>
+  </div>
+  <div class="howTabs" id="howTabs"></div>
+  <div class="card howBody" id="howBody"></div>
+</div>
+
+<!-- STEP 1: CHOOSE CLASS -->
+<div id="pickClass" class="screen">
   <h1 class="title center" style="font-size:44px;text-shadow:0 0 20px #ff7b00">🐉 Dragon Realms D&amp;D</h1>
   <p class="center muted" style="font-size:16px">You are a <b>scavenger</b> blessed by the gods to balance the world.<br><b style="color:var(--gold);font-size:20px">Step 1: Choose your class</b></p>
   <div class="card"><div id="classGrid"></div><div id="classInfo" class="card" style="background:var(--panel2)"></div></div>
   <div class="row" style="justify-content:center">
+    <button class="homeBtn" id="pickHome">🏠 Main screen</button>
     <button id="pickBack" style="display:none">⬅ Back</button>
     <button class="gold big" id="pickNext">Next: Name &amp; Stats ➡</button>
   </div>
@@ -254,42 +317,38 @@ button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
 <div id="menu" class="screen">
   <canvas id="menuBg"></canvas>
   <div class="menuWrap">
+    <button class="homeBtn" id="menuHome" style="margin-top:10px">🏠 Main screen</button>
     <h1 class="title center">🐉 Dragon Realms D&amp;D</h1>
     <p class="center subtitle">A scavenger blessed by the gods must balance the world… and survive the future.</p>
+    <div class="bigThree">
+      <button class="mbtn gold big3 play3" id="btnSingle"><span class="mi">▶️</span><b>PLAY</b><small>Story Mode — alone or take turns on one screen</small></button>
+      <button class="mbtn big3" id="btnHowMenu"><span class="mi">📖</span><b>How to Play</b><small>Learn everything, step by step</small></button>
+      <button class="mbtn big3" id="btnFeedback"><span class="mi">💬</span><b>Feedback</b><small>Ideas, bugs, or what you love</small></button>
+    </div>
     <div class="menuGrid">
       <div class="card heroShow" id="partySummary"></div>
-      <div class="menuBtns">
-        <div class="card" id="diffPick"></div>
-        <button class="mbtn gold" id="btnSingle"><span class="mi">🧍</span><b>Story Mode</b><small>Play alone or take turns on one screen — no Wi-Fi needed</small></button>
-        <button class="mbtn" id="btnOnline"><span class="mi">🌐</span><b>Online Co-op</b><small>Team up with friends on different devices — or 👀 spectate a game</small></button>
-        <button class="mbtn" id="btnWatch"><span class="mi">🎬</span><b>Watch Mode</b><small>Watch a hero beat the whole game first — learn how to play</small></button>
-        <button class="mbtn" id="btnDailyMenu"><span class="mi">🎯</span><b>Daily Quests</b><small>3 new quests every day — finish them in a game for gold &amp; XP</small></button>
-        <button class="mbtn" id="btnPvpOnline"><span class="mi">🏟️</span><b>Online PvP Lobby</b><small>See who's online, click a player to challenge them to a duel</small></button>
-        <button class="mbtn" id="btnFeedback"><span class="mi">💬</span><b>Feedback</b><small>Tell us what you like, ideas, or bugs — and read what others said</small></button>
-        <button class="mbtn" id="btnRush"><span class="mi">⏱️</span><b>Boss Rush</b><small>Fight EVERY boss in a row — get the best score on the leaderboard</small></button>
-        <button class="mbtn" id="btnPvp"><span class="mi">🤺</span><b>PvP Battle</b><small>Heroes fight each other — on one device or online</small></button>
-        <button class="mbtn" id="btnArena"><span class="mi">🏟️</span><b>Dragon Arena</b><small>Quick battle against any dragon tribe</small></button>
-        <div class="row smallBtns">
-          <button id="btnAddHero">➕ Add hero</button>
-          <button id="btnNewHero">🔄 New hero</button>
-          <button class="fsBtn" title="Full screen (F key)">⛶ Full screen</button>
-          <button class="musicBtn" title="Music on/off (M key)">🔊 Music</button>
-          <button class="sfxBtn" title="Sound effects on/off (N key)">🔔 Sounds</button>
-        </div>
-      </div>
+      <div class="card" id="diffPick"></div>
+    </div>
+    <h2 class="moreTitle">🎮 More ways to play</h2>
+    <div class="modeGrid">
+      <button class="mbtn" id="btnOnline"><span class="mi">🌐</span><b>Online Co-op</b><small>Team up with friends on different devices — or 👀 spectate</small></button>
+      <button class="mbtn" id="btnPvpOnline"><span class="mi">🏟️</span><b>Online PvP Lobby</b><small>Challenge players to duels, win trophies, rank up</small></button>
+      <button class="mbtn" id="btnRush"><span class="mi">⏱️</span><b>Boss Rush</b><small>Fight EVERY boss in a row — beat the high score</small></button>
+      <button class="mbtn" id="btnPvp"><span class="mi">🤺</span><b>PvP Battle</b><small>Heroes fight each other on one device</small></button>
+      <button class="mbtn" id="btnArena"><span class="mi">🐲</span><b>Dragon Arena</b><small>Quick battle against any dragon tribe</small></button>
+      <button class="mbtn" id="btnWatch"><span class="mi">🎬</span><b>Watch Mode</b><small>Watch a hero beat the game — learn by watching</small></button>
+      <button class="mbtn" id="btnDailyMenu"><span class="mi">🎯</span><b>Daily Quests</b><small>3 new quests every day for gold &amp; XP</small></button>
+    </div>
+    <div class="row smallBtns" style="justify-content:center;margin:10px 0">
+      <button id="btnAddHero">➕ Add hero</button>
+      <button id="btnNewHero">🔄 New hero</button>
+      <button class="fsBtn" title="Full screen (F key)">⛶ Full screen</button>
+      <button class="musicBtn" title="Music on/off (M key)">🔊 Music</button>
+      <button class="sfxBtn" title="Sound effects on/off (N key)">🔔 Sounds</button>
     </div>
     <div class="card" id="saveList" style="display:none"></div>
     <div class="card journeyCard"><b>🗺️ Your journey</b><div id="journey" class="journey"></div></div>
-    <details class="card how"><summary><b>📖 How to play</b></summary>
-      <ul class="muted">
-        <li>Each turn: <b>walk once</b> + <b>one action</b> (fight, ability, magic or heal) + <b>1 item</b>. Dice decide everything!</li>
-        <li>🧰 Equip a <b>weapon</b>, <b>armor</b> (it wears out — repair it!) and an <b>off-hand</b> (shield, torch, tome, charm).</li>
-        <li>🥚 Hatch dragon eggs: Guardian (+HP), Fury (+damage) or Battle (fights with you). Train them to level 5.</li>
-        <li>🎡 Spin the Wheel of Fortune with tickets or gold. 🏘️ In the village, walk up to people and talk to them to shop.</li>
-        <li>🏫 In the future school: pass the classroom tests on every floor, dodge bullies, and sleep on Floor 5. Survive 5 days!</li>
-        <li>🌟 God Power charges every turn: Divine Balance heals & revives everyone and smites all enemies.</li>
-      </ul>
-    </details>
+
   </div>
 </div>
 
@@ -418,7 +477,7 @@ button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
       <div class="card" id="heroCard"></div>
       <div class="card"><b>🧰 Equipment</b> <span class="muted">(click a slot to take it off)</span><div id="equip" class="equip"></div></div>
       <div class="card" id="dragonArea"></div>
-      <div class="card"><button id="btnCraft">🛠️ Crafting</button> <button id="btnDaily">🎯 Daily quests <span id="dailyDot"></span></button>
+      <div class="card"><button id="btnCraft">🛠️ Crafting</button> <button id="btnDaily">🎯 Daily quests <span id="dailyDot"></span></button> <button id="btnTrader" style="display:none">🧳 Trader</button> <button id="btnTrade" style="display:none">🤝 Trade</button>
         <div id="emoteBar" style="margin-top:6px"><span class="muted">Emotes:</span></div></div>
       <div class="card"><b id="invTitle">🎒 Inventory (10 slots)</b><div id="inv" style="margin-top:6px"></div><div id="itemInfo" class="muted" style="margin-top:6px"></div></div>
       <div class="card"><b>Party</b><div id="party"></div><b>Dragons</b><div id="foes"></div></div>

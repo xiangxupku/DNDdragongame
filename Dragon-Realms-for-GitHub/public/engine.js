@@ -178,7 +178,7 @@ class Engine {
       status: {}, shield: 0, god: 0, gold: START_GOLD, alive: true, away: false, moved: false, acted: false, itemUsed: false, hint: 0, pet: null,
       equip: { weapon: null, armor: 'a_cloth:' + ITEMS.a_cloth.dur, offhand: null, pants: 'p_cloth', boots: null }, pets: [],
       look: cleanLook(ch.look),
-      inv: ['potion', 'potion', 'potion', 'mana', 'herb', 'ticket'].concat(Array(START_SLOTS - 6).fill(null)) };
+      inv: ['potion*3', 'mana', 'herb', 'ticket'].concat(Array(START_SLOTS - 4).fill(null)) };
     this.recalc(p); p.hp = p.maxHp; p.mp = p.maxMp;
     s.players.push(p); this.log(`⚔️ ${p.name} the ${C.name} joined the party!`); this.changed();
   }
@@ -279,16 +279,16 @@ class Engine {
     }
     if (!q || q.st === 'done') return 'Nothing to turn in';
     if (Q.need) {
-      const have = {}; p.inv.forEach(e => { if (e) have[iid(e)] = (have[iid(e)] || 0) + 1; });
+      const have = invCounts(p.inv);
       const miss = Object.entries(Q.need).filter(([i, n]) => (have[i] || 0) < n);
       if (miss.length) return 'You still need: ' + miss.map(([i, n]) => `${n - (have[i] || 0)}× ${ITEMS[i].icon} ${ITEMS[i].name}`).join(', ');
-      for (const [i, n] of Object.entries(Q.need)) for (let j = 0; j < n; j++) p.inv[p.inv.findIndex(e => iid(e) === i)] = null;
+      for (const [i, n] of Object.entries(Q.need)) invRemove(p.inv, i, n);
     } else if (q.st !== 'ready') return Q.count ? `Not done yet (${q.n}/${Q.count})` : 'Not done yet';
     q.st = 'done';
     s.players.forEach(x => { if (!x.companion) x.gold += Q.gold; });
     const got = [];
     for (const it of [Q.item, ...(Q.items || [])].filter(Boolean)) if (this.give(p, ITEMS[it].dur ? `${it}:${ITEMS[it].dur}` : it)) got.push(ITEMS[it].icon + ' ' + ITEMS[it].name);
-    if (Q.slots) { const add = Math.min(Q.slots, MAX_SLOTS - p.inv.length); for (let i = 0; i < add; i++) p.inv.push(null); if (add) got.push(`+${add} backpack slots`); }
+    if (Q.slots) { const add = this.addSlots(p, Q.slots); if (add) got.push(`+${add} backpack slots`); }
     this.log(`📜🎉 "${Q.done}" Everyone gets 💰 ${Q.gold} gold${got.length ? ` and ${p.name} gets ${got.join(', ')}` : ''}!`);
     this.fx({ kind: 'confetti', id: p.id }); this.grantXp(120);
     return null;
@@ -345,7 +345,7 @@ class Engine {
       if (!p.vault) continue;
       const v = p.vault; delete p.vault;
       const found = Object.values(p.equip).filter(Boolean);
-      if (v.inv) { found.push(...p.inv.filter(Boolean)); p.inv = v.inv; }
+      if (v.inv) { found.push(...p.inv.filter(Boolean)); const len = p.inv.length; p.inv = v.inv; while (p.inv.length < Math.min(len, MAX_SLOTS)) p.inv.push(null); }
       p.equip = v.equip; found.forEach(it => { if (!this.give(p, it)) p.gold += 20; });
       this.recalc(p); p.hp = p.maxHp; p.mp = p.maxMp;
     }
@@ -356,12 +356,65 @@ class Engine {
     const M = MAPS[s.map], st = this.stageDef() || {}, vi = MAPS.findIndex(m => m.type === 'village');
     return M.type === 'dragon' && !M.noGear && !M.stripGear && !st.final && !st.darkBoss && !st.warden && !st.seaBoss && s.map > vi;
   }
+  placeMerchant() {
+    const s = this.s; if (s.pvp || s.arena || s.rush) return;
+    const ok = (x, y) => s.tiles[y][x] === 0 && !this.occupant(x, y) && !(s.exit && s.exit.x === x && s.exit.y === y) && !(s.pickups || []).some(q => q.x === x && q.y === y);
+    let spot = [[0, 8], [0, 0], [13, 8], [13, 0], [1, 8], [0, 7]].find(([x, y]) => ok(x, y));
+    if (!spot) { // no free corner (like on the ship): the free tile closest to a corner
+      let best = null, bd = 1e9;
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (ok(x, y)) { const d = Math.min(x + (ROWS - 1 - y), x + y, (COLS - 1 - x) + y, (COLS - 1 - x) + (ROWS - 1 - y)); if (d < bd) { bd = d; best = [x, y]; } }
+      spot = best;
+    }
+    if (spot) s.npcs.push({ id: 'merchant', merchant: true, name: MERCHANT.name, icon: MERCHANT.icon, shirt: MERCHANT.shirt, x: spot[0], y: spot[1] });
+  }
+  // 🤝 trading between players
+  tradeOf(p) { return (this.s.trades || []).find(t => t.a === p.id || t.b === p.id); }
+  doTrade(p, a) {
+    const s = this.s; s.trades = s.trades || [];
+    if (s.pvp) return 'No trading during a PvP fight!';
+    if (a.op === 'start') {
+      const q = s.players.find(x => x.id === a.with && !x.companion && !x.away);
+      if (!q || q === p) return 'Pick another player to trade with';
+      if (this.tradeOf(p) || this.tradeOf(q)) return 'One of you is already trading';
+      s.trades.push({ id: 't' + (s.nid++), a: p.id, b: q.id, offer: { [p.id]: { slots: [], items: [], gold: 0 }, [q.id]: { slots: [], items: [], gold: 0 } }, ok: {} });
+      this.log(`🤝 ${p.name} wants to trade with ${q.name}!`); return null;
+    }
+    const T = (s.trades || []).find(t => t.id === a.tid && (t.a === p.id || t.b === p.id)); if (!T) return 'That trade is over';
+    if (a.op === 'set') {
+      const slots = [...new Set((a.slots || []).map(Number))].filter(i => Number.isInteger(i) && p.inv[i]).slice(0, 10);
+      T.offer[p.id] = { slots, items: slots.map(i => p.inv[i]), gold: Math.max(0, Math.min(p.gold, Math.floor(+a.gold || 0))) };
+      T.ok = {}; return null;
+    }
+    if (a.op === 'ok') { T.ok[p.id] = true; if (T.ok[T.a] && T.ok[T.b]) return this.finishTrade(T); return null; }
+    if (a.op === 'cancel') { s.trades = s.trades.filter(t => t !== T); this.log(`🤝 ${p.name} cancelled the trade.`); return null; }
+    return 'Unknown';
+  }
+  finishTrade(T) {
+    const s = this.s, A = s.players.find(x => x.id === T.a), B = s.players.find(x => x.id === T.b), oA = T.offer[T.a], oB = T.offer[T.b];
+    const bad = msg => { T.ok = {}; return msg; };
+    if (!A || !B) { s.trades = s.trades.filter(t => t !== T); return 'The other player left'; }
+    for (const [p, o] of [[A, oA], [B, oB]]) {
+      if (o.slots.some((i, k) => p.inv[i] !== o.items[k])) return bad(`${p.name}'s items changed — check the trade again`);
+      if (p.gold < o.gold) return bad(`${p.name} doesn't have that much gold anymore`);
+    }
+    const after = (p, mine, theirs) => { const inv = p.inv.slice(); mine.slots.forEach(i => inv[i] = null); return theirs.items.every(it => invAdd(inv, it)) ? inv : null; };
+    const invA = after(A, oA, oB), invB = after(B, oB, oA);
+    if (!invA) return bad(`${A.name}'s backpack is too full`);
+    if (!invB) return bad(`${B.name}'s backpack is too full`);
+    A.inv = invA; B.inv = invB;
+    A.gold += oB.gold - oA.gold; B.gold += oA.gold - oB.gold;
+    s.trades = s.trades.filter(t => t !== T);
+    const list = o => [...o.items.map(it => ITEMS[iid(it)].icon), o.gold ? `💰${o.gold}` : ''].filter(Boolean).join(' ') || 'nothing';
+    this.log(`🤝✨ TRADE DONE! ${A.name} gave ${list(oA)} and ${B.name} gave ${list(oB)}.`);
+    this.fx({ kind: 'confetti', id: A.id }); this.fx({ kind: 'confetti', id: B.id });
+    return null;
+  }
   // ⏱️ BOSS RUSH
   rushPrep(p) {
     while (p.lvl < RUSH_LVL) { p.lvl++; for (const k in p.stats) p.stats[k]++; p.points += LEVEL_POINTS; }
     this.autoAlloc(p);
     p.equip = { weapon: 'w_sword', armor: 'a_chain:' + ITEMS.a_chain.dur, offhand: 'o_shield', pants: 'p_leather', boots: 'b_leather' };
-    p.inv = ['potion', 'potion', 'potion', 'mana', 'mana', 'elixir', 'pot_str', 'pot_res', 'scale', 'bomb'];
+    p.inv = ['potion*5', 'mana*2', 'elixir', 'pot_str', 'pot_res', 'scale', 'bomb'].concat(Array(START_SLOTS - 7).fill(null));
     this.recalc(p); p.hp = p.maxHp; p.mp = p.maxMp;
   }
   rushStage() {
@@ -401,7 +454,8 @@ class Engine {
       this.log(`🌋 The lava RISES! Column ${x + 1} is now lava — keep moving right!`);
     }
   }
-  give(p, id) { const i = p.inv.indexOf(null); if (i < 0) return false; p.inv[i] = id; return true; }
+  give(p, id) { return invAdd(p.inv, id); }
+  addSlots(p, n) { const add = Math.max(0, Math.min(n, MAX_SLOTS - p.inv.length)); for (let i = 0; i < add; i++) p.inv.push(null); return add; }
   markAway(owner) {
     const s = this.s;
     if (s.phase === 'lobby') { s.players = s.players.filter(p => p.owner !== owner); this.changed(); return; }
@@ -560,6 +614,7 @@ class Engine {
       this.log(`🗼 Floor ${st.towerFloor} of 15 — beat the 2 guards, then climb the stairs ${st.towerFloor < 15 ? '🪜' : 'to the queens 👑'}!`);
     }
     if (!s.arena && !st.prisoner && !st.final && !st.allQueens && Math.random() < 0.8) s.pickups.push({ ...this.randomSpot(2), kind: 'chest' });
+    this.placeMerchant();
     s.snapshot = JSON.stringify(s.players);
     s.phase = 'battle'; s.round = 1;
     this.log(`🗺️ ${M.name}: ${st.name}`);
@@ -625,6 +680,7 @@ class Engine {
       if (!s.rush) this.fx({ kind: 'cutscene', id: 'mecha' });
     }
     const teach = this.spawnPerson('teacher', this.randomSpot(3), true);
+    this.placeMerchant();
     s.pickups = [];
     for (let i = 0; i < 1 + (Math.random() < 0.4 ? 1 : 0); i++) s.pickups.push({ ...this.randomSpot(2), kind: 'pizza' });
     if (floor === 5) s.pickups.push({ ...this.randomSpot(3), kind: 'chest' });
@@ -760,6 +816,7 @@ class Engine {
       this.fx({ kind: 'banner', text: '🕊️ The war is over!', sub: 'You beat every queen at once!' });
     } else if (q && q.queen && !s.arena) {
       if (!s.queens.includes(q.tribe)) s.queens.push(q.tribe);
+      if (!s.rush) { let got = 0; s.players.forEach(p => { if (!p.companion) got = Math.max(got, this.addSlots(p, QUEEN_POUCH)); }); if (got) this.log(`👝 The queen gives everyone a QUEEN'S POUCH: +${got} backpack slots!`); }
       this.log(`🕊️ The ${q.name} bows down. The ${TRIBES[q.tribe].name}s agree to peace! (${s.queens.length}/${TOTAL_QUEENS} queens)`);
       this.fx({ kind: 'banner', text: '🕊️ Peace with the ' + TRIBES[q.tribe].name + 's!', sub: `Queens defeated: ${s.queens.length} / ${TOTAL_QUEENS}` });
     } else if (st.prisoner) {
@@ -869,7 +926,7 @@ class Engine {
     for (const p of this.s.players) {
       if (!p.stash) continue;
       const found = p.inv.filter(Boolean);
-      p.inv = p.stash.inv; p.equip = p.stash.equip; p.pet = p.stash.pet; delete p.stash;
+      const len = p.inv.length; p.inv = p.stash.inv; while (p.inv.length < Math.min(len, MAX_SLOTS)) p.inv.push(null); p.equip = p.stash.equip; p.pet = p.stash.pet; delete p.stash;
       found.forEach(it => this.give(p, it));
       this.recalc(p); p.hp = p.maxHp; p.mp = p.maxMp;
     }
@@ -888,7 +945,8 @@ class Engine {
       {
         p.lvl++;
         for (const k in p.stats) p.stats[k]++;
-        p.points += LEVEL_POINTS; if (p.companion) this.autoAlloc(p); this.recalc(p); p.hp = p.maxHp; p.mp = p.maxMp;
+        p.points += LEVEL_POINTS; if (p.companion) this.autoAlloc(p);
+        if (!p.companion && !p.stash && p.lvl % SLOT_EVERY === 0 && this.addSlots(p, 1)) this.log(`🎒 ${p.name}'s backpack grows: +1 slot (${p.inv.length} now)!`); this.recalc(p); p.hp = p.maxHp; p.mp = p.maxMp;
         this.log(`⭐ ${p.name} reached level ${p.lvl}! (+1 all stats, +${LEVEL_POINTS} points)`);
         for (const a of ALL_ABILITIES) if (a.lvl === p.lvl) {
           const nm = abilityName(p, a);
@@ -923,7 +981,7 @@ class Engine {
   doSell(p, slot) {
     const e = p.inv[slot]; if (!e) return 'Empty slot';
     const I = ITEMS[iid(e)], price = Math.floor((I.price || 20) / 2);
-    p.inv[slot] = null; p.gold += price;
+    invTake(p.inv, slot); p.gold += price;
     this.log(`💰 ${p.name} sells ${I.icon} ${I.name} for ${price} gold.`);
     return null;
   }
@@ -1084,7 +1142,7 @@ class Engine {
     if (t.kind === 'dragon' && Math.random() < 0.35) drops.push(pick(['ore', 'ore', 'gem'])); // crafting materials
     for (const it of drops) {
       const order = [src, ...s.players].filter(p => p && p.owner !== undefined && !p.companion);
-      const who = order.find(p => p.inv.includes(null));
+      const who = order.find(p => canGive(p.inv, it));
       if (who) { this.give(who, ITEMS[it].dur ? `${it}:${ITEMS[it].dur}` : it); this.log(`🎁 ${who.name} found ${ITEMS[it].icon} ${ITEMS[it].name}!`); }
     }
   }
@@ -1338,7 +1396,7 @@ class Engine {
       if ((A.steal || (D.steal && which === 'a2' && !D.moves)) && t.alive && tP) {
         const items = t.inv.map((x, i) => x ? i : -1).filter(i => i >= 0);
         if (t.gold >= 10 && (Math.random() < 0.6 || !items.length)) { const g = Math.min(t.gold, rnd(10, 25)); t.gold -= g; parts.push(`stole 💰${g}!`); }
-        else if (items.length) { const i = pick(items); parts.push(`stole ${ITEMS[iid(t.inv[i])].icon}!`); t.inv[i] = null; }
+        else if (items.length) { const i = pick(items); parts.push(`stole ${ITEMS[iid(t.inv[i])].icon}!`); invTake(t.inv, i); }
       }
       res = parts.join(', ');
     }
@@ -1358,10 +1416,10 @@ class Engine {
   }
   doCraft(p, R) {
     if (!R) return 'Unknown recipe';
-    const have = {}; p.inv.forEach(e => { if (e) have[iid(e)] = (have[iid(e)] || 0) + 1; });
+    const have = invCounts(p.inv);
     const miss = Object.entries(R.need).filter(([k, n]) => (have[k] || 0) < n);
     if (miss.length) return 'You still need: ' + miss.map(([k, n]) => `${n - (have[k] || 0)}× ${ITEMS[k].icon} ${ITEMS[k].name}`).join(', ');
-    for (const [k, n] of Object.entries(R.need)) for (let i = 0; i < n; i++) { const j = p.inv.findIndex(e => iid(e) === k); p.inv[j] = null; }
+    for (const [k, n] of Object.entries(R.need)) invRemove(p.inv, k, n);
     const O = ITEMS[R.out]; this.give(p, O.dur ? `${R.out}:${O.dur}` : R.out); tally(p, 'crafts');
     this.log(`🛠️ ${p.name} crafted ${O.icon} ${O.name}!`); this.fx({ kind: 'buff', id: p.id, color: '#ffd166' }); this.fx({ kind: 'text', id: p.id, text: `🛠️ ${O.icon} ${O.name}!`, color: '#ffd166' });
     return null;
@@ -1455,9 +1513,22 @@ class Engine {
         p.gold += gold; p.xp += xp; while (p.xp >= xpNeed(p.lvl)) { p.xp -= xpNeed(p.lvl); this.levelUp(p); }
         this.log(`🎯 ${p.name} finished a daily quest: +💰 ${gold} gold and +${xp} XP!`); this.fx({ kind: 'confetti', id: p.id }); this.changed(); return;
       }
+      case 'merchant': {
+        const p = this.mine(sender, a.pid); if (!p || s.phase === 'lobby') return;
+        if (!(s.npcs || []).some(n => n.merchant)) return 'The trader isn\'t here';
+        let err;
+        if (a.op === 'sell') err = this.doSell(p, a.slot);
+        else if (a.op === 'buy') err = MERCHANT.goods.includes(a.item) ? this.doBuy(p, a.item) : 'Trader Tibbs doesn\'t sell that';
+        else err = 'Unknown';
+        if (!err) this.changed(); return err;
+      }
+      case 'trade': {
+        const p = this.mine(sender, a.pid); if (!p || s.phase === 'lobby') return;
+        const err = this.doTrade(p, a); if (!err) this.changed(); else this.changed(); return err;
+      }
       case 'drop': {
         const p = this.mine(sender, a.pid); if (!p || !p.inv[a.slot]) return;
-        this.log(`🗑️ ${p.name} dropped ${ITEMS[iid(p.inv[a.slot])].name}.`); p.inv[a.slot] = null; this.changed(); return;
+        this.log(`🗑️ ${p.name} dropped ${ITEMS[iid(p.inv[a.slot])].name}.`); invTake(p.inv, a.slot); this.changed(); return;
       }
       case 'equip': case 'unequip': {
         const p = this.mine(sender, a.pid); if (!p) return;
@@ -1743,12 +1814,12 @@ class Engine {
       case 'pie': res = `${t.name} +${this.heal(t, 40)} HP`; break;
       case 'stew': this.addStatus(p, 'inspired', 3); res = `+${this.heal(p, 15)} HP and Inspired!`; break;
       case 'treat': if (!p.pet) return 'You need a pet dragon'; if (p.pet.lvl >= PET_MAX) return 'Your dragon is max level'; p.pet.lvl++; this.recalc(p); res = `${p.pet.name} grows to level ${p.pet.lvl}!`; if (p.pet.lvl >= PET_MAX) this.evolve(p); break;
-      case 'ticket': { p.inv[slot] = null; this.spin(p, true); if (!free) p.itemUsed = true; return null; }
+      case 'ticket': { invTake(p.inv, slot); this.spin(p, true); if (!free) p.itemUsed = true; return null; }
       default:
         if (I.buff) { this.addStatus(p, I.buff, 4); this.fx({ kind: 'buff', id: p.id, color: { haste: '#9df', mighty: '#ff6b6b', tough: '#c8a46a' }[I.buff] }); this.fx({ kind: 'text', id: p.id, text: I.icon + ' ' + STATUS[I.buff].name.split(' ')[0] + '!', color: '#ffd166' }); res = `${STATUS[I.buff].name} for 4 turns!`; tally(p, 'potions'); }
         else if (I.egg) { const err = this.hatch(p, I.egg); if (err) return err; res = 'hatched!'; } break;
     }
-    p.inv[slot] = null; if (!free) p.itemUsed = true;
+    invTake(p.inv, slot); if (!free) p.itemUsed = true;
     this.log(`${I.icon} ${p.name} uses ${I.name}: ${res}`);
     return null;
   }

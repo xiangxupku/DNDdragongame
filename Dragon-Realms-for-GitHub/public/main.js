@@ -10,7 +10,7 @@ let allocDraft = {};
 const renderer = new Renderer($('cv'));
 const helper = new Engine(null);
 
-function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === id)); if (id === 'menu') startMenuBg(); }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === id)); if (id === 'menu' || id === 'title') startMenuBg(id); }
 function hint(t) { $('hint').textContent = t || ''; }
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -45,6 +45,113 @@ function showMenu() {
   show('menu');
 }
 $('btnSingle').onclick = () => { mode = 'single'; startLocal(); };
+
+// ---------------- 🏠 TITLE SCREEN ----------------
+function showTitle() { show('title'); renderMusicBtns && renderMusicBtns(); try { music.play('menu'); } catch (e) {} }
+function playNow() { music.unlock && music.unlock(); if (heroes.length) showMenu(); else startPick(true); }
+$('tPlay').onclick = playNow;
+let howFrom = 'title';
+$('tHow').onclick = () => { music.unlock && music.unlock(); howFrom = 'title'; openHow(); };
+$('btnHowMenu').onclick = () => { howFrom = 'menu'; openHow(); };
+$('tFeedback').onclick = () => openFeedback();
+$('tMusic').onclick = () => toggleMusic();
+$('pickHome').onclick = showTitle;
+$('menuHome').onclick = showTitle;
+
+// ---------------- 📖 HOW TO PLAY ----------------
+const HOW = [
+  ['start', '🚀 Getting started', () => `
+    <h3>What is this game?</h3>
+    <p>You are a <b>scavenger</b> (a human) blessed by the gods. Dragons rule the world, and you have to travel across it, beat the dragon queens and keep the world in balance. It's like the board game <b>D&amp;D</b>: you take turns and roll dice.</p>
+    <h3>Make your hero</h3>
+    <ul><li><b>1. Pick a class</b>: Wizard, Knight, Ninja, Vampire… there are ${Object.keys(CLASSES).length}! Each one has its own attack, ability and magic.</li>
+    <li><b>2. Name your hero</b> and change your look, or press <b>🖌️ Draw yourself!</b> to draw your own hero.</li>
+    <li><b>3. Spend 20 stat points</b> (see the 📊 Stats tab).</li>
+    <li><b>4. Pick a game mode</b> from the menu.</li></ul>
+    <h3>Game modes</h3>
+    <table><tr><td>🗺️ <b>Story Mode</b></td><td>The big adventure: maps, queens, bosses, school, choices and 3 endings.</td></tr>
+    <tr><td>🌐 <b>Online</b></td><td>Make a room and play the story with friends, or watch a game.</td></tr>
+    <tr><td>🤺 <b>PvP</b></td><td>Heroes fight each other. Online there's a lobby with trophies and ranks.</td></tr>
+    <tr><td>🐲 <b>Dragon Arena</b></td><td>A quick fight against the dragons you pick.</td></tr>
+    <tr><td>⏱️ <b>Boss Rush</b></td><td>Fight all ${BOSS_RUSH.length} bosses in a row for a high score.</td></tr>
+    <tr><td>🎬 <b>Watch Mode</b></td><td>Watch a computer hero beat the game, a great way to learn!</td></tr></table>
+    <p><button class="gold" id="howWatch">🎬 Watch a hero play now</button></p>`],
+  ['turn', '🎲 Your turn', () => `
+    <h3>Every turn you can do 3 things</h3>
+    <ul><li><b>🚶 Walk</b>: click Walk, then a blue tile. Speed lets you walk farther.</li>
+    <li><b>⚔️ One action</b>: attack, use an ability, cast magic, heal…</li>
+    <li><b>🎒 One item</b>: drink a potion, throw a bomb…</li></ul>
+    <p>Then click <b>⏭️ End Turn</b>. After all heroes have gone, the enemies take their turn.</p>
+    <div class="tip">💡 The gold ring under a hero shows whose turn it is. The top bar tells you the goal, like "Defeat 3 dragons to open the exit".</div>
+    <h3>Winning a map</h3>
+    <ul><li>Beat enough enemies and the <b>exit</b> 🚪 opens. Walk onto it to go to the next area.</li>
+    <li>Boss areas end when the boss is beaten.</li>
+    <li>If everyone falls, you can try again. After the village, the <b>💎 Village Crystal</b> can teleport you there fully healed.</li></ul>`],
+  ['fight', '⚔️ Fighting', () => `
+    <h3>How attacks work</h3>
+    <ul><li>You roll a <b>20-sided die (d20)</b> and add your <b>Hit</b> bonus. If it beats the enemy's <b>Armor</b>, you hit!</li>
+    <li>Rolling a <b>20</b> always hits. A <b>CRITICAL</b> hit rolls double damage dice! 💥</li>
+    <li>Damage = the dice in the attack + your stat bonus + your weapon.</li>
+    <li>Magic that says "never misses" always hits.</li></ul>
+    <h3>Dodging and fighting back</h3>
+    <p>Fast heroes can <b>💨 DODGE</b> attacks and might <b>⚡ COUNTER</b> (hit back). Fast enemies can dodge you too!</p>
+    <h3>Effects</h3>
+    <table>${Object.values(STATUS).map(x => `<tr><td>${x.icon}</td><td><b>${x.name}</b>${x.dot ? ` (−${x.dot} HP every turn)` : ''}${x.skip ? ' (lose your turn)' : ''}</td></tr>`).join('')}</table>
+    <h3>🌟 God Power</h3><p>It charges 1 pip every turn. When all 6 are full: <b>Divine Balance</b> heals and revives your whole team and smites every enemy!</p>`],
+  ['stats', '📊 Stats & levels', () => `
+    <table>${Object.keys(STAT_NAMES).map(k => `<tr><td><b>${STAT_NAMES[k]}</b></td><td>${STAT_HELP[k]}</td></tr>`).join('')}</table>
+    <h3>Leveling up</h3>
+    <ul><li>Beating enemies gives everyone <b>XP</b>. A level up gives <b>+1 to all stats</b> and <b>${LEVEL_POINTS} points</b> to spend.</li>
+    <li>You learn new moves at higher levels: ${ALL_ABILITIES.filter(a => a.lvl > 1).map(a => `${a.icon} Lv ${a.lvl}`).join(' · ')}.</li>
+    <li>Dragons get stronger as you level up too (look for "Lv" next to their name).</li></ul>
+    <div class="tip">💡 Not sure? Put points into your class's main stat (look at the class info) and some into Resistance for more HP.</div>`],
+  ['items', '🎒 Items & gear', () => `
+    <h3>Gear slots</h3><p>🗡️ Weapon · 🛡️ Armor · ✋ Off-hand · 👖 Pants · 👢 Boots. Click an item in your bag and press <b>Equip</b>. Armor wears out when you're hit, so fix it at the Blacksmith or with a 🔧 Repair Kit.</p>
+    <h3>📦 Your backpack</h3><p>You start with <b>${START_SLOTS} slots</b>. The same items <b>stack up to ${STACK_MAX}</b> in one slot (the little number shows how many), but gear never stacks. Your bag grows by <b>+1 slot every ${SLOT_EVERY} levels</b>, and every queen you beat gives a <b>Queen's Pouch (+${QUEEN_POUCH})</b>. Backpacks from Bag Maker Wren add more, up to ${MAX_SLOTS} slots.</p>
+    <h3>Useful items</h3>
+    <table>${['potion', 'mana', 'herb', 'bomb', 'scale', 'elixir', 'pot_speed', 'pot_str', 'pot_res', 'ticket'].map(k => `<tr><td>${ITEMS[k].icon}</td><td><b>${ITEMS[k].name}</b>: ${ITEMS[k].desc}</td></tr>`).join('')}</table>
+    <h3>🧰 Chests and 🛠️ Crafting</h3><p>Treasure chests hide on most maps, so walk onto them! Collect ⛏️ Iron Ore and 💎 Magic Gems, then use <b>🛠️ Crafting</b> (when you're not fighting) to make potions and powerful gear like the Dragonfire Blade.</p>`],
+  ['dragons', '🐲 Pet dragons', () => `
+    <ul><li>Buy an <b>egg</b> from Dragon Keeper Ash in the village (or win one from a queen), then use it to <b>hatch</b> it.</li>
+    <li>${Object.values(PETS).map(p => `<b>${p.name}</b>: ${p.desc}`).join('<br>')}</li>
+    <li>Level them up with 🍖 Dragon Treats or training. You can keep up to 6 dragons and switch, rename and do tricks in "My Dragons".</li>
+    <li><b>🐉 Ride</b> your dragon at level ${RIDE_LVL}: +2 walk, +2 armor, and it breathes fire every turn!</li>
+    <li><b>✨ Evolution</b>: at level ${PET_MAX} your dragon becomes a glowing <b>Elder Dragon</b> that fights every turn with a big breath attack.</li></ul>`],
+  ['village', '🏘️ Village & friends', () => `
+    <ul><li><b>Shops</b>: Inn (free healing), General Store, Bag Maker, Blacksmith, Dragon Nest, Wheel of Fortune, Sell Stall and Chef Gus's Kitchen.</li>
+    <li><b>📜 Side quests</b>: talk to villagers to get quests like finding the lost baby dragon Squeaky or delivering a pie.</li>
+    <li><b>🏠 Your Base</b>: boss trophies go on your shelf (+3 max HP each), and furniture gives more HP/MP.</li>
+    <li><b>🤝 Companions</b>: Chef Gus, Kestrel and Nova can join your team. The computer plays them.</li>
+    <li>After most fights, press <b>🏘️ Visit the village first</b> to go shopping, then come right back.</li></ul>`],
+  ['story', '🗺️ The journey', () => `
+    <p>The story goes through ${MAPS.length} places, and each one has its own cutscene and music:</p>
+    <ol>${MAPS.map(m => `<li>${m.icon} <b>${m.name}</b></li>`).join('')}</ol>
+    <h3>🏫 School</h3><p>At Yorkson Creek Middle you go through classroom doors 🚪 and answer test questions. Talk to friendly students for hints. Bullies 😈 chase you!</p>
+    <h3>🔀 Choices and endings</h3><p>After some big bosses you make a choice. Your 3 choices decide your ending: 🕊️ <b>Peace</b>, ⚔️ <b>Hero</b> or 🌑 <b>Shadow</b>. Can you find all 3?</p>
+    <h3>Special places</h3><ul><li>🌋 Lava moves every 2 rounds, so don't stand in it!</li><li>🌊 Underwater you lose air every turn. Grab bubbles 🫧!</li><li>🏜️ Quicksand traps you, and SkyWings hide fire traps.</li></ul>`],
+  ['online', '🌐 Online & more', () => `
+    <h3>Playing with friends</h3>
+    <ul><li>Click <b>🌐 Online Multiplayer</b> and pick a server (🐉 Dragon, 🔥 Fire or ❄️ Ice).</li>
+    <li><b>Create Room</b> and tell friends the 4-letter code, or type a code to join. You can also 👀 spectate.</li>
+    <li><b>🏟️ PvP Lobby</b>: click a player to challenge them to a duel or team up for 2v2. Win trophies and rank up: ${RANKS.map(r => r[1]).join(' → ')}.</li>
+    <li>Use the chat and 😀 emotes to talk. Never share your real name, school or address!</li></ul>
+    <h3>🎯 Daily quests</h3><p>3 new quests every day. Finish them in any game for gold and XP.</p>
+    <h3>💾 Saving</h3><p>After you beat the first queen, your game saves by itself. Load it from the menu.</p>
+    <h3>⌨️ Keys</h3><table><tr><td><b>M</b></td><td>music on/off</td></tr><tr><td><b>N</b></td><td>sound effects on/off</td></tr><tr><td><b>F</b></td><td>full screen</td></tr></table>`],
+];
+let howTab = 'start';
+function openHow(tab) { if (tab) howTab = tab; show('howto'); renderHow(); }
+function renderHow() {
+  $('howTabs').innerHTML = HOW.map(([k, n]) => `<button data-t="${k}" class="${howTab === k ? 'on' : ''}">${n}</button>`).join('');
+  $('howTabs').querySelectorAll('button').forEach(b => b.onclick = () => { howTab = b.dataset.t; renderHow(); });
+  const T = HOW.find(h => h[0] === howTab) || HOW[0];
+  $('howBody').innerHTML = `<h2 style="margin-top:0">${T[1]}</h2>` + T[2]() +
+    `<p style="text-align:right;margin-top:14px">${HOW.indexOf(T) < HOW.length - 1 ? `<button class="gold" id="howNext">Next: ${HOW[HOW.indexOf(T) + 1][1]} ➡</button>` : '<button class="gold" id="howNext">▶️ Let\'s play!</button>'}</p>`;
+  $('howNext').onclick = () => { const i = HOW.indexOf(T); if (i < HOW.length - 1) { howTab = HOW[i + 1][0]; renderHow(); window.scrollTo(0, 0); } else playNow(); };
+  const w = $('howWatch'); if (w) w.onclick = () => startWatch();
+}
+$('howBack').onclick = () => howFrom === 'menu' ? showMenu() : showTitle();
+$('howPlay').onclick = () => howFrom === 'menu' ? showMenu() : playNow();
 $('btnFeedback').onclick = () => openFeedback();
 $('btnRush').onclick = () => { if (!heroes.length) return popup('Make a hero first, then come back for the Boss Rush!'); mode = 'rush'; startLocal(); };
 $('btnOnline').onclick = () => { mode = 'online'; showOnline(); };
@@ -53,14 +160,14 @@ $('btnAddHero').onclick = () => startPick(false);
 $('btnNewHero').onclick = () => { heroes = []; startPick(true); };
 
 // animated menu background: stars + flying dragons
-let menuBgOn = false;
-function startMenuBg() {
-  if (menuBgOn) return; menuBgOn = true;
-  const cv = $('menuBg'), g = cv.getContext('2d'), tribes = ARENA_TRIBES;
+const menuBgOn = {};
+function startMenuBg(scr = 'menu') {
+  if (menuBgOn[scr]) return; menuBgOn[scr] = true;
+  const cv = $(scr === 'title' ? 'titleBg' : 'menuBg'), g = cv.getContext('2d'), tribes = ARENA_TRIBES;
   const flyers = Array.from({ length: 7 }, (_, i) => ({ x: Math.random() * 1600, y: 60 + Math.random() * 600, v: 0.4 + Math.random() * 0.8, s: 0.5 + Math.random() * 0.7, tribe: tribes[i % tribes.length] }));
   const stars = Array.from({ length: 120 }, () => ({ x: Math.random(), y: Math.random() * 0.7, r: Math.random() * 1.6 }));
   const loop = () => {
-    if (!$('menu').classList.contains('show')) { menuBgOn = false; return; }
+    if (!$(scr).classList.contains('show')) { menuBgOn[scr] = false; return; }
     const W = cv.width = innerWidth, H = cv.height = innerHeight, t = performance.now() / 1000;
     const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0d0820'); gr.addColorStop(0.6, '#3a1d2c'); gr.addColorStop(1, '#7a3b1c'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     for (const s of stars) { g.fillStyle = `rgba(255,255,255,${0.4 + 0.4 * Math.sin(t * 2 + s.x * 50)})`; g.fillRect(s.x * W, s.y * H, s.r, s.r); }
@@ -494,6 +601,7 @@ function onState() {
   if (duel && isHost && S.pvp && S.phase === 'victory' && S.duelNo && duel.reported !== S.duelNo) { duel.reported = S.duelNo; duel.result = null; wsSend({ t: 'duelEnd', no: S.duelNo, winners: S.winners || [] }); }
   trackDaily(S);
   helper.s = S;
+  renderTrade(); renderTradeBtns();
   if (S.phase === 'lobby') { if (renderer.lastSeq < 0) renderer.lastSeq = 0; if (mode === 'online') renderLobby(); return; }
   if (!$('game').classList.contains('show')) show('game');
   fitBoard();
@@ -615,14 +723,14 @@ function renderSide() {
     $('aEnd').disabled = !can;
     $('aGod').classList.toggle('gold', me.god >= 6);
     // inventory
-    $('invTitle').textContent = `🎒 Inventory (${me.inv.length} slots)`;
-    $('inv').innerHTML = me.inv.map((it, i) => { const I = itemOf(it); return `<button class="slot ${ui.slot === i ? 'sel' : ''}" data-i="${i}" title="${I ? esc(I.name + ': ' + I.desc) : 'empty'}">${I ? I.icon : ''}</button>`; }).join('');
+    $('invTitle').textContent = `🎒 Inventory (${me.inv.length}/${MAX_SLOTS} slots · same items stack up to ${STACK_MAX})`;
+    $('inv').innerHTML = me.inv.map((it, i) => { const I = itemOf(it), n = icount(it); return `<button class="slot ${ui.slot === i ? 'sel' : ''}" data-i="${i}" title="${I ? esc(I.name + (n > 1 ? ' ×' + n : '') + ': ' + I.desc) : 'empty'}">${I ? I.icon : ''}${n > 1 ? `<span class="cnt">${n}</span>` : ''}</button>`; }).join('');
     $('inv').querySelectorAll('.slot').forEach(b => b.onclick = () => selectSlot(+b.dataset.i));
     if (ui.slot != null && me.inv[ui.slot]) {
       const e = me.inv[ui.slot], I = itemOf(e), gear = !!I.slot;
       const usable = gear ? (mt || canFreeUse()) : (mt ? !me.itemUsed : canFreeUse() && I.target !== 'enemy');
       const dur = I.slot === 'armor' ? ` (durability ${idur(e)}/${I.dur})` : '';
-      $('itemInfo').innerHTML = `<b>${I.icon} ${I.name}</b>${dur} — ${I.desc}<br><button id="useItem" ${usable ? '' : 'disabled'}>${gear ? '🧰 Equip' : 'Use'}</button> <button id="dropItem">🗑️ Drop</button>`;
+      $('itemInfo').innerHTML = `<b>${I.icon} ${I.name}${icount(e) > 1 ? ` ×${icount(e)}` : ''}</b>${dur} — ${I.desc}<br><button id="useItem" ${usable ? '' : 'disabled'}>${gear ? '🧰 Equip' : 'Use'}</button> <button id="dropItem">🗑️ Drop</button>`;
       $('useItem').onclick = () => useItem(me, ui.slot);
       $('dropItem').onclick = () => { sendAction({ type: 'drop', pid: me.id, slot: ui.slot }); ui.slot = null; };
     } else $('itemInfo').textContent = `${me.inv.filter(Boolean).length}/${me.inv.length} slots used. Click an item to use or equip it.`;
@@ -750,7 +858,7 @@ function renderTalk() {
   let body = '';
   const goods = (N.goods || []).map(id => {
     const B = BAGS[id], I = B || ITEMS[id], price = I.price;
-    const full = B ? me.inv.length >= MAX_SLOTS : !me.inv.includes(null);
+    const full = B ? me.inv.length >= MAX_SLOTS : !canGive(me.inv, id);
     return `<button data-buy="${id}" ${me.gold < price || full ? 'disabled' : ''} title="${esc(I.desc)}"><span class="ic">${I.icon}</span><b>${I.name}</b><br>💰 ${price} · <span class="muted">${esc(I.desc)}</span></button>`;
   }).join('');
   if (goods) body += `<div class="shop">${goods}</div>`;
@@ -965,6 +1073,8 @@ $('cv').addEventListener('click', ev => {
   }
   if (e) showInfo(e);
 });
+// clicking the trader on any map opens the shop (in battle too — it doesn't use your turn)
+$('cv').addEventListener('click', ev => { if (!S || exploring()) return; const e = entityAt(tileFromEvent(ev)); if (e && e.merchant) openMerchant(); }, true);
 $('cv').addEventListener('mousemove', ev => {
   if (!S || !S.tiles) return;
   const t = tileFromEvent(ev); renderer.ui.hover = t;
@@ -1005,6 +1115,7 @@ let infoTimer = null;
 $('cv').addEventListener('mouseleave', () => { $('infoBox').innerHTML = ''; renderer.ui.hover = null; });
 function showInfo(e) {
   clearTimeout(infoTimer); infoTimer = setTimeout(() => { $('infoBox').innerHTML = ''; }, 5000);
+  if (e.merchant) { $('infoBox').innerHTML = `<b style="font-size:15px">🧳 ${esc(MERCHANT.name)}</b> — traveling trader<br><span class="muted">Click him to sell loot and buy potions (it doesn't use your turn).</span>`; return; }
   if (e.role) { const N = VILLAGE_NPCS[e.idx]; $('infoBox').innerHTML = `<b style="font-size:15px">${N.icon} ${esc(N.name)}</b> — ${N.sign}<br><span class="muted">Click to walk over and talk.</span>`; return; }
   if (e.kind === 'dragon') {
     const T = TRIBES[e.tribe];
@@ -1061,7 +1172,7 @@ renderer.onDice = ev => {
 };
 
 if (!location.protocol.startsWith('http')) $('btnOnline').title = 'Run start-server.bat on one computer to play online.';
-startPick(true); // the very first screen: choose your class
+showTitle(); // the very first screen: the title screen
 
 
 // ---------------- CUTSCENES (cinematic: camera zoom, letterbox, typewriter captions, fire, lightning, shockwaves) ----------------
@@ -1945,7 +2056,7 @@ renderSfxBtns();
 
 
 // ---------------- 🛠️ CRAFTING ----------------
-function invCount(p) { const h = {}; p.inv.forEach(e => { if (e) h[iid(e)] = (h[iid(e)] || 0) + 1; }); return h; }
+function invCount(p) { return invCounts(p.inv); }
 function openCraft() {
   const me = myHero(); if (!me) return popup('Start a game first!');
   const have = invCount(me), fighting = S.phase === 'battle';
@@ -2047,6 +2158,72 @@ CUTSCENES.darkboss = [
 ];
 CS_MUSIC.darkstalker = 'darkpeak'; CS_MUSIC.darkboss = 'darkstalker';
 
+
+// ---------------- 🧳 TRADER TIBBS (on every map) ----------------
+function openMerchant() {
+  const me = myHero(); if (!me || !S || !(S.npcs || []).some(n => n.merchant)) return;
+  const box = $('popup');
+  const sell = me.inv.map((e, i) => e ? `<button data-sell="${i}" title="${esc(itemOf(e).name)}" style="padding:4px 8px">${itemOf(e).icon} +${Math.floor((itemOf(e).price || 20) / 2)}</button>` : '').join(' ');
+  box.innerHTML = `<div class="card wide"><div class="who" style="display:flex;gap:10px;align-items:center;text-align:left"><span style="font-size:40px">${MERCHANT.icon}</span><div><b style="font-size:18px">${esc(MERCHANT.name)}</b><div class="bubble">${esc(MERCHANT.greet)}</div></div></div>
+    <p class="muted">${CLASSES[me.cls].icon} ${esc(me.name)} · 💰 <b style="color:var(--gold)">${me.gold}</b> gold · 🎒 ${me.inv.filter(Boolean).length}/${me.inv.length}</p>
+    <h3>💰 Sell (half price)</h3><div>${sell.trim() || '<span class="muted">Your backpack is empty.</span>'}</div>
+    <h3>🛒 Buy</h3><div class="shop">${MERCHANT.goods.map(id => { const I = ITEMS[id]; return `<button data-buy="${id}" ${me.gold < I.price || !canGive(me.inv, id) ? 'disabled' : ''}><span class="ic">${I.icon}</span><b>${I.name}</b><br>💰 ${I.price} · <span class="muted">${esc(I.desc)}</span></button>`; }).join('')}</div>
+    <p><button id="popOk">👋 Bye</button></p></div>`;
+  box.style.display = 'flex';
+  $('popOk').onclick = () => { box.style.display = 'none'; };
+  const act = o => { const err = sendAction(Object.assign({ type: 'merchant', pid: me.id }, o)); if (err) hint('⚠️ ' + err); setTimeout(() => { if (box.style.display === 'flex') openMerchant(); }, 200); };
+  box.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => act({ op: 'sell', slot: +b.dataset.sell }));
+  box.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => act({ op: 'buy', item: b.dataset.buy }));
+}
+$('btnTrader').onclick = openMerchant;
+
+// ---------------- 🤝 TRADING BETWEEN PLAYERS ----------------
+const tradeSel = {}; // tradeId|pid -> { slots: Set, gold }
+function humanPlayers() { return S ? S.players.filter(p => !p.companion && !p.away) : []; }
+function renderTradeBtns() {
+  if (!S) return;
+  $('btnTrader').style.display = (S.npcs || []).some(n => n.merchant) && S.phase !== 'lobby' ? '' : 'none';
+  $('btnTrade').style.display = humanPlayers().length >= 2 && !S.pvp && S.phase !== 'lobby' && myHero() ? '' : 'none';
+}
+$('btnTrade').onclick = () => {
+  const me = myHero(); if (!me) return;
+  if ((S.trades || []).some(t => t.a === me.id || t.b === me.id)) return renderTrade(true);
+  const others = humanPlayers().filter(p => p.id !== me.id);
+  const box = $('popup');
+  box.innerHTML = `<div class="card"><h2>🤝 Trade with…</h2><p class="muted">Pick a player. You both put items and gold on the table, then BOTH press Accept.</p>
+    ${others.map(p => `<button class="gold" data-with="${p.id}" style="margin:4px">${CLASSES[p.cls].icon} ${esc(p.name)}</button>`).join('') || '<p>No other players here.</p>'}
+    <p><button id="popOk">Close</button></p></div>`;
+  box.style.display = 'flex'; $('popOk').onclick = () => { box.style.display = 'none'; };
+  box.querySelectorAll('[data-with]').forEach(b => b.onclick = () => { box.style.display = 'none'; const err = sendAction({ type: 'trade', pid: me.id, op: 'start', with: b.dataset.with }); if (err) popup(err); });
+};
+function renderTrade() {
+  const box = $('tradeBox'); if (!S) return;
+  const T = (S.trades || []).find(t => S.players.some(p => (p.id === t.a || p.id === t.b) && p.owner === myOwner));
+  if (!T || S.pvp) { box.style.display = 'none'; box.dataset.h = ''; return; }
+  const side = pid => {
+    const p = S.players.find(x => x.id === pid), o = T.offer[pid] || { slots: [], items: [], gold: 0 }, mine = p && p.owner === myOwner;
+    if (!p) return '<div>…</div>';
+    const key = T.id + '|' + pid, sel = tradeSel[key] || (tradeSel[key] = { slots: new Set(o.slots), gold: o.gold });
+    const offer = o.items.map(it => `<span title="${esc(itemOf(it).name)}">${itemOf(it).icon}</span>`).join(' ') + (o.gold ? ` 💰${o.gold}` : '');
+    return `<div><h3 style="margin:0">${CLASSES[p.cls].icon} ${esc(p.name)} ${mine ? '<span class="muted">(you)</span>' : ''}</h3>
+      <div class="muted">Puts on the table:</div><div class="offer">${offer || '<span class="muted" style="font-size:14px">nothing yet</span>'}</div>
+      <div class="${T.ok[pid] ? 'ok' : 'muted'}">${T.ok[pid] ? '✅ ACCEPTED' : '⏳ not accepted yet'}</div>
+      ${mine ? `<div class="muted" style="margin-top:6px">Click your items to add or remove them:</div>
+        <div class="slots">${p.inv.map((e, i) => e ? `<button data-tp="${pid}" data-slot="${i}" class="${sel.slots.has(i) ? 'on' : ''}" title="${esc(itemOf(e).name)}">${itemOf(e).icon}</button>` : '').join('')}</div>
+        <div>💰 Gold: <input type="number" min="0" max="${p.gold}" value="${sel.gold}" data-gold="${pid}" style="width:90px"> <span class="muted">(you have ${p.gold})</span></div>
+        <p><button data-put="${pid}">📥 Put on the table</button> <button class="gold" data-ok="${pid}" ${T.ok[pid] ? 'disabled' : ''}>✔ Accept</button></p>` : ''}</div>`;
+  };
+  const h = `<div class="card"><h2>🤝 Trade</h2><p class="muted">Put items and gold on the table, then BOTH players press ✔ Accept. If anything changes, both have to accept again.</p>
+    <div class="tradeCols">${side(T.a)}${side(T.b)}</div><p><button id="tradeCancel">❌ Cancel trade</button></p></div>`;
+  box.style.display = 'flex';
+  if (box.dataset.h === h) return; box.dataset.h = h; box.innerHTML = h;
+  const send = (pid, o) => { const err = sendAction(Object.assign({ type: 'trade', pid, tid: T.id }, o)); if (err) hint('⚠️ ' + err); };
+  box.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { const sel = tradeSel[T.id + '|' + b.dataset.tp], i = +b.dataset.slot; sel.slots.has(i) ? sel.slots.delete(i) : sel.slots.add(i); b.classList.toggle('on'); });
+  box.querySelectorAll('[data-gold]').forEach(inp => inp.oninput = () => { tradeSel[T.id + '|' + inp.dataset.gold].gold = Math.max(0, Math.floor(+inp.value || 0)); });
+  box.querySelectorAll('[data-put]').forEach(b => b.onclick = () => { const pid = b.dataset.put, sel = tradeSel[T.id + '|' + pid]; send(pid, { op: 'set', slots: [...sel.slots], gold: sel.gold }); });
+  box.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => send(b.dataset.ok, { op: 'ok' }));
+  $('tradeCancel').onclick = () => { const me = S.players.find(p => (p.id === T.a || p.id === T.b) && p.owner === myOwner); if (me) send(me.id, { op: 'cancel' }); };
+}
 
 // ---------------- 💬 FEEDBACK ----------------
 const FB_KINDS = [['idea', '💡 Idea'], ['bug', '🐛 Bug'], ['love', '❤️ I love it'], ['hard', '😓 Too hard'], ['easy', '😴 Too easy']];

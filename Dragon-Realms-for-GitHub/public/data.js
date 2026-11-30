@@ -495,11 +495,30 @@ const CRAFTS = [
 ];
 const EMOTES = ['👋', '😂', '😡', '😮', '👍', '😎', '💪', 'GG'];
 const RIDE_LVL = 3; // your dragon must be this level to ride it
-const iid = e => e ? String(e).split(':')[0] : null;           // inventory entry -> item id ("a_chain:17" -> "a_chain")
+const iid = e => e ? String(e).split(/[:*]/)[0] : null;        // inventory entry -> item id ("a_chain:17" -> "a_chain", "potion*3" -> "potion")
+// 📦 STACKING: the same items share one slot (up to 5). "potion*3" = 3 potions in one slot. Gear never stacks.
+const STACK_MAX = 5;
+const icount = e => { if (!e) return 0; const m = String(e).match(/\*(\d+)$/); return m ? Math.max(1, +m[1]) : 1; };
+const stackable = id => { const I = ITEMS[id]; return !!I && !I.slot && !I.dur; };
+const withCount = (id, n) => n > 1 ? id + '*' + n : id;
+function invAdd(inv, e) { // put an entry in the bag (fills stacks first). false = no room (nothing is added)
+  const id = iid(e); let n = icount(e);
+  if (!stackable(id)) { const j = inv.indexOf(null); if (j < 0) return false; inv[j] = e; return true; }
+  const room = inv.reduce((r, x) => r + (!x ? STACK_MAX : iid(x) === id ? STACK_MAX - icount(x) : 0), 0);
+  if (room < n) return false;
+  for (let i = 0; i < inv.length && n > 0; i++) if (inv[i] && iid(inv[i]) === id && icount(inv[i]) < STACK_MAX) { const c = Math.min(STACK_MAX - icount(inv[i]), n); inv[i] = withCount(id, icount(inv[i]) + c); n -= c; }
+  for (let i = 0; i < inv.length && n > 0; i++) if (!inv[i]) { const c = Math.min(STACK_MAX, n); inv[i] = withCount(id, c); n -= c; }
+  return true;
+}
+function invTake(inv, slot, n = 1) { const e = inv[slot]; if (!e) return null; const c = icount(e); inv[slot] = c > n ? withCount(iid(e), c - n) : null; return iid(e); }
+function invCounts(inv) { const h = {}; inv.forEach(e => { if (e) h[iid(e)] = (h[iid(e)] || 0) + icount(e); }); return h; }
+function invRemove(inv, id, n) { for (let i = 0; i < inv.length && n > 0; i++) if (inv[i] && iid(inv[i]) === id) { const c = Math.min(n, icount(inv[i])); invTake(inv, i, c); n -= c; } }
+function canGive(inv, id) { return inv.includes(null) || (stackable(id) && inv.some(e => e && iid(e) === id && icount(e) < STACK_MAX)); }
 const idur = e => { const p = String(e).split(':'); return p[1] != null ? +p[1] : (ITEMS[p[0]] && ITEMS[p[0]].dur) || 0; };
 const BAGS = { bag_small: { name: 'Leather Backpack', icon: '🎒', price: 60, slots: 5, desc: '+5 inventory slots' },
-               bag_big: { name: "Adventurer's Pack", icon: '🧳', price: 120, slots: 10, desc: '+10 inventory slots' } };
-const START_SLOTS = 10, MAX_SLOTS = 20, START_GOLD = 30;
+               bag_big: { name: "Adventurer's Pack", icon: '🧳', price: 100, slots: 10, desc: '+10 inventory slots' } };
+const START_SLOTS = 12, MAX_SLOTS = 25, START_GOLD = 30;
+const SLOT_EVERY = 3, QUEEN_POUCH = 2; // +1 bag slot every 3 levels, +2 for every queen you beat
 const GOLD_PER_KILL = [15, 30], GOLD_PER_QUEEN = 100;
 const CHEST_EXTRA = ['p_cloth', 'p_leather', 'b_leather', 'b_iron', 'pie', 'stew', 'w_sword', 'a_chain', 'b_swift', 'gem', 'gem', 'ore', 'ore', 'pot_speed', 'pot_str', 'pot_res'];
 const LOOT_TABLE = ['pot_speed', 'pot_str', 'pot_res', 'ore', 'gem', 'potion', 'potion', 'potion', 'mana', 'mana', 'herb', 'herb', 'bomb', 'scale', 'clover', 'elixir', 'repair', 'ticket', 'w_dagger', 'o_shield', 'a_leather'];
@@ -529,6 +548,9 @@ const VILLAGE_NPCS = [
   { role: 'chef', name: 'Chef Gus', icon: '👨‍🍳', shirt: '#ecf0f1', x: 8, y: 5, stall: [8, 6, '#c0392b'], sign: 'Kitchen', greet: 'Hungry, hero? My cooking fixes everything!', goods: ['pie', 'stew'], hire: 'gus' },
   { role: 'base', name: 'Your Base', icon: '🏠', shirt: '#d35400', x: 12, y: 5, house: [12, 6, '#d35400'], sign: 'Your Base', greet: 'Home sweet home! Your boss trophies go on the shelf — and you can buy furniture.' },
 ];
+// 🧳 the traveling trader shows up on every map: sell your loot, buy the basics
+const MERCHANT = { name: 'Trader Tibbs', icon: '🧳', shirt: '#8e5a2b', greet: 'Psst! Traveling trader here. I buy ANYTHING — and I sell the basics. No need to walk over, just shout!',
+  goods: ['potion', 'mana', 'herb', 'repair', 'treat'] };
 const WHEEL_COST = 25;
 const WHEEL = [
   { label: '50 gold', color: '#f1c40f', gold: 50, w: 3 },
