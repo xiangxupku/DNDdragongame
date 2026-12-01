@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14100c">
 <title>Dragon Realms D&amp;D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root { --bg:#14100c; --panel:#241b13; --panel2:#2f2318; --gold:#ffd166; --text:#f3e9d7; --muted:#b9a88f; --red:#e74c3c; --green:#3fd16b; --blue:#4aa3ff; --border:#5a4630; }
 * { box-sizing:border-box; }
@@ -284,6 +286,141 @@ button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
 .qBar { height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin: 4px 0; } .qBar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd166, #7dffa0); }
 #popup .card.wide { max-width: 560px; max-height: 85vh; overflow: auto; }
 #dailyDot { color: #7dffa0; }
+/* =====================================================================
+   ✨ FANTASY RPG THEME — gold & bronze frames, glowing fire, magic blue
+   (added on top of the old styles, so nothing old breaks)
+   ===================================================================== */
+:root { --gold:#f5c56b; --gold2:#ffe3a1; --bronze:#b87a3a; --bronze2:#6e4422; --ember:#ff7a1a; --magic:#5ad1ff; --ink:#0d0907;
+  --panel:rgba(26,18,14,.92); --panel2:rgba(38,27,19,.94); --border:#6e4a28; --text:#f6ecda; --muted:#c7b393;
+  --frame: 0 0 0 1px rgba(0,0,0,.75), 0 0 0 2px rgba(184,122,58,.55), inset 0 0 0 1px rgba(255,227,161,.10), inset 0 1px 0 rgba(255,227,161,.18), 0 10px 28px rgba(0,0,0,.55);
+  --fH: 'Cinzel', Georgia, 'Times New Roman', serif; --fT: 'Cinzel Decorative', 'Cinzel', Georgia, serif; --fB: 'Nunito', 'Segoe UI', system-ui, sans-serif; }
+body { background:#0b0709; font-family:var(--fB); }
+#worldBg { position:fixed; inset:0; width:100vw; height:100vh; z-index:0; display:block; pointer-events:none; transition:filter .6s; }
+#worldBg.dim { filter:brightness(.62) saturate(.9); }
+#menuBg, #titleBg { display:none !important; }
+.screen { position:relative; z-index:1; }
+.screen.show { animation:screenIn .45s ease; }
+#game.show { animation:fadeIn .35s ease; }
+@keyframes screenIn { from { opacity:0; filter:blur(6px) brightness(1.4); } to { opacity:1; filter:blur(0) brightness(1); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+h1, h2, h3 { font-family:var(--fH); letter-spacing:.5px; color:var(--gold); text-shadow:0 2px 0 rgba(0,0,0,.6), 0 0 14px rgba(255,122,26,.25); }
+.title { font-family:var(--fT) !important; }
+/* ---- framed panels ---- */
+.card { background:linear-gradient(180deg, rgba(42,29,20,.93), rgba(20,14,11,.95)); border:1px solid var(--bronze2); border-radius:14px; box-shadow:var(--frame); position:relative; }
+.card::before { content:''; position:absolute; inset:5px; border:1px solid rgba(245,197,107,.10); border-radius:10px; pointer-events:none; }
+/* ---- buttons ---- */
+button { font-family:var(--fH); font-weight:700; letter-spacing:.3px; color:var(--text);
+  background:linear-gradient(180deg,#7a5230 0%,#5a3a20 48%,#3e2814 100%); border:1px solid #2a1a0c; border-radius:10px;
+  box-shadow:inset 0 1px 0 rgba(255,227,161,.35), inset 0 -2px 0 rgba(0,0,0,.35), 0 0 0 1px rgba(184,122,58,.6), 0 3px 8px rgba(0,0,0,.45);
+  text-shadow:0 1px 1px rgba(0,0,0,.6); transition:transform .12s, box-shadow .2s, filter .2s; }
+button:hover:not(:disabled) { filter:brightness(1.12); border-color:#2a1a0c; transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,227,161,.45), inset 0 -2px 0 rgba(0,0,0,.35), 0 0 0 1px var(--gold), 0 0 16px rgba(255,140,40,.45), 0 4px 10px rgba(0,0,0,.5); }
+button:active:not(:disabled) { transform:translateY(1px); filter:brightness(.95); }
+button.gold { color:#2a1405; text-shadow:0 1px 0 rgba(255,240,200,.6); background:linear-gradient(180deg,#ffe8a8 0%,#f5c56b 35%,#d68f2c 75%,#a8651a 100%);
+  box-shadow:inset 0 1px 0 #fff6d8, inset 0 -2px 0 rgba(120,60,10,.5), 0 0 0 1px #6e4422, 0 0 14px rgba(255,170,60,.35), 0 4px 10px rgba(0,0,0,.5); }
+button.on, .howTabs button.on, .roleChips button.on { box-shadow:inset 0 1px 0 #fff6d8, 0 0 0 2px var(--gold), 0 0 18px rgba(255,170,60,.6) !important; }
+input, select, textarea { background:#0f0a08; border:1px solid var(--bronze2); box-shadow:inset 0 2px 6px rgba(0,0,0,.6); color:var(--text); border-radius:8px; font-family:var(--fB); }
+input:focus, textarea:focus, select:focus { outline:none; border-color:var(--gold); box-shadow:inset 0 2px 6px rgba(0,0,0,.6), 0 0 10px rgba(255,170,60,.35); }
+.muted { color:var(--muted); }
+/* shine sweep for the most important buttons */
+.shine { position:relative; overflow:hidden; }
+.shine::after { content:''; position:absolute; top:-50%; bottom:-50%; width:40%; left:-60%; transform:skewX(-20deg);
+  background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); animation:shineMove 3.2s ease-in-out infinite; pointer-events:none; }
+@keyframes shineMove { 0%, 60% { left:-60%; } 100% { left:130%; } }
+/* ---- title screen ---- */
+.titleWrap { justify-content:flex-end; padding-bottom:6vh; gap:8px; }
+.titleCrest { font-family:var(--fH); color:var(--gold); letter-spacing:6px; font-size:clamp(12px, 1.6vw, 16px); text-shadow:0 2px 4px #000; opacity:.9; }
+.titleLogo { font-family:var(--fT); font-weight:900; font-size:clamp(44px, 9vw, 112px); line-height:.95; letter-spacing:2px;
+  background:linear-gradient(180deg,#fff6d8 0%,#ffd77a 35%,#e8902a 65%,#9c4a10 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 4px 0 #3a1606) drop-shadow(0 0 22px rgba(255,120,30,.55)); animation:logoPulse 4s ease-in-out infinite; text-shadow:none; }
+@keyframes logoPulse { 0%,100% { filter:drop-shadow(0 4px 0 #3a1606) drop-shadow(0 0 18px rgba(255,120,30,.45)); } 50% { filter:drop-shadow(0 4px 0 #3a1606) drop-shadow(0 0 38px rgba(255,150,50,.85)); } }
+.titleSub { font-family:var(--fH); font-size:clamp(13px, 1.7vw, 18px); color:#f3e4c4; }
+.titleSub::before, .titleSub::after { content:'⟡'; color:var(--gold); margin:0 10px; }
+.titleBtns { width:min(440px, 92vw); gap:12px; }
+.tbtn { font-family:var(--fH); font-size:24px; padding:14px 20px; border-radius:14px; border:1px solid #2a1a0c; background:linear-gradient(180deg,rgba(122,82,48,.95),rgba(58,38,20,.95));
+  box-shadow:inset 0 1px 0 rgba(255,227,161,.35), 0 0 0 1px rgba(184,122,58,.75), 0 0 0 4px rgba(20,12,8,.6), 0 0 0 5px rgba(245,197,107,.25), 0 8px 18px rgba(0,0,0,.55); }
+.tbtn.play { font-family:var(--fT); font-size:36px; letter-spacing:3px; padding:18px 20px; color:#2a1405; border:1px solid #6e4422;
+  background:linear-gradient(180deg,#fff2c0 0%,#ffd27a 30%,#f08a24 70%,#b8520e 100%); animation:playGlow 2.2s ease-in-out infinite; }
+@keyframes playGlow { 0%,100% { box-shadow:inset 0 1px 0 #fff, 0 0 0 1px #ffe3a1, 0 0 0 5px rgba(255,140,40,.25), 0 0 22px rgba(255,140,40,.55), 0 8px 18px rgba(0,0,0,.55); }
+  50% { box-shadow:inset 0 1px 0 #fff, 0 0 0 1px #fff2c0, 0 0 0 7px rgba(255,170,60,.35), 0 0 48px rgba(255,150,50,.95), 0 8px 18px rgba(0,0,0,.55); } }
+.tbtn:hover { transform:translateY(-3px) scale(1.03); }
+.titleFoot { margin-top:10px; }
+/* ---- menu ---- */
+#menu.show { background:transparent; }
+#menu .title { font-size:clamp(34px, 6vw, 60px); background:linear-gradient(180deg,#fff6d8,#ffd77a 40%,#e8902a 70%,#9c4a10); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 3px 0 #3a1606) drop-shadow(0 0 16px rgba(255,120,30,.5)); text-shadow:none; }
+.mbtn { background:linear-gradient(160deg, rgba(64,42,26,.95), rgba(28,19,13,.96)); border:1px solid #2a1a0c; border-radius:14px; box-shadow:var(--frame); }
+.mbtn:hover:not(:disabled) { box-shadow:var(--frame), 0 0 0 1px var(--gold), 0 0 22px rgba(255,140,40,.45); transform:translateY(-2px); }
+.mbtn .mi { filter:drop-shadow(0 2px 4px #000); } .mbtn b { font-family:var(--fH); color:var(--gold2); }
+.mbtn.gold, .play3 { background:linear-gradient(160deg,#ffe8a8,#f0a640 45%,#b8601a); }
+.mbtn.gold b, .play3 b { color:#2a1405; } .mbtn.gold small, .play3 small { color:#3a1d08; }
+.play3 { animation:playGlow 2.2s ease-in-out infinite; }
+.moreTitle { font-family:var(--fH); }
+button small, .mbtn small, .ccard .crole, .shop button .muted { font-family:var(--fB); font-weight:600; letter-spacing:0; text-transform:none; }
+.shop button, .quizOpt, .lookRow button, .eqs, .slot { font-family:var(--fB); }
+.moreTitle::before, .moreTitle::after { content:''; display:inline-block; width:60px; height:1px; margin:0 12px; vertical-align:middle; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+/* ---- class cards ---- */
+.ccard { background:linear-gradient(170deg, color-mix(in srgb, var(--cc) 38%, #2a1c12) 0%, #1a110c 70%); border:1px solid #2a1a0c; border-radius:16px;
+  box-shadow:inset 0 1px 0 rgba(255,227,161,.18), 0 0 0 1px rgba(184,122,58,.55), 0 6px 14px rgba(0,0,0,.5); overflow:hidden; }
+.ccard::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--cc) 45%, transparent), transparent 60%); opacity:.55; pointer-events:none; }
+.ccard:hover { transform:translateY(-4px) scale(1.03); box-shadow:inset 0 1px 0 rgba(255,227,161,.25), 0 0 0 1px var(--gold), 0 0 20px color-mix(in srgb, var(--cc) 70%, transparent), 0 10px 20px rgba(0,0,0,.6); }
+.ccard.on { animation:cardGlow 1.8s ease-in-out infinite; border-color:#2a1a0c; }
+@keyframes cardGlow { 0%,100% { box-shadow:0 0 0 2px var(--gold), 0 0 14px rgba(255,190,80,.5); } 50% { box-shadow:0 0 0 2px #fff2c0, 0 0 30px rgba(255,190,80,.9); } }
+.ccard b { font-family:var(--fH); color:var(--gold2); position:relative; } .ccard .cic, .ccard .crole, .ccard .cbars { position:relative; }
+.classDetail { border:1px solid var(--bronze2) !important; box-shadow:var(--frame), 0 0 30px rgba(255,140,40,.12) !important; }
+.classDetail h2 { font-family:var(--fH); }
+.cdMove { background:linear-gradient(90deg, rgba(90,209,255,.08), rgba(0,0,0,.25)); border-left:3px solid var(--magic); }
+/* ---- 📜 quests on ancient scrolls ---- */
+.qRow, .scrollLine { position:relative; color:#3a2410; background:linear-gradient(180deg,#f6e7c1 0%,#ead6a4 50%,#dcc08a 100%); border-radius:4px; padding:8px 16px; margin:8px 10px;
+  box-shadow:inset 0 0 18px rgba(120,80,30,.35), 0 3px 8px rgba(0,0,0,.45); font-family:var(--fB); }
+.qRow::before, .qRow::after, .scrollLine::before, .scrollLine::after { content:''; position:absolute; top:-4px; bottom:-4px; width:12px; border-radius:6px;
+  background:linear-gradient(90deg,#7a4a1e,#c48a4a 45%,#6a3a14); box-shadow:0 2px 4px rgba(0,0,0,.5); }
+.qRow::before, .scrollLine::before { left:-8px; } .qRow::after, .scrollLine::after { right:-8px; }
+.qRow b, .scrollLine b { color:#5a2a08; } .qRow .muted, .scrollLine .muted, .qRow i { color:#6a4a2a; }
+.qRow .qBar { background:rgba(90,50,20,.25); } .scrollLine { font-size:12px; margin:6px 10px; padding:4px 12px; }
+.qRow button { font-size:13px; }
+/* ---- inventory & equipment ---- */
+.slot, .eqs { background:radial-gradient(circle at 50% 35%, #3a2a1c, #150e09 75%); border:1px solid #2a1a0c; border-radius:10px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.7), 0 0 0 1px rgba(184,122,58,.55), inset 0 0 0 1px rgba(255,227,161,.06); transition:transform .12s, box-shadow .15s; }
+.slot:hover, .eqs:hover { transform:translateY(-1px); box-shadow:inset 0 2px 6px rgba(0,0,0,.7), 0 0 0 1px var(--gold), 0 0 12px rgba(255,170,60,.45); }
+.slot.sel { box-shadow:inset 0 2px 6px rgba(0,0,0,.7), 0 0 0 2px var(--gold), 0 0 16px rgba(255,190,80,.8); }
+.eqs .lab { font-family:var(--fH); color:#d9b77a; } .eqs .ic, .slot { filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+/* ---- skill icons (gem badges) ---- */
+#actions button { display:flex; align-items:center; gap:6px; text-align:left; font-family:var(--fB); font-weight:800; font-size:12px; padding:4px 6px; }
+#actions .sk { flex:none; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px;
+  background:radial-gradient(circle at 35% 30%, #ffe0b0, #c4581c 45%, #4a1606 100%); box-shadow:0 0 0 1px #2a1a0c, 0 0 0 2px rgba(245,197,107,.7), inset 0 -2px 3px rgba(0,0,0,.4); }
+#actions button[data-g^="atkMagic"] .sk { background:radial-gradient(circle at 35% 30%, #f0d8ff, #8a4ae0 45%, #2a0e5a 100%); }
+#actions button[data-g^="supPhys"] .sk { background:radial-gradient(circle at 35% 30%, #e0ffd8, #3aa85a 45%, #0e3a1a 100%); }
+#actions button[data-g^="supMagic"] .sk { background:radial-gradient(circle at 35% 30%, #d8f6ff, #2a9ad8 45%, #0a2a4a 100%); }
+#actions button.locked .sk { filter:grayscale(1) brightness(.6); }
+#actions button:hover:not(:disabled) .sk { box-shadow:0 0 0 1px #2a1a0c, 0 0 0 2px var(--gold), 0 0 12px rgba(255,190,80,.9); }
+#actions .sec { font-family:var(--fH); letter-spacing:1px; }
+/* ---- battle screen ---- */
+#topbar { background:linear-gradient(180deg, rgba(30,20,14,.95), rgba(14,9,7,.95)); border:1px solid var(--bronze2); border-radius:12px; padding:4px 10px; box-shadow:var(--frame); }
+#turnInfo { font-family:var(--fH); color:var(--gold2); text-shadow:0 0 10px rgba(255,140,40,.5); }
+#stageTitle { font-family:var(--fH); }
+#cv { border:1px solid #2a1a0c; border-radius:12px; box-shadow:0 0 0 2px var(--bronze), 0 0 0 5px #1a110b, 0 0 0 6px rgba(245,197,107,.35), 0 0 40px rgba(255,120,30,.18), 0 12px 30px rgba(0,0,0,.7); }
+#side .card { padding:8px 10px; margin:5px 0; }
+.bar { background:linear-gradient(180deg,#050302,#1a120c); box-shadow:inset 0 1px 3px rgba(0,0,0,.8), 0 0 0 1px rgba(184,122,58,.35); }
+.bar > div { background-image:linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 55%) !important; background-blend-mode:normal; }
+#hint { font-family:var(--fH); border-color:var(--gold); box-shadow:0 0 14px rgba(255,140,40,.35); }
+#dice, #modal .card, #popup .card, #talk .card, #tradeBox .card, #wheelBox .card { border:1px solid var(--bronze2); box-shadow:var(--frame), 0 0 40px rgba(255,140,40,.15); }
+#modal .card h2, #popup .card h2 { font-size:26px; }
+.theEnd { font-family:var(--fT) !important; }
+#log div { border-bottom:1px solid rgba(184,122,58,.15); }
+/* ---- phones ---- */
+@media (max-width:600px) {
+  .screen { padding:10px; }
+  .tbtn { font-size:20px; padding:12px; } .tbtn.play { font-size:28px; }
+  .titleSub::before, .titleSub::after { display:none; }
+  .bigThree { grid-template-columns:1fr; } .big3 { min-height:70px; }
+  #classGrid { grid-template-columns:repeat(auto-fill,minmax(96px,1fr)) !important; } .ccard .cic { font-size:28px; }
+  .pickTop { flex-direction:column; align-items:stretch; }
+  .moreTitle::before, .moreTitle::after { width:24px; }
+  button.big { min-width:0; width:100%; }
+}
+@media (prefers-reduced-motion: reduce) { .screen.show, .tbtn.play, .play3, .titleLogo, .ccard.on, .shine::after { animation:none !important; } }
+
 .slot { position:relative; } .slot .cnt { position:absolute; right:2px; bottom:0; font-size:11px; font-weight:bold; color:#fff; text-shadow:0 0 3px #000, 0 0 2px #000; }
 #tradeBox { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:45; }
 #tradeBox .card { max-width:720px; width:94%; max-height:88vh; overflow:auto; border-color:var(--gold); }
@@ -301,10 +438,11 @@ button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
 <div id="title" class="screen show">
   <canvas id="titleBg"></canvas>
   <div class="titleWrap">
-    <h1 class="titleLogo">🐉 Dragon Realms D&amp;D</h1>
+    <div class="titleCrest">⚔ ⸻ A D&amp;D ADVENTURE ⸻ ⚔</div>
+    <h1 class="titleLogo">Dragon Realms</h1>
     <p class="titleSub">A scavenger blessed by the gods must balance the world… and survive the future.</p>
     <div class="titleBtns">
-      <button class="tbtn play" id="tPlay">▶️ PLAY</button>
+      <button class="tbtn play shine" id="tPlay">▶ PLAY</button>
       <button class="tbtn" id="tHow">📖 How to Play</button>
       <button class="tbtn" id="tFeedback">💬 Feedback</button>
     </div>
@@ -332,7 +470,7 @@ button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
   <div class="row" style="justify-content:center">
     <button class="homeBtn" id="pickHome">🏠 Main screen</button>
     <button id="pickBack" style="display:none">⬅ Back</button>
-    <button class="gold big" id="pickNext">Next: Name &amp; Stats ➡</button>
+    <button class="gold big shine" id="pickNext">Next: Name &amp; Stats ➡</button>
   </div>
 </div>
 
@@ -344,7 +482,7 @@ button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
     <h1 class="title center">🐉 Dragon Realms D&amp;D</h1>
     <p class="center subtitle">A scavenger blessed by the gods must balance the world… and survive the future.</p>
     <div class="bigThree">
-      <button class="mbtn gold big3 play3" id="btnSingle"><span class="mi">▶️</span><b>PLAY</b><small>Story Mode — alone or take turns on one screen</small></button>
+      <button class="mbtn gold big3 play3 shine" id="btnSingle"><span class="mi">▶️</span><b>PLAY</b><small>Story Mode — alone or take turns on one screen</small></button>
       <button class="mbtn big3" id="btnHowMenu"><span class="mi">📖</span><b>How to Play</b><small>Learn everything, step by step</small></button>
       <button class="mbtn big3" id="btnFeedback"><span class="mi">💬</span><b>Feedback</b><small>Ideas, bugs, or what you love</small></button>
     </div>
@@ -518,6 +656,7 @@ button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
 <script src="render.js"></script>
 <script src="music.js"></script>
 <script src="sfx.js"></script>
+<script src="world.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

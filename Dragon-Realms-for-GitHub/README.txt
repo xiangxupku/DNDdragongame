@@ -93,6 +93,11 @@ THE JOURNEY (every new place has its own cutscene)
 ✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
    glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
    Guardian elder shields you +5 every turn.
+✨ NEW LOOK (fantasy RPG style): an animated painted dragon kingdom behind every menu — mountains, a castle with
+   glowing windows and flags, a smoking volcano with lava, a dark forest, auroras, two moons, clouds, fireflies, embers,
+   and a huge dragon that flies and breathes fire (it moves a little with your mouse). Gold & bronze framed panels,
+   glowing PLAY buttons, fancy fonts, smooth screen fades, quests on parchment scrolls, gem skill icons, framed
+   inventory slots and battle board. Works on phones too. The background turns off during battles to keep the game fast.
 🆕 6 NEW CLASSES (32 in total!): 🌩️ Stormcaller (lightning + makes the team fast), 🎭 Illusionist (fake copies + nightmares),
    🍳 Battle Chef (hot sauce + a Feast that heals and powers up the team), 🌙 Moon Priest (moon healing + curses),
    💃 Flame Dancer (super fast, burning fan spins), 🔱 Tide Warden (tanky trident, tidal waves, Coral Wall shields).

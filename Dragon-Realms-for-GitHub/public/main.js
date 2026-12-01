@@ -10,7 +10,7 @@ let allocDraft = {};
 const renderer = new Renderer($('cv'));
 const helper = new Engine(null);
 
-function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === id)); if (id === 'menu' || id === 'title') startMenuBg(id); }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === id)); if (typeof worldBg !== 'undefined') worldBg.show(id); }
 function hint(t) { $('hint').textContent = t || ''; }
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -711,7 +711,7 @@ function goalText(s) {
 function questLine(s) {
   const q = Object.entries(s.quests || {}).filter(([k, v]) => v.st !== 'done' && QUESTS[k]);
   if (!q.length) return '';
-  return `<div class="muted" title="Side quests from the village">📜 ${q.map(([k, v]) => `${QUESTS[k].icon} ${QUESTS[k].name}${v.st === 'ready' ? ' ✅ (go to the village!)' : QUESTS[k].count ? ` ${v.n}/${QUESTS[k].count}` : ''}`).join(' · ')}</div>`;
+  return `<div class="scrollLine" title="Side quests from the village">📜 ${q.map(([k, v]) => `${QUESTS[k].icon} ${QUESTS[k].name}${v.st === 'ready' ? ' ✅ (go to the village!)' : QUESTS[k].count ? ` ${v.n}/${QUESTS[k].count}` : ''}`).join(' · ')}</div>`;
 }
 function renderSide() {
   const s = S, map = MAPS[s.map];
@@ -762,7 +762,8 @@ function renderSide() {
       const b = $(btns[a.k]), ok = knows(me, a.k, s), sp = abilitySpec(me, a.k), mp = a.k === 'heal' ? 3 : a.k === 'dash' ? 2 : (sp && sp.mp) || 0, nm = abilityName(me, a);
       if (ok) learned++;
       b.classList.toggle('locked', !ok);
-      b.textContent = ok ? `${a.icon} ${nm}${mp ? ` (${mp})` : ''}` : `🔒 Lv ${a.lvl}: ${nm}`;
+      const lbl = ok ? `<span class="sk">${a.icon}</span><span>${esc(nm)}${mp ? ` <small>(${mp})</small>` : ''}</span>` : `<span class="sk">🔒</span><span>Lv ${a.lvl}: ${esc(nm)}</span>`;
+      if (b.dataset.lbl !== lbl) { b.innerHTML = lbl; b.dataset.lbl = lbl; } b.dataset.g = abilitySlot(me, a.k);
       b.title = ok ? (a.desc || (sp && sp.desc) || '') : `Learn ${nm} at level ${a.lvl}`;
       b.disabled = !can || !ok || (a.k === 'move' ? me.moved || moveRange(me, s) === 0 : me.acted || me.mp < mp || (a.k === 'dash' && !me.moved));
       b.classList.toggle('on', ui.mode === a.k);
