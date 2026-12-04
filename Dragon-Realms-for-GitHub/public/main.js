@@ -10,7 +10,7 @@ let allocDraft = {};
 const renderer = new Renderer($('cv'));
 const helper = new Engine(null);
 
-function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === id)); if (typeof worldBg !== 'undefined') worldBg.show(id); }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === id)); if (typeof worldBg !== 'undefined') worldBg.show(id); if (id !== 'game') document.body.classList.remove('inBattle'); }
 function hint(t) { $('hint').textContent = t || ''; }
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -668,7 +668,7 @@ function onState() {
   renderer.setState(S);
   if (!myTurn()) ui.mode = null;
   refreshHighlights();
-  renderSide(); renderModal();
+  renderSide(); renderModal(); phoneDock();
   if (ui.talkOpen) { if (!exploring()) closeTalk(); else renderTalk(); }
   if (ui.talkTo && exploring()) { const me = myHero(), n = S.npcs.find(x => x.id === ui.talkTo); if (me && n && cheb(me, n) <= 1) { ui.talkTo = null; openTalk(n.id); } }
   const me = myHero();
@@ -1078,7 +1078,7 @@ function entityAt(t, ids) {
   if (!S) return null;
   const all = [...S.players.filter(p => !p.away), ...S.enemies.filter(e => e.alive), ...(S.npcs || [])];
   const list = ids ? all.filter(e => ids.includes(e.id)) : all;
-  let best = null, bd = 0.9;
+  let best = null, bd = matchMedia('(pointer:coarse)').matches ? 1.2 : 0.9; // fingers are bigger than mouse pointers
   for (const e of list) { const d = Math.hypot(e.x + 0.5 - t.fx, e.y + 0.5 - t.fy); if (d < bd) { bd = d; best = e; } }
   return best;
 }
@@ -1146,7 +1146,8 @@ $('cv').addEventListener('mousemove', ev => {
 function fitBoard() {
   if (!$('game').classList.contains('show')) return;
   const lc = $('leftCol'), mobile = innerWidth <= 900, ratio = COLS / ROWS;
-  const w = lc.clientWidth, h = mobile ? innerHeight * 0.5 : lc.clientHeight;
+  const sideways = innerWidth > innerHeight && innerHeight <= 520; // phone turned sideways: use the whole height
+  const w = lc.clientWidth, h = mobile && !sideways ? innerHeight * 0.5 : lc.clientHeight;
   if (!w || !h) return;
   const bw = Math.floor(Math.min(w, h * ratio));
   $('board').style.width = bw + 'px'; $('board').style.height = Math.floor(bw / ratio) + 'px';
@@ -1403,15 +1404,26 @@ const CUTSCENES = {
     } },
   ],
 };
-function playCutscene(id) {
+// 📱 phones: battle buttons live in a dock at the bottom of the screen
+let rotTipShown = false;
+function phoneDock() {
+  const inB = !!(S && S.phase === 'battle' && $('game').classList.contains('show'));
+  document.body.classList.toggle('inBattle', inB);
+  const dock = $('actions') && $('actions').closest('.card');
+  if (inB && dock && getComputedStyle(dock).position === 'fixed') document.documentElement.style.setProperty('--dockH', (dock.offsetHeight + 6) + 'px');
+  if (inB && !rotTipShown && matchMedia('(orientation:portrait) and (max-width:700px)').matches) { rotTipShown = true; if (!load('dnd_rotTip')) { store('dnd_rotTip', 1); hint('📱 Tip: turn your phone sideways for a BIGGER map! Your moves are at the bottom.'); } }
+}
+addEventListener('resize', () => { if (S) phoneDock(); });
+function playCutscene(id, ev) {
   const sc = CUTSCENES[id]; if (!sc) return;
-  if (cut.on) { (cut.queue || (cut.queue = [])).push(id); return; }
+  if (cut.on) { (cut.queue || (cut.queue = [])).push([id, ev]); return; }
+  cut.ev = ev || {};
   music.play(CS_MUSIC[id] || 'epic'); $('csSong').textContent = '🎵 ' + THEMES[CS_MUSIC[id] || 'epic'].name + ' ·';
   Object.assign(cut, { on: true, scenes: sc, i: 0, el: 0, last: performance.now(), parts: [], flash: 0, shake: 0, flags: {}, bolt: null });
   $('cutscene').style.display = 'flex'; $('csCap').textContent = '';
   requestAnimationFrame(cutFrame);
 }
-function endCutscene() { cut.on = false; $('cutscene').style.display = 'none'; const nx = cut.queue && cut.queue.shift(); if (nx) playCutscene(nx); else music.play(S ? themeFor(S) : 'menu'); }
+function endCutscene() { cut.on = false; $('cutscene').style.display = 'none'; const nx = cut.queue && cut.queue.shift(); if (nx) playCutscene(...(Array.isArray(nx) ? nx : [nx])); else music.play(S ? themeFor(S) : 'menu'); }
 function nextScene() { cut.i++; cut.el = 0; cut.parts = []; cut.flags = {}; cut.bolt = null; if (cut.i >= cut.scenes.length) return endCutscene(); }
 function cutFrame(now) {
   if (!cut.on) return;
@@ -1438,7 +1450,14 @@ function cutFrame(now) {
   if (cut.flash > 0.01) { g.fillStyle = `rgba(255,255,255,${cut.flash})`; g.fillRect(0, 0, W, H); cut.flash *= 0.85; }
   // vignette + letterbox bars
   const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.65); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
-  const bar = 46; g.fillStyle = '#000'; g.fillRect(0, 0, W, bar); g.fillRect(0, H - bar, W, bar);
+  // drifting magic dust + warm light leak
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 26; i++) { const px = (i * 97.3 + t * (8 + i % 5 * 3)) % W, py = (i * 53.7 + Math.sin(t * 0.7 + i) * 30 + H) % H, a = 0.25 + 0.25 * Math.sin(t * 2 + i);
+    g.fillStyle = `rgba(255,220,160,${a})`; g.beginPath(); g.arc(px, py, 1.2 + (i % 3) * 0.6, 0, 7); g.fill(); }
+  const leak = g.createRadialGradient(0, 0, 0, 0, 0, W * 0.5); leak.addColorStop(0, 'rgba(255,150,60,0.10)'); leak.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = leak; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over';
+  const bar = 46 * Math.min(1, (cut.i ? 1 : el / 0.6)); g.fillStyle = '#000'; g.fillRect(0, 0, W, bar); g.fillRect(0, H - bar, W, bar);
+  g.fillStyle = 'rgba(245,197,107,0.35)'; g.fillRect(0, bar - 1, W, 1); g.fillRect(0, H - bar, W, 1);
   // rolling credits
   if (sc.roll) {
     const lines = typeof sc.roll === 'function' ? sc.roll() : sc.roll, gap = 38, total = lines.length * gap + H * 0.75;
@@ -1452,19 +1471,34 @@ function cutFrame(now) {
     g.restore();
   }
   // scene title card
-  if (sc.title && el < 2.2) { const a = Math.min(1, el / 0.3, (2.2 - el) / 0.5); g.globalAlpha = a; g.fillStyle = '#ffd700'; g.font = 'bold 22px Georgia, serif'; g.textAlign = 'center'; g.fillText('— ' + sc.title + ' —', W / 2, 31); g.globalAlpha = 1; }
-  g.fillStyle = 'rgba(255,255,255,0.5)'; g.font = '13px sans-serif'; g.textAlign = 'right'; g.fillText(`${cut.i + 1} / ${cut.scenes.length}`, W - 14, H - 18);
+  if (sc.title && el >= 1.7) { const a = Math.min(1, (el - 1.7) / 0.4); g.globalAlpha = a; g.fillStyle = '#ffd700'; g.font = 'bold 22px Georgia, serif'; g.textAlign = 'center'; g.fillText('— ' + sc.title + ' —', W / 2, 31); g.globalAlpha = 1; }
+  // big golden title card at the start of a scene
+  if (sc.title && el < 1.9) { const a = Math.min(1, el / 0.35, (1.9 - el) / 0.5), y = H / 2 - 10; g.save(); g.globalAlpha = Math.max(0, a); g.textAlign = 'center';
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(0, y - 46, W, 74);
+    g.font = '900 42px Cinzel, Georgia, serif'; const tg = g.createLinearGradient(0, y - 30, 0, y + 10); tg.addColorStop(0, '#fff6d8'); tg.addColorStop(0.5, '#ffd77a'); tg.addColorStop(1, '#d6801e');
+    g.shadowColor = 'rgba(255,120,30,0.8)'; g.shadowBlur = 18; g.fillStyle = tg; g.fillText(sc.title, W / 2, y + 4); g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(245,197,107,0.7)'; g.lineWidth = 1.5; const tw = Math.min(W * 0.45, g.measureText(sc.title).width / 2 + 40);
+    g.beginPath(); g.moveTo(W / 2 - tw - 80, y + 18); g.lineTo(W / 2 - tw, y + 18); g.moveTo(W / 2 + tw, y + 18); g.lineTo(W / 2 + tw + 80, y + 18); g.stroke(); g.restore(); }
+  // progress dots
+  for (let i = 0; i < cut.scenes.length; i++) { g.fillStyle = i === cut.i ? '#ffd77a' : i < cut.i ? 'rgba(255,215,120,0.5)' : 'rgba(255,255,255,0.25)'; g.beginPath(); g.arc(W - 20 - (cut.scenes.length - 1 - i) * 16, H - 23, i === cut.i ? 5 : 3.5, 0, 7); g.fill(); }
   // fade in / out
   const fade = Math.min(1, el / 0.45, (sc.d - el) / 0.45); if (fade < 1) { g.fillStyle = `rgba(0,0,0,${1 - Math.max(0, fade)})`; g.fillRect(0, 0, W, H); }
   // typewriter caption
   const n = Math.min(sc.cap.length, Math.floor(Math.max(0, el - 0.3) * 40)), txt = sc.cap.slice(0, n);
   if ($('csCap').textContent !== txt) $('csCap').textContent = txt;
+  const who = sc.who || ''; if ($('csWho').textContent !== who) $('csWho').textContent = who;
+  $('csMore').classList.toggle('on', n >= sc.cap.length);
   if (el >= sc.d) nextScene();
   requestAnimationFrame(cutFrame);
 }
 renderer.onCutscene = playCutscene;
 $('csSkip').onclick = () => endCutscene();
-$('csCv').onclick = nextScene;
+function cutTap() { // tap once: show all the words · tap again: next scene
+  if (!cut.on) return; const sc = cut.scenes[cut.i], full = 0.3 + sc.cap.length / 40;
+  if (cut.el < full) cut.el = Math.min(sc.d - 0.5, full + 0.05); else nextScene();
+}
+$('csCv').onclick = cutTap;
+document.querySelector('.csBox').onclick = cutTap;
 
 
 // ---------------- DIFFICULTY PICKER ----------------
@@ -2428,3 +2462,93 @@ function saveRush(s) {
   fetch('/api/rush', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) })
     .then(r => r.json()).then(top => { rushOnline = top; $('modal').dataset.h = ''; renderModal(); }).catch(() => {});
 }
+
+
+// ---------------- 🎬 MORE CUTSCENES ----------------
+const csEv = () => cut.ev || {};
+CUTSCENES.queenfall = [
+  { d: 5, title: 'THE QUEEN BOWS', get cap() { return `The ${TRIBES[csEv().tribe || 'sea'].name} Queen lowers her great head. "You fought with honor, little scavenger… I will fight you no more."`; },
+    get who() { return `👑 ${TRIBES[csEv().tribe || 'sea'].name} Queen`; }, zoom: 0.1, draw(g, W, H, k, t) {
+      const tr = csEv().tribe || 'sea'; csSky(g, W, H, '#2a1640', '#ff9a5a'); g.fillStyle = 'rgba(255,220,150,0.9)'; g.beginPath(); g.arc(W * 0.7, 330, 70, 0, 7); g.fill();
+      g.fillStyle = '#2a1a22'; g.fillRect(0, 420, W, 120);
+      g.save(); g.translate(W * 0.62, 320); g.rotate(k * 0.35); csDragon(g, tr, 0, 0, 1.8, t, {}); g.restore();
+      csPerson(g, csHero().look, W * 0.25, 415, 2, t); } },
+  { d: 5, title: 'PEACE', get cap() { return `The ${TRIBES[csEv().tribe || 'sea'].name}s agree to peace. One more step to balance the world!`; }, zoom: -0.06, draw(g, W, H, k, t) {
+      const tr = csEv().tribe || 'sea'; csSky(g, W, H, '#5ab0e0', '#ffe6b0'); csClouds(g, W, t, 90, 'rgba(255,255,255,0.8)');
+      for (let i = 0; i < 4; i++) csDragon(g, tr, ((i * 260 + t * 60) % (W + 300)) - 150, 160 + (i % 2) * 90 + Math.sin(t * 2 + i) * 10, 0.45, t, {});
+      if (Math.random() < 0.08) csPart({ x: Math.random() * W, y: H, vy: -1.2, life: 120, txt: '🕊️' });
+      g.fillStyle = '#5a8a3a'; g.fillRect(0, 450, W, 90); KID_LOOKS.slice(0, 4).forEach((L, i) => csPerson(g, L, 200 + i * 170, 470 + Math.abs(Math.sin(t * 5 + i)) * -8, 1.4, t)); } },
+];
+CUTSCENES.evolve = [
+  { d: 6, title: 'EVOLUTION!', get cap() { return `${csEv().name || 'Your dragon'} glows brighter and brighter… and grows into a mighty ELDER DRAGON!`; }, zoom: 0.14, draw(g, W, H, k, t) {
+      const tr = csEv().tribe || 'sky'; csSky(g, W, H, '#0a0614', '#2a1a40'); csStars(g, W, H, t);
+      g.save(); g.translate(W / 2, H / 2); g.rotate(t * 0.3); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = `rgba(255,215,120,${0.08 + 0.08 * k})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(600, -40); g.lineTo(600, 40); g.fill(); } g.restore();
+      if (k < 0.5) { g.save(); g.shadowColor = '#ffe066'; g.shadowBlur = 20 + k * 80; csDragon(g, tr, W / 2, H / 2 + 20, 0.45 + k * 0.4, t, {}); g.restore(); }
+      else { once('evoFlash', () => { cut.flash = 1; cut.shake = 14; csBoom(W / 2, H / 2, ['#fff', '#ffe066', '#ffd27a'], 1.5); });
+        g.save(); g.shadowColor = '#ffd700'; g.shadowBlur = 40; csDragon(g, tr, W / 2, H / 2 + 30, 1.35, t, {}); g.restore();
+        if (Math.random() < 0.3) csPart({ x: W / 2 + (Math.random() - .5) * 300, y: H / 2 + 80, vy: -2, life: 60, r: 3, c: '#ffe066', glow: 1 }); } } },
+];
+CUTSCENES.choice_dark_spare = [
+  { d: 6, title: 'MERCY', who: '🌑 Darkstalker', cap: '"…Thank you, human. I will remember this." He spreads his wings and flies away under the three moons.', zoom: 0.06, draw(g, W, H, k, t) {
+      csSky(g, W, H, '#05030f', '#2a1a4a'); csStars(g, W, H, t);
+      for (let i = 0; i < 3; i++) { g.fillStyle = 'rgba(235,235,255,0.9)'; g.beginPath(); g.arc(560 + i * 120, 90 + i * 20, 32 - i * 7, 0, 7); g.fill(); }
+      csDragon(g, 'darkstalker', W * 0.35 + k * W * 0.4, 330 - k * 230, 1.1 - k * 0.7, t, {});
+      g.fillStyle = '#120c22'; g.fillRect(0, 430, W, 110); csPerson(g, csHero().look, 200, 430, 2, t); } },
+];
+CUTSCENES.choice_dark_finish = [
+  { d: 6, title: 'DARK POWER', cap: 'You take Darkstalker\'s scroll of animus magic. Power floods into you… and far away, glowing eyes open in the dark.', zoom: 0.12, draw(g, W, H, k, t) {
+      csSky(g, W, H, '#000', '#2a0a3a'); csEmbers(W, H, ['#8a5cff', '#c9a0ff'], 2);
+      for (let i = 0; i < 6; i++) { const x = 120 + i * 140, y = 150 + (i % 2) * 40; g.fillStyle = `rgba(200,120,255,${0.4 + 0.4 * Math.sin(t * 3 + i)})`; g.beginPath(); g.ellipse(x - 10, y, 6, 3, 0, 0, 7); g.ellipse(x + 10, y, 6, 3, 0, 0, 7); g.fill(); }
+      g.save(); g.translate(W / 2, 380); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { g.strokeStyle = 'rgba(160,90,255,0.4)'; g.lineWidth = 6; g.beginPath(); g.arc(0, -40, 60 + i * 20 - (t * 40 % 20), t * 2 + i, t * 2 + i + 2); g.stroke(); } g.restore();
+      g.save(); g.shadowColor = '#a05aff'; g.shadowBlur = 30; csPerson(g, csHero().look, W / 2, 420, 2.4, t); g.restore();
+      g.font = '40px sans-serif'; g.textAlign = 'center'; g.fillText('📜', W / 2 + 40, 360 + Math.sin(t * 3) * 6); } },
+];
+CUTSCENES.choice_prisoners_free = [
+  { d: 6, title: 'FREEDOM!', who: '⛓️ Kestrel', cap: '"You came back for us!" The cages swing open and the prisoners pour out, cheering. A brave warrior named Kestrel joins your team!', zoom: 0.08, draw(g, W, H, k, t) {
+      csSky(g, W, H, '#2a0a04', '#7a2a08'); csEmbers(W, H, ['#ff7b00', '#ffcc00'], 2);
+      g.fillStyle = `rgb(${220 + 30 * Math.sin(t * 2)},90,10)`; g.fillRect(0, H - 50, W, 50);
+      for (let c = 0; c < 3; c++) { const cx = 180 + c * 300; g.fillStyle = '#222'; g.fillRect(cx - 80, 230 - k * 160, 160, 10); for (let x = cx - 70; x <= cx + 70; x += 28) g.fillRect(x, 240 - k * 160, 6, 200); }
+      HUMAN_LOOKS.forEach((L, i) => csPerson(g, L, 120 + i * 150 + k * 60, 440 + Math.abs(Math.sin(t * 8 + i)) * -14, 1.5, t * 3));
+      if (Math.random() < 0.05) csPart({ x: Math.random() * W, y: 300, vy: -0.6, life: 60, txt: pick(['FREE!', 'THANK YOU!', 'HOORAY!']) }); } },
+];
+CUTSCENES.choice_prisoners_alone = [
+  { d: 5, title: 'RUN!', cap: 'You grab the Warden\'s treasure and RUN. Behind you, the whole volcano EXPLODES!', zoom: 0.1, draw(g, W, H, k, t) {
+      csSky(g, W, H, '#3a0a04', '#ff6a1a'); g.fillStyle = '#1a0a08'; g.beginPath(); g.moveTo(W * 0.45, H); g.lineTo(W * 0.7, 180); g.lineTo(W * 0.82, 180); g.lineTo(W, H); g.fill();
+      if (Math.random() < 0.15) { csBoom(W * 0.76 + (Math.random() - .5) * 60, 180, FIRE, 0.8); cut.shake = 8; }
+      csPerson(g, csHero().look, 160 + k * 300, 440 + Math.abs(Math.sin(t * 12)) * -10, 1.9, t * 4);
+      g.font = '34px sans-serif'; g.textAlign = 'center'; g.fillText('💰', 200 + k * 300, 390 + Math.sin(t * 12) * 4); } },
+];
+CUTSCENES.choice_crown_return = [
+  { d: 6, title: 'A KIND HEART', who: '🌊 Prince Riptide', cap: '"You… you\'re giving it back?" The SeaWings sing a blessing over you. Everyone feels stronger!', zoom: 0.08, draw(g, W, H, k, t) {
+      csSky(g, W, H, '#0e5a8a', '#062a44');
+      if (Math.random() < 0.4) csPart({ x: Math.random() * W, y: H + 10, vy: -2, life: 120, r: 3 + Math.random() * 4, c: 'rgba(220,250,255,0.6)' });
+      csDragon(g, 'sea', W * 0.62, 300, 1.1, t, {}); g.save(); g.shadowColor = '#ffd700'; g.shadowBlur = 25; g.font = '40px sans-serif'; g.textAlign = 'center'; g.fillText('👑', W * 0.6, 220 + Math.sin(t * 2) * 6); g.restore();
+      for (let i = 0; i < 3; i++) csDragon(g, 'sea', 120 + i * 120, 160 + Math.sin(t * 2 + i) * 15, 0.4, t, {});
+      if (Math.random() < 0.1) csPart({ x: 100 + Math.random() * 400, y: 200, vy: -0.8, life: 60, txt: pick(['♪', '♫']) });
+      csPerson(g, csHero().look, 220, 435, 2, t); } },
+];
+CUTSCENES.choice_crown_keep = [
+  { d: 5, title: 'THE SEA CROWN', cap: 'You put on the Sea Crown. Power rushes through you… but the SeaWings swim away, sad and quiet.', zoom: 0.12, draw(g, W, H, k, t) {
+      csSky(g, W, H, '#062a44', '#020a14');
+      for (let i = 0; i < 3; i++) { g.save(); g.globalAlpha = 1 - k * 0.8; csDragon(g, 'sea', W * 0.7 + i * 60 + k * 300, 200 + i * 70, 0.5, t, {}); g.restore(); }
+      g.save(); g.shadowColor = '#5ad1ff'; g.shadowBlur = 30; csPerson(g, { ...csHero().look, hat: 'crown' }, W * 0.35, 420, 2.4, t); g.restore(); } },
+];
+CUTSCENES.mechafall = [
+  { d: 6, title: 'GAME OVER, ROBOT!', who: '😵 Brutus', cap: 'MECHA-BRUTUS explodes into a pile of bolts! Brutus crawls out: "Okay, okay… I give up. For REAL this time." The whole school cheers!', zoom: 0.1, draw(g, W, H, k, t) {
+      csSky(g, W, H, '#ff9a5a', '#ffd9a0'); g.fillStyle = '#555'; g.fillRect(0, H - 60, W, 60);
+      if (k < 0.45) { g.fillStyle = '#5d6d7e'; g.fillRect(W / 2 - 90, 240, 180, 160); if (Math.random() < 0.3) { csBoom(W / 2 + (Math.random() - .5) * 160, 300 + (Math.random() - .5) * 100, FIRE, 0.6); cut.shake = 10; } }
+      else { once('mechaBoom', () => { cut.flash = 1; csBoom(W / 2, 320, FIRE, 2); });
+        g.fillStyle = '#4a5562'; for (let i = 0; i < 8; i++) g.fillRect(W / 2 - 160 + i * 40, H - 80 + (i % 3) * 6, 26, 14);
+        csPerson(g, { ...defaultLook('boy'), hair: 'spiky', outfit: '#1b1b1b', hat: 'crown' }, W / 2, H - 70, 1.6, t, 0.4);
+        KID_LOOKS.forEach((L, i) => csPerson(g, L, 80 + i * 160, H - 40 + Math.abs(Math.sin(t * 8 + i)) * -14, 1.3, t * 3)); } } },
+];
+CUTSCENES.rushstart = [
+  { d: 5, title: 'BOSS RUSH', cap: 'Every boss you ever faced… all in a row. No rest. No mercy. How fast can you beat them all?', zoom: 0.08, draw(g, W, H, k, t) {
+      csSky(g, W, H, '#000', '#3a0a0a'); csEmbers(W, H, FIRE, 2);
+      const bosses = ['sea', 'mud', 'sky', 'night', 'pearl', 'darkstalker', 'magmaw', 'leviathan'];
+      bosses.forEach((tr, i) => { if (k * 10 < i * 0.9) return; g.save(); g.globalAlpha = Math.min(1, k * 10 - i * 0.9); csDragon(g, tr, 80 + i * 115, 300 + (i % 2) * 60, 0.55, t, {}); g.restore(); });
+      g.save(); g.shadowColor = '#ffd700'; g.shadowBlur = 25; csPerson(g, csHero().look, W / 2, 440, 1.6, t); g.restore(); } },
+];
+Object.assign(CS_MUSIC, { queenfall: 'victory', evolve: 'wonder', choice_dark_spare: 'darkpeak', choice_dark_finish: 'darkstalker', choice_prisoners_free: 'victory', choice_prisoners_alone: 'volcano',
+  choice_crown_return: 'seakingdom', choice_crown_keep: 'leviathan', mechafall: 'victory', rushstart: 'rush' });

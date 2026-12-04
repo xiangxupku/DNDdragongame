@@ -93,6 +93,19 @@ THE JOURNEY (every new place has its own cutscene)
 ✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
    glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
    Guardian elder shields you +5 every turn.
+⚔️ ATTACK ANIMATIONS (NEW!): every class has its OWN animation for its attack, ability and magic — sword swings,
+   axe chops that crack the ground, arrows and arrow rain, bullets with muzzle flash, spinning shurikens, fireballs,
+   ice shards, lightning from the sky, homing magic missiles, beams of holy light, moonbeams, dark vortexes, growing
+   vines, flying music notes, lobbed potions that splash, tidal waves, vampire blood drain, a time clock, a frying pan
+   BONK… and every Finishing Blow drops a METEOR from the sky!
+📱 EASY ON PHONES (NEW!): holding the phone upright, your moves are big gem buttons in a dock at the bottom (thumb-
+   friendly), and locked moves are hidden. Turned sideways, the map fills the screen with moves on the right. Taps on
+   heroes and dragons are easier to hit, the top bar is smaller, and you get a tip to turn your phone sideways.
+🎬 BETTER CUTSCENES (NEW!): big golden title cards, a fantasy caption box with the speaker's name, movie bars that slide
+   in, drifting magic dust, progress dots, and TAP once to show all the words, tap again for the next scene.
+   10 NEW cutscenes: when you beat a queen (she bows + peace), when your dragon EVOLVES, all 6 story choices
+   (spare/take Darkstalker's power, free the prisoners/run, give back/keep the Sea Crown), Mecha-Brutus exploding,
+   and the start of Boss Rush.
 ✨ NEW LOOK (fantasy RPG style): an animated painted dragon kingdom behind every menu — mountains, a castle with
    glowing windows and flags, a smoking volcano with lava, a dark forest, auroras, two moons, clouds, fireflies, embers,
    and a huge dragon that flies and breathes fire (it moves a little with your mouse). Gold & bronze framed panels,

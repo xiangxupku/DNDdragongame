@@ -263,6 +263,7 @@ class Engine {
     this.log(`✨🐉 ${p.pet.name} glows… and EVOLVES into an ELDER DRAGON! It is bigger, stronger and now fights with you every turn${p.pet.type === 'guard' ? ' (and shields you +5 each turn)' : ''}!`);
     this.fx({ kind: 'level', id: p.id }); this.fx({ kind: 'confetti', id: p.id }); this.fx({ kind: 'trick', id: p.id, trick: 'fly' });
     this.fx({ kind: 'banner', text: `✨ ${p.pet.name} EVOLVED!`, sub: 'Your dragon became an Elder Dragon!' });
+    this.fx({ kind: 'cutscene', id: 'evolve', tribe: p.pet.tribe, name: p.pet.name });
   }
   // 📜 side quests
   questTick(k) {
@@ -325,6 +326,7 @@ class Engine {
       else { const p = heroes[0]; if (p && !this.give(p, 'o_crown')) { p.inv.push('o_crown'); } this.log(`👑 ${p ? p.name : 'You'} takes the Sea Crown. The SeaWings look away, sad…`); }
     }
     this.fx({ kind: 'banner', text: o.label, sub: 'Your choice changes the story…' });
+    this.fx({ kind: 'cutscene', id: `choice_${id}_${k}` });
     s.phase = 'clear'; this.advance(); return null;
   }
   // 🌋 the volcano prison takes your gear (you get it back when you escape)
@@ -468,7 +470,7 @@ class Engine {
   // ---------- stages ----------
   start() {
     const s = this.s; if (!s.players.length) return;
-    if (s.rush) { s.rush = { i: 0, t0: Date.now(), rounds: 0, retries: 0 }; s.players.forEach(p => this.rushPrep(p)); this.log('⏱️ BOSS RUSH! Beat every boss in a row — as fast as you can!'); return this.rushStage(); }
+    if (s.rush) { s.rush = { i: 0, t0: Date.now(), rounds: 0, retries: 0 }; s.players.forEach(p => this.rushPrep(p)); this.log('⏱️ BOSS RUSH! Beat every boss in a row — as fast as you can!'); this.fx({ kind: 'cutscene', id: 'rushstart' }); return this.rushStage(); }
     s.map = s.arena ? s.arena.map : 0; s.stage = 0;
     if (!s.arena) this.fx({ kind: 'cutscene', id: 'intro' });
     this.buildStage();
@@ -819,6 +821,7 @@ class Engine {
       if (!s.rush) { let got = 0; s.players.forEach(p => { if (!p.companion) got = Math.max(got, this.addSlots(p, QUEEN_POUCH)); }); if (got) this.log(`👝 The queen gives everyone a QUEEN'S POUCH: +${got} backpack slots!`); }
       this.log(`🕊️ The ${q.name} bows down. The ${TRIBES[q.tribe].name}s agree to peace! (${s.queens.length}/${TOTAL_QUEENS} queens)`);
       this.fx({ kind: 'banner', text: '🕊️ Peace with the ' + TRIBES[q.tribe].name + 's!', sub: `Queens defeated: ${s.queens.length} / ${TOTAL_QUEENS}` });
+      if (!s.rush) this.fx({ kind: 'cutscene', id: 'queenfall', tribe: q.tribe });
     } else if (st.prisoner) {
       const k = s.stage + 1;
       for (const p of s.players) {
@@ -843,6 +846,7 @@ class Engine {
     } else if (q && !s.arena && st.mecha) {
       this.log('🤖💥 MECHA-BRUTUS explodes into a pile of bolts! Brutus crawls out: "Okay, okay… I give up. For REAL this time."');
       this.fx({ kind: 'banner', text: '🤖 Mecha-Brutus is defeated!', sub: 'The school is safe forever!' });
+      if (!s.rush) this.fx({ kind: 'cutscene', id: 'mechafall' });
     } else if (q && !s.arena && s.rush) {
       this.fx({ kind: 'banner', text: `⏱️ ${q.name} defeated!`, sub: `Boss ${s.rush.i + 1} of ${BOSS_RUSH.length}` });
     } else if (q && !s.arena) {
@@ -1408,7 +1412,7 @@ class Engine {
   heroCounter(p, e) { // the hero dodged — and strikes back!
     const A = CLASSES[p.cls].atk; if (cheb(p, e) > A.range) { this.log(`💨 ${p.name} dodged, but ${e.name} is too far away to hit back.`); return; }
     const dice = roll(A.dice[0], A.dice[1]), dmg = sumA(dice) + Math.floor(dmgBonus(p, A.stat) / 2);
-    this.fx({ kind: A.range <= 2 ? 'pslash' : 'bolt', from: p.id, to: e.id, color: CLASSES[p.cls].color, cls: p.cls });
+    this.fx({ kind: A.range <= 2 ? 'pslash' : 'bolt', from: p.id, to: e.id, color: CLASSES[p.cls].color, cls: p.cls, move: 'atk' });
     this.fx({ kind: 'text', id: p.id, text: '⚡ COUNTER!', color: '#ffd700' });
     const dealt = this.hurt(e, dmg, p);
     this.log(`⚡ ${p.name} dodges and FIGHTS BACK with ${A.name}: ${e.name} -${dealt}!`);
@@ -1712,7 +1716,7 @@ class Engine {
     if (t) {
       const foes = s.pvp ? this.alivePlayers().filter(q => q !== p && !(p.team && q.team === p.team)) : this.aliveEnemies();
       const victims = spec.aoe ? foes.filter(e => cheb(e, t) <= spec.aoe) : [t];
-      this.fx({ kind: spec.range <= 2 ? 'pslash' : 'bolt', from: p.id, to: t.id, color: C.color, aoe: spec.aoe || 0, cls: p.cls });
+      this.fx({ kind: spec.range <= 2 ? 'pslash' : 'bolt', from: p.id, to: t.id, color: C.color, aoe: spec.aoe || 0, cls: p.cls, move: kind });
       const hits = spec.hits || 1;
       let bonus = dmgBonus(p, spec.stat); if (hits > 1) bonus = Math.ceil(bonus / 2);
       for (let h = 0; h < hits; h++) for (const v of victims) {

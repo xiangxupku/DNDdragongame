@@ -12,7 +12,7 @@ class Renderer {
   constructor(canvas) {
     this.c = canvas; this.g = canvas.getContext('2d');
     canvas.width = COLS * TS; canvas.height = ROWS * TS;
-    this.vis = {}; this.parts = []; this.texts = []; this.proj = []; this.marks = []; this.rings = [];
+    this.vis = {}; this.parts = []; this.texts = []; this.proj = []; this.marks = []; this.rings = []; this.anims = [];
     this.lunge = {}; this.flash = {}; this.dying = {}; this.breathGlow = {};
     this.shake = 0; this.godFlash = 0; this.banner = null; this.lastSeq = -1; this.s = null; this.ui = {}; this.onDice = null;
     const loop = () => { this.draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
@@ -74,6 +74,7 @@ class Renderer {
         break;
       }
       case 'slash': case 'pslash': {
+        if (ev.cls && this.attackAnim(ev)) break;
         const a = this.center(ev.from), b = this.center(ev.to);
         this.lunge[ev.from] = { t0: now, dx: b.x - a.x, dy: b.y - a.y };
         const col = ev.kind === 'slash' ? '#fff' : (ev.color || '#fff');
@@ -82,6 +83,7 @@ class Renderer {
         break;
       }
       case 'bolt': {
+        if (ev.cls && this.attackAnim(ev)) break;
         const a = this.center(ev.from), b = this.center(ev.to);
         this.lunge[ev.from] = { t0: now, dx: (b.x - a.x) * 0.2, dy: (b.y - a.y) * 0.2 };
         this.proj.push({ sx: a.x, sy: a.y - 10, tx: b.x, ty: b.y - 10, t0: now, dur: 380, color: ev.color || '#fff', aoe: ev.aoe });
@@ -113,13 +115,23 @@ class Renderer {
         for (let i = 0; i < 25; i++) this.parts.push({ x: c.x + (Math.random() - .5) * 40, y: c.y + 20, vx: (Math.random() - .5) * 3, vy: -1 - Math.random() * 3, life: 40, max: 40, color: '#d9b26a', size: 3, type: 'dot', grav: 0.15 }); break; }
       case 'foodfight': this.foodT = now; break;
       case 'say': (this.says || (this.says = [])).push({ id: ev.id, text: ev.text, bully: ev.bully, t0: now }); break;
-      case 'cutscene': if (this.onCutscene) this.onCutscene(ev.id); break;
+      case 'cutscene': if (this.onCutscene) this.onCutscene(ev.id, ev); break;
       case 'wheel': if (this.onWheel) this.onWheel(ev); break;
       case 'hatch': { const c = this.center(ev.id); this.burst(c.x, c.y - 20, 40, ['#fff', '#ffe066', TRIBES[ev.tribe].wing]); this.rings.push({ x: c.x, y: c.y, t0: now, r: 80, color: '#ffe066' });
         this.texts.push({ x: c.x, y: c.y - 60, text: '🥚 HATCHED!', color: '#ffe066', t0: now, big: true }); break; }
       case 'buff': { const c = this.center(ev.id); this.rings.push({ x: c.x, y: c.y, t0: now, r: 60, color: ev.color });
         for (let i = 0; i < 24; i++) this.parts.push({ x: c.x + (Math.random() - .5) * 40, y: c.y + 20, vx: 0, vy: -1.5 - Math.random(), life: 45, max: 45, color: ev.color, size: 3, type: 'spark' }); break; }
     }
+  }
+  addAnim(dur, delay, draw) { this.anims.push({ t0: this.now() + delay, dur, draw }); if (this.anims.length > 120) this.anims.shift(); }
+  attackAnim(ev) { // ⚔️ every class has its own animation for its attack, ability and magic
+    if (typeof ANIM === 'undefined') return false;
+    const st = ev.move === 'finisher' ? ['meteor', '#ff7a1a'] : ev.move === 'bolt' ? ['arcane', ev.color || '#c08bff'] : ((ATTACK_STYLES[ev.cls] || {})[ev.move]);
+    if (!st || !ANIM[st[0]]) return false;
+    const a = this.center(ev.from), b = this.center(ev.to);
+    try { ANIM[st[0]](this, a, b, ev, st[1] || ev.color || '#fff'); } catch (e) { return false; }
+    if (ev.aoe) setTimeout(() => this.rings.push({ x: b.x, y: b.y, t0: this.now(), r: TS * 1.5, color: st[1] || '#fff' }), 300);
+    return true;
   }
   burst(x, y, n, cols) {
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 1 + Math.random() * 4;
@@ -714,6 +726,9 @@ class Renderer {
     this.marks = this.marks.filter(m => !m.done);
     for (const r of this.rings) { const k = (now - r.t0) / 600; if (k < 0) continue; if (k > 1) { r.done = 1; continue; } g.strokeStyle = r.color; g.globalAlpha = 1 - k; g.lineWidth = 4; g.beginPath(); g.arc(r.x, r.y, r.r * k, 0, 7); g.stroke(); }
     this.rings = this.rings.filter(r => !r.done); g.globalAlpha = 1;
+    for (const an of this.anims) { const k = (now - an.t0) / an.dur; if (k < 0) continue; if (k >= 1) { an.done = 1; continue; }
+      g.save(); try { an.draw(g, k); } catch (e) { an.done = 1; } g.restore(); }
+    this.anims = this.anims.filter(a => !a.done); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     for (const tx of this.texts) { const k = (now - tx.t0) / 1100; if (k > 1) { tx.done = 1; continue; }
       g.globalAlpha = 1 - k * k; g.font = `bold ${tx.big ? 28 : tx.small ? 14 : 20}px sans-serif`; g.textAlign = 'center';
       g.lineWidth = 4; g.strokeStyle = '#000'; g.strokeText(tx.text, tx.x, tx.y - k * 40); g.fillStyle = tx.color; g.fillText(tx.text, tx.x, tx.y - k * 40); }
