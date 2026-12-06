@@ -93,6 +93,20 @@ THE JOURNEY (every new place has its own cutscene)
 ✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
    glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
    Guardian elder shields you +5 every turn.
+❄️ v2.6 — THE FROZEN NORTH & THE DRAGON HUNTERS (NEW!)
+   New chapters after Back to School: ❄️ Frostholm Village (a snowy village), the Frozen North (Snowy Pass, the dark
+   Crystal Caves where only your light shines, the Frozen Lake, the IceWing Queen) and 🧪 the Hunters' Lab, where
+   HUMAN dragon hunters lock dragons in cages and use them for tests. Free them and beat Professor Grimsby!
+   New dragons: SnowWings and CrystalWings. In the snow, chests are 🎁 GIFT BOXES.
+   🔧 ALL weapons, shields, pants and boots wear out now (Repair Kits fix all your gear; Blacksmith Hilda too).
+   🐲 Your dragon gets XP in fights and grows (it gets bigger!), ride it at level 3. 🕊️ Set dragons free in My Dragons.
+   💫 Teleport Stones (after a fight: go to the village and come right back). 2 new side quests.
+   🔥 New Game+: after you win, keep your levels and play again on a harder difficulty.
+   Dragons and hunters are always 1–2 levels above you!  🧱 New role: TANKS + 4 classes (Guardian, Viking, Witch,
+   Sniper) — 42 classes in all.  Main screen: 📜 Updates list, 💬 Chat with everyone online, 🌐 language
+   (English / 中文 / Español for menus), 📱 Phone / 💻 Computer mode.  📷 Upload a picture as your hero skin.
+   🔊 More sound effects (arrows, guns, thunder, magic, bonks…) and ✨ better graphics (snow, cave lights, vignette).
+   📖 The story book now shows YOU, the main character.
 🐉 EMBER, YOUR GUIDE (NEW!): a tiny golden spirit dragon flies next to your hero and gives tips ("your health is low —
    drink a potion!", "finish that one off!"). She is part of the story… and something happens to her in the Stronghold.
 💬 TALKING SCENES (NEW!): every chapter starts with characters talking — with feelings! 😢 sad scenes (blue tint and

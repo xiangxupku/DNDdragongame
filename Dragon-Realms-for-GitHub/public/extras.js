@@ -1,0 +1,102 @@
+// ============ 📜 UPDATES LIST · 🌐 LANGUAGE · 📱 PHONE/PC MODE · 💬 CHAT · 📷 SKIN UPLOAD ============
+// ---------------- 📜 every update we added ----------------
+const UPDATES = [
+  { v: '2.6', name: 'The Frozen North & the Dragon Hunters', items: ['New chapters: ❄️ Frostholm Village (a snowy village!), the Frozen North (Snowy Pass, dark glowing Crystal Caves, the Frozen Lake, the IceWing Queen) and 🧪 the Hunters\' Lab',
+    'Fight HUMAN dragon hunters who use dragons for tests — free the dragons and beat Professor Grimsby', 'New dragons: SnowWings and CrystalWings', '🎁 Gift boxes instead of chests in the snow',
+    '🔧 ALL weapons and armor wear out now (fix them with Repair Kits or the Blacksmith)', '🐲 Your dragon grows by fighting — and you can set dragons free 🕊️', '💫 Teleport Stones + 2 new side quests',
+    '🔥 New Game+: keep your level and play again harder', '🧱 New role: Tanks + 4 new classes (Guardian, Viking, Witch, Sniper)', 'Dragons are always 1–2 levels above you!',
+    '📜 This updates list, 💬 chat on the main screen, 🌐 language (English / 中文 / Español), 📱/💻 phone or computer mode, 📷 upload your own skin', '🔊 More sound effects and ✨ better graphics (falling snow, cave lights, vignette)'] },
+  { v: '2.5', name: 'Ember & the Story', items: ['🐉 Ember, your guide dragon', '💬 26 talking scenes with feelings (sad, happy, angry, scary) and chapter titles', '📖 Story journal', '⚡ Quick Start, auto stats, auto level-up, 📖 Story difficulty, side panel tabs', '✨ More effects', '6 new classes'] },
+  { v: '2.4', name: 'Action!', items: ['⚔️ Every class has its own attack animations (39 styles, meteor Finishing Blow)', '📱 Phone controls dock + bigger sideways map', '🎬 Cinematic cutscenes + 10 new cutscenes'] },
+  { v: '2.3', name: 'Fantasy RPG Look', items: ['🏰 Animated dragon kingdom background with a fire-breathing dragon', 'Gold & bronze theme, glowing buttons, scroll quests, gem skill icons'] },
+  { v: '2.2', name: 'Classes & Quiz', items: ['6 new classes', '🎨 New class picker with filters and stat bars', '🧭 Personality quiz (MBTI-style)'] },
+  { v: '2.1', name: 'Main Screen & Trading', items: ['🏠 Main screen + 📖 How to Play guide', '🔥 New music instruments', '🧳 Trader Tibbs on every map', '🤝 Player trading', '📦 Item stacking + bigger backpack'] },
+  { v: '2.0', name: 'ONLINE!', items: ['🌍 The game became a real website anyone can play'] },
+  { v: '1.9', name: 'Draw Yourself', items: ['🖌️ Draw your own hero', '💬 Feedback wall'] },
+  { v: '1.8', name: 'Story Part 2', items: ['🌋 Volcano Prison, 🌊 Kingdom of the Sea, 🏫 Back to School', '🔀 Choices with 3 endings', '🤝 Companions, 📜 side quests, 🏠 your base, ✨ dragon evolution, ⏱️ Boss Rush'] },
+  { v: '1.7', name: 'Online PvP', items: ['🏟️ PvP lobby, duels, 2v2, chat, trophies and ranks, 3 servers', 'Potions, crafting, riding dragons, daily quests, emotes', '🌑 Darkstalker\'s Peak'] },
+  { v: '1.0', name: 'The First Adventure', items: ['The ship, the pond, the village, the desert, the forest, the stronghold, the school, the SkyWing Arena, the Queens\' Tower and the Last Stand', 'Online co-op, Watch Mode, PvP, Dragon Arena'] },
+];
+function openUpdates() {
+  const box = $('popup');
+  box.innerHTML = `<div class="card wide"><h2>📜 Every Update</h2><div class="updList">${UPDATES.map((u, i) => `<div class="upd"><b>v${u.v} — ${esc(u.name)}</b>${i === 0 ? ' <span style="background:#ff3b6b;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">NEWEST</span>' : ''}
+    <ul>${u.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><p><button id="popOk">Close</button></p></div>`;
+  box.style.display = 'flex'; $('popOk').onclick = () => { box.style.display = 'none'; };
+}
+$('tUpdates').onclick = openUpdates; $('btnUpdatesMenu').onclick = openUpdates;
+
+// ---------------- 🌐 LANGUAGE (menus and buttons) ----------------
+const LANG = {
+  '#tPlay': { zh: '▶ 开始游戏', es: '▶ JUGAR' }, '#tHow': { zh: '📖 玩法说明', es: '📖 Cómo jugar' }, '#tFeedback': { zh: '💬 反馈', es: '💬 Comentarios' },
+  '.titleCrest': { zh: '⚔ ⸻ 龙与地下城冒险 ⸻ ⚔', es: '⚔ ⸻ UNA AVENTURA DE D&D ⸻ ⚔' },
+  '.titleSub': { zh: '一位被众神祝福的拾荒者，必须让世界恢复平衡……并在未来生存下去。', es: 'Un buscador bendecido por los dioses debe equilibrar el mundo… y sobrevivir al futuro.' },
+  '#tUpdates': { zh: '📜 更新列表', es: '📜 Novedades' }, '#tChat': { zh: '💬 聊天', es: '💬 Chat' },
+  '#btnSingle b': { zh: '开始', es: 'JUGAR' }, '#btnSingle small': { zh: '故事模式——一个人玩或轮流玩', es: 'Modo historia — solo o por turnos' },
+  '#btnHowMenu b': { zh: '玩法说明', es: 'Cómo jugar' }, '#btnHowMenu small': { zh: '一步一步学会所有东西', es: 'Aprende todo, paso a paso' },
+  '#btnFeedback b': { zh: '反馈', es: 'Comentarios' }, '#btnFeedback small': { zh: '想法、错误，或你喜欢的东西', es: 'Ideas, errores o lo que te encanta' },
+  '.moreTitle': { zh: '🎮 更多玩法', es: '🎮 Más modos de juego' },
+  '#btnOnline b': { zh: '在线合作', es: 'Cooperativo en línea' }, '#btnPvpOnline b': { zh: '在线对战大厅', es: 'Sala PvP en línea' }, '#btnRush b': { zh: '首领连战', es: 'Jefes seguidos' },
+  '#btnPvp b': { zh: '玩家对战', es: 'Batalla PvP' }, '#btnArena b': { zh: '龙之竞技场', es: 'Arena de dragones' }, '#btnWatch b': { zh: '观看模式', es: 'Modo espectador' }, '#btnDailyMenu b': { zh: '每日任务', es: 'Misiones diarias' },
+  '#btnAddHero': { zh: '➕ 添加英雄', es: '➕ Añadir héroe' }, '#btnNewHero': { zh: '🔄 新英雄', es: '🔄 Nuevo héroe' }, '#btnUpdatesMenu': { zh: '📜 更新列表', es: '📜 Novedades' }, '#btnChatMenu': { zh: '💬 聊天', es: '💬 Chat' },
+  '#menuHome': { zh: '🏠 主界面', es: '🏠 Pantalla principal' }, '#pickHome': { zh: '🏠 主界面', es: '🏠 Pantalla principal' },
+  '#pickClass p b': { zh: '第1步：选择你的职业', es: 'Paso 1: Elige tu clase' }, '#btnQuiz': { zh: '🧭 不知道选什么？做个小测验！', es: '🧭 ¿No sabes? ¡Haz el test!' },
+  '#pickNext': { zh: '下一步：名字和属性 ➡', es: 'Siguiente: nombre y estadísticas ➡' }, '#btnQuickStart': { zh: '⚡ 快速开始——马上玩！', es: '⚡ Inicio rápido — ¡juega ya!' },
+  '#createDone': { zh: '✔ 进入世界', es: '✔ Entrar al mundo' }, '#createBack': { zh: '⬅ 换职业', es: '⬅ Cambiar clase' }, '#btnAutoStats': { zh: '✨ 自动分配', es: '✨ Automático' },
+  '#aEnd': { zh: '⏭️ 结束回合', es: '⏭️ Terminar turno' }, '#btnCraft': { zh: '🛠️ 制作', es: '🛠️ Fabricar' }, '#btnStory': { zh: '📖 故事', es: '📖 Historia' },
+  '#sideTabs [data-st="battle"]': { zh: '⚔️ 战斗', es: '⚔️ Batalla' }, '#sideTabs [data-st="bag"]': { zh: '🎒 背包', es: '🎒 Bolsa' }, '#sideTabs [data-st="dragons"]': { zh: '🐲 龙', es: '🐲 Dragones' },
+  '#btnQuit': { zh: '☰ 菜单', es: '☰ Menú' }, '#howBack': { zh: '⬅ 返回', es: '⬅ Volver' }, '#howPlay': { zh: '▶️ 开始！', es: '▶️ ¡Jugar!' },
+};
+function applyLang(lang) {
+  for (const [sel, tr] of Object.entries(LANG)) document.querySelectorAll(sel).forEach(el => {
+    if (el.dataset.en == null) el.dataset.en = el.innerHTML;
+    el.innerHTML = lang !== 'en' && tr[lang] ? tr[lang] : el.dataset.en;
+  });
+  document.documentElement.lang = lang === 'zh' ? 'zh' : lang === 'es' ? 'es' : 'en';
+}
+(() => { const L = load('dnd_lang') || 'en'; $('langPick').value = L; applyLang(L);
+  $('langPick').onchange = () => { store('dnd_lang', $('langPick').value); applyLang($('langPick').value); hint(''); if ($('langPick').value !== 'en') popup($('langPick').value === 'zh' ? '🌐 菜单和按钮已经换成中文了！（故事和战斗文字还是英文。）' : '🌐 ¡Los menús y botones ahora están en español! (La historia y las batallas siguen en inglés.)'); }; })();
+
+// ---------------- 📱 PHONE or 💻 COMPUTER mode ----------------
+function applyDevice(v) { document.body.classList.toggle('forcePhone', v === 'phone'); document.body.classList.toggle('forcePC', v === 'pc'); if (typeof fitBoard === 'function') fitBoard(); if (S) phoneDock(); }
+(() => { const v = load('dnd_device') || 'auto'; $('devicePick').value = v; applyDevice(v);
+  $('devicePick').onchange = () => { store('dnd_device', $('devicePick').value); applyDevice($('devicePick').value); }; })();
+
+// ---------------- 💬 CHAT on the main screen (everyone online) ----------------
+let wws = null, wLines = [];
+function chatName() { return (heroes[0] && heroes[0].name) || (load('dnd_last_hero') || {}).name || 'Player'; }
+function renderWChat() { const log = $('wLog'); if (!log) return; log.innerHTML = wLines.map(l => l.sys ? `<div class="sys">${esc(l.text)}</div>` : `<div><b style="color:var(--gold)">${esc(l.name)}:</b> ${esc(l.text)}</div>`).join(''); log.scrollTop = 1e6; }
+function openChat() {
+  const box = $('popup');
+  box.innerHTML = `<div class="card wide"><h2>💬 Chat</h2><p class="muted">Talk with everyone who is playing right now. Be kind! 🛡️ Never share your real name, school, address or passwords.</p>
+    <div class="chatLog" id="wLog"></div><div class="row" style="margin-top:6px"><input id="wIn" maxlength="200" placeholder="Type a message…" style="flex:1"><button class="gold" id="wSend">Send</button></div>
+    <p><button id="popOk">Close</button></p></div>`;
+  box.style.display = 'flex'; $('popOk').onclick = () => { box.style.display = 'none'; };
+  const send = () => { const t = $('wIn').value.trim(); if (!t) return; if (!wws || wws.readyState !== 1) { wLines.push({ sys: 1, text: 'Not connected to the server.' }); return renderWChat(); }
+    wws.send(JSON.stringify({ t: 'wchat', name: chatName(), text: t })); $('wIn').value = ''; };
+  $('wSend').onclick = send; $('wIn').onkeydown = e => { if (e.key === 'Enter') send(); };
+  if (!location.protocol.startsWith('http')) { wLines = [{ sys: 1, text: 'Chat works when you play on the website or through the server (start-server.bat).' }]; return renderWChat(); }
+  if (wws && wws.readyState <= 1) return renderWChat();
+  wLines = [{ sys: 1, text: 'Connecting…' }]; renderWChat();
+  wws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+  wws.onopen = () => { wws.send(JSON.stringify({ t: 'hello', srv: 1 })); wws.send(JSON.stringify({ t: 'wchatJoin' })); };
+  wws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.t === 'wchatHist') { wLines = [{ sys: 1, text: 'Connected! Say hi 👋' }].concat(m.list); renderWChat(); }
+    if (m.t === 'wchat') { wLines.push(m); if (wLines.length > 80) wLines.shift(); renderWChat(); if ($('popup').style.display !== 'flex') hint(`💬 ${m.name}: ${m.text}`); }
+    if (m.t === 'wchatErr') { wLines.push({ sys: 1, text: m.why }); renderWChat(); } };
+  wws.onclose = () => { wLines.push({ sys: 1, text: 'Disconnected.' }); renderWChat(); };
+}
+$('tChat').onclick = openChat; $('btnChatMenu').onclick = openChat;
+
+// ---------------- 📷 UPLOAD A SKIN (your own picture becomes your hero) ----------------
+function uploadSkin() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 8 * 1024 * 1024) return popup('That picture is too big (max 8 MB).');
+    const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => {
+      const c = document.createElement('canvas'); c.width = DRAW_W; c.height = DRAW_H; const g = c.getContext('2d');
+      const sc = Math.min(DRAW_W / im.width, DRAW_H / im.height), w = im.width * sc, h = im.height * sc; g.drawImage(im, (DRAW_W - w) / 2, DRAW_H - h, w, h);
+      const d = g.getImageData(0, 0, DRAW_W, DRAW_H); for (let i = 0; i < d.data.length; i += 4) if (d.data[i] > 235 && d.data[i + 1] > 235 && d.data[i + 2] > 235) d.data[i + 3] = 0; // white background → see-through
+      g.putImageData(d, 0, 0); const url = c.toDataURL('image/png'); if (!validDrawn(url)) return popup('Sorry, that picture didn\'t work. Try another one!');
+      draft.look.drawn = url; renderLook(); popup('📷 Your picture is now your hero skin! Press 🖌️ Edit my drawing to touch it up.'); };
+      im.onerror = () => popup('Sorry, that file is not a picture.'); im.src = rd.result; }; rd.readAsDataURL(f); };
+  inp.click();
+}

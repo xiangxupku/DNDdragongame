@@ -74,6 +74,8 @@ function topBoard() { return Object.values(board).sort((a, b) => b.trophies - a.
 function sameSrv(c) { return [...arena].filter(x => x.srv === c.srv); }
 function serverCounts() { const n = Array(SERVERS).fill(0); for (const x of everyone) n[(x.srv || 1) - 1]++; for (const x of everyone) send(x, { t: 'servers', counts: n }); }
 let nextCid = 1;
+const wchatHist = []; // 💬 world chat (main menu)
+const BAD_WORDS = ['stupid', 'idiot', 'dumb', 'shut up', 'hate you', 'kill yourself', 'loser'];
 
 server.on('upgrade', (req, sock) => {
   if ((req.headers['upgrade'] || '').toLowerCase() !== 'websocket') { sock.destroy(); return; }
@@ -228,6 +230,16 @@ function onMsg(c, m) {
       all.forEach(x => { if (x !== from) send(from, { t: 'peerJoin', cid: x.id, char: x.char, team: v2 ? (teamA.includes(x) ? 'A' : 'B') : null }); });
       console.log(`Duel ${r.code}: ${teamA.map(x => x.hero.name).join(' & ')} vs ${teamB.map(x => x.hero.name).join(' & ')}`);
       arenaList(from.srv);
+      break;
+    }
+    case 'wchatJoin': c.wchat = true; send(c, { t: 'wchatHist', list: wchatHist }); break;
+    case 'wchat': {
+      const now = Date.now(); if (now - (c.lastW || 0) < 1500) { send(c, { t: 'wchatErr', why: 'Slow down! Wait a second between messages.' }); break; } c.lastW = now;
+      let text = String(m.text || '').replace(/[<>]/g, '').trim().slice(0, 200); if (!text) break;
+      for (const w of BAD_WORDS) text = text.replace(new RegExp(w, 'gi'), '***');
+      const msg = { name: String(m.name || 'Player').replace(/[<>]/g, '').slice(0, 16), text, time: now };
+      wchatHist.push(msg); if (wchatHist.length > 40) wchatHist.shift();
+      for (const x of everyone) if (x.wchat) send(x, { t: 'wchat', ...msg });
       break;
     }
     case 'chat':

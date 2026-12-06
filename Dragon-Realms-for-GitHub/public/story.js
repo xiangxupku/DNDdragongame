@@ -17,6 +17,10 @@ const SPEAKERS = {
   messenger: { name: 'SeaWing Messenger', icon: '🌊', dragon: 'sea', small: true },
   riptide: { name: 'Prince Riptide', icon: '🌊', dragon: 'sea', small: true },
   leviathan: { name: 'The Leviathan', icon: '🐍', dragon: 'leviathan' },
+  elder:   { name: 'Elder Frida', icon: '🧓', look: { gender: 'girl', skin: '#f1c27d', hairColor: '#f2f2f2', hair: 'bun', outfit: '#2980b9', hat: 'hood' } },
+  icequeen:{ name: 'IceWing Queen', icon: '👑', dragon: 'ice' },
+  grimsby: { name: 'Professor Grimsby', icon: '🎩', look: { gender: 'boy', skin: '#ffe0c2', hairColor: '#f2f2f2', hair: 'bald', outfit: '#5b2c6f', hat: 'none' } },
+  testdragon: { name: 'Test Dragon #7', icon: '😿', dragon: 'sky', small: true },
 };
 const MOODS = { normal: '', happy: '😄', sad: '😢', angry: '😡', scared: '😱' };
 // bg: background look for the scene
@@ -114,6 +118,41 @@ const TALKS = {
   'school2:2': { bg: 'school', lines: [
     ['brutus', 'angry', 'MECHA-BRUTUS ONLINE! Bow before me, nerds!'],
     ['nova', 'angry', 'We\'re NOT scared of you anymore, Brutus!']] },
+  'frostvillage:0': { bg: 'snow', lines: [
+    ['elder', 'happy', 'Brrr! Visitors in the Frozen North? Welcome to Frostholm! Come warm up by the fire.'],
+    ['elder', 'sad', 'But be careful… men with nets and cages have been stealing dragons from the mountains. Even our little snow dragons.'],
+    ['hero', 'angry', 'Stealing dragons?! Who would do that?'],
+    ['ember', 'scared', 'I have a bad feeling about this…']] },
+  'frost:0': { bg: 'snow', lines: [
+    ['ember', 'happy', 'SNOW! Look, I can see my breath! …wait, do spirit dragons breathe?'],
+    ['hero', 'happy', 'Haha! Come on, let\'s find out who is stealing the dragons.']] },
+  'frost:1': { bg: 'cave', lines: [
+    ['ember', 'scared', 'It\'s so DARK in these caves. Stay close — I\'ll glow as bright as I can!'],
+    ['narrator', 'normal', 'Crystals glow on the walls. Somewhere deep inside, a dragon is crying for help.']] },
+  'frost:3': { bg: 'snow', lines: [
+    ['icequeen', 'angry', 'HUMANS! Your kind took my children from their nests! Leave my mountain or freeze!'],
+    ['hero', 'sad', 'It wasn\'t me… but I want to help you get them back.'],
+    ['icequeen', 'angry', 'Words are cheap, human. Prove it — in battle!']] },
+  'frost:after': { bg: 'snow', lines: [
+    ['icequeen', 'sad', 'You fight with honor… maybe not all humans are cruel. The hunters took my children to a lab in the south.'],
+    ['hero', 'angry', 'Then that\'s where we\'re going. We\'ll bring them home. I PROMISE.']] },
+  'lab:0': { bg: 'lab', lines: [
+    ['narrator', 'sad', 'Cages. Hundreds of cages. Dragons of every tribe look up at you with tired, scared eyes.'],
+    ['ember', 'sad', 'They\'re… they\'re just babies, some of them…'],
+    ['hero', 'angry', 'Who would DO this?! I\'m getting every single one of them out!']] },
+  'lab:1': { bg: 'lab', lines: [
+    ['grimsby', 'happy', 'Welcome to my Test Arena! Today we test… how well my dragons fight a HUMAN!'],
+    ['testdragon', 'sad', 'Please… we don\'t want to fight you. The collars hurt us… they make us do it…'],
+    ['hero', 'angry', 'Grimsby, you MONSTER! I\'ll break those collars!']] },
+  'lab:2': { bg: 'lab', lines: [
+    ['grimsby', 'angry', 'You ruined YEARS of my research! Dragons are just tools, you foolish child!'],
+    ['ember', 'angry', 'Dragons are NOT tools! They are our FRIENDS!'],
+    ['hero', 'angry', 'This ends now, Grimsby!']] },
+  'lab:after': { bg: 'snow', lines: [
+    ['narrator', 'happy', 'The collars break. The cages swing open. Hundreds of dragons fly out into the open sky — FREE!'],
+    ['icequeen', 'happy', 'My children! You brought them home… Thank you, hero. The IceWings will never forget you.'],
+    ['testdragon', 'happy', 'We\'re free! We\'re FREE! Thank you, thank you, thank you!'],
+    ['hero', 'happy', 'Go home, everyone. Nobody will ever put you in a cage again.']] },
   'ending': { bg: 'sunset', lines: [
     ['ember', 'sad', 'Hero… it\'s time. The world is balanced now. The gods are calling me home.'],
     ['hero', 'sad', 'No! Can\'t you stay? You\'re my best friend…'],
@@ -138,5 +177,8 @@ const CHAPTER_TEXT = {
   darkpeak: 'You learned the truth: Darkstalker started the whole war. You climbed his peak and beat him.',
   volcano: 'Darkstalker\'s followers threw you into the Volcano Prison. You escaped and beat Warden Magmaw.',
   seakingdom: 'You dove into the Kingdom of the Sea and saved Prince Riptide from the Leviathan.',
-  school2: 'Back at school, you and Nova beat MECHA-BRUTUS. Then Ember said goodbye and became a star.',
+  school2: 'Back at school, you and Nova beat MECHA-BRUTUS, the Bully King\'s giant robot.',
+  frostvillage: 'In snowy Frostholm, Elder Frida told you that hunters with nets and cages were stealing dragons.',
+  frost: 'You crossed the Snowy Pass, the dark Crystal Caves and the Frozen Lake. The IceWing Queen told you her children were stolen.',
+  lab: 'You found the Dragon Hunters\' Lab, beat Professor Grimsby and set hundreds of dragons free. Then Ember said goodbye and became a star.',
 };

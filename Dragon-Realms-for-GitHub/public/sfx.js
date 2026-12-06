@@ -62,6 +62,20 @@ Object.assign(Music.prototype, {
       case 'whoosh': this.fn(t, 0.4, 'bandpass', 300, 2500, 0.2); break;
       case 'chirp': this.notes([1600, 2000, 1800], t, 0.06, 'sine', 0.1); break;
       case 'buy': this.notes([660, 880], t, 0.07, 'square', 0.08); break;
+      // 🔊 more sounds
+      case 'arrow': this.fn(t, 0.12, 'bandpass', 4000, 1500, 0.35); this.ft(900, 600, t + 0.02, 0.08, 'triangle', 0.08); break;
+      case 'gun': this.fn(t, 0.12, 'lowpass', 3000, 400, 0.9); this.ft(220, 60, t, 0.12, 'square', 0.25); break;
+      case 'thunder': this.fn(t, 0.08, 'highpass', 3000, 6000, 0.5); this.fn(t + 0.05, 0.9, 'lowpass', 900, 80, 0.8); this.ft(70, 35, t + 0.05, 0.8, 'sine', 0.4); break;
+      case 'magic': this.notes([1319, 1568, 1976, 2637], t, 0.04, 'sine', 0.09); this.fn(t, 0.3, 'highpass', 5000, 9000, 0.12); break;
+      case 'dark': this.ft(220, 110, t, 0.6, 'sawtooth', 0.1); this.ft(233, 116, t, 0.6, 'sawtooth', 0.08); this.fn(t, 0.5, 'lowpass', 500, 120, 0.3); break;
+      case 'bonk': this.ft(800, 400, t, 0.12, 'square', 0.18); this.ft(1600, 1200, t + 0.02, 0.3, 'triangle', 0.08); break;
+      case 'punch': this.fn(t, 0.09, 'lowpass', 900, 200, 0.8); this.ft(130, 60, t, 0.1, 'sine', 0.35); break;
+      case 'bite': this.fn(t, 0.06, 'bandpass', 2000, 800, 0.6); this.fn(t + 0.08, 0.06, 'bandpass', 1800, 700, 0.5); break;
+      case 'gift': this.fn(t, 0.15, 'highpass', 2000, 4000, 0.3); this.notes([784, 988, 1175, 1568, 1976], t + 0.08, 0.07, 'triangle', 0.1); break;
+      case 'teleport': this.ft(200, 2400, t, 0.6, 'sine', 0.15); this.notes([1568, 2093, 2637], t + 0.4, 0.06, 'sine', 0.08); break;
+      case 'free': this.notes([523, 659, 784, 1047, 1319], t, 0.12, 'sine', 0.1); this.notes([1568, 1319], t + 0.65, 0.15, 'triangle', 0.06); break;
+      case 'break': this.fn(t, 0.25, 'highpass', 2000, 800, 0.6); this.ft(600, 150, t, 0.3, 'square', 0.12); break;
+      case 'snow': this.fn(t, 0.3, 'highpass', 4000, 7000, 0.15); break;
     }
   },
   // turn every game event into a sound
@@ -78,7 +92,7 @@ Object.assign(Music.prototype, {
       case 'trap': this.sfx('appear'); break;
       case 'boom': this.sfx('boom'); break;
       case 'god': this.sfx('god'); break;
-      case 'warp': this.sfx('warp'); break;
+      case 'warp': this.sfx('teleport'); break;
       case 'wheel': this.sfx('spin'); break;
       case 'hatch': this.sfx('hatch'); break;
       case 'buff': this.sfx('buff'); break;
@@ -96,6 +110,7 @@ Object.assign(Music.prototype, {
         if (/DODGE/.test(x)) this.sfx('dodge'); else if (/COUNTER/.test(x)) this.sfx('counter');
         else if (/Correct/.test(x)) this.sfx('correct'); else if (/Wrong/.test(x)) this.sfx('wrong');
         else if (/BLOCK/.test(x)) this.sfx('counter'); else if (/Yum|🍕/.test(x)) this.sfx('heal');
+        else if (/broke/.test(x)) this.sfx('break'); else if (/Bye,/.test(x)) this.sfx('free'); else if (/FREE!/.test(x)) this.sfx('free');
         break;
       }
     }

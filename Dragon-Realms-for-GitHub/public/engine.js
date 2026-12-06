@@ -10,7 +10,8 @@ const blockedTile = tt => tt === 1 || tt === 3 || tt === 4;
 
 // ---- derived stats (also used by the UI) ----
 function isDesert(s) { return MAPS[s.map] && MAPS[s.map].key === 'desert' && s.phase === 'battle'; }
-function gearOf(p, slot) { const e = p.equip && p.equip[slot]; return e ? ITEMS[iid(e)] : null; }
+function gearOf(p, slot) { const e = p.equip && p.equip[slot], I = e && ITEMS[iid(e)]; return I && !(I.dur && idur(e) <= 0) ? I : null; } // broken gear does nothing
+const GEAR_SLOTS = ['weapon', 'armor', 'offhand', 'pants', 'boots'];
 function armorAc(p) { const a = p.equip && p.equip.armor; return a && idur(a) > 0 ? ITEMS[iid(a)].ac : 0; }
 function isRiding(p) { return !!(p.riding && p.pet); }
 function tally(p, k, n = 1) { if (!p || p.owner === undefined) return; p.tally = p.tally || {}; p.tally[k] = (p.tally[k] || 0) + n; } // for daily quests
@@ -104,6 +105,15 @@ function buildTiles(key, stage, extra) {
     if (stage === 0) { for (const y of [1, 2, 3, 5, 6, 7]) { ob(4, y, 'bars'); ob(9, y, 'bars'); } ob(6, 2, 'rock'); ob(7, 6, 'rock'); }
     else if (stage === 1) { for (let x = 0; x < COLS; x++) for (const y of [0, 8]) set(x, y, 3); [[5, 2], [8, 6], [10, 3]].forEach(([x, y]) => ob(x, y, 'rock')); }
     else { ob(4, 2, 'pillar'); ob(4, 6, 'pillar'); ob(9, 2, 'pillar'); ob(9, 6, 'pillar'); [[6, 1], [7, 7], [12, 1]].forEach(([x, y]) => set(x, y, 7)); }
+  } else if (key === 'frost') {
+    if (stage === 1) { for (let x = 0; x < COLS; x++) { ob(x, 0, 'crystal'); ob(x, 8, 'crystal'); } [[4, 2], [4, 6], [8, 3], [10, 6], [6, 5]].forEach(([x, y]) => ob(x, y, 'crystal')); }
+    else if (stage === 2) { [[3, 2], [10, 6], [6, 1], [7, 7]].forEach(([x, y]) => ob(x, y, 'snowrock')); }
+    else { [[3, 3], [5, 6], [8, 2], [10, 5], [11, 1], [2, 7]].forEach(([x, y], i) => ob(x, y, i % 2 ? 'snowrock' : 'pine')); }
+  } else if (key === 'lab') {
+    for (let x = 1; x < COLS - 1; x += 2) { ob(x, 0, 'cage'); ob(x, 8, 'cage'); }
+    if (stage === 0) [[4, 3], [4, 5], [9, 3], [9, 5]].forEach(([x, y]) => ob(x, y, 'cage'));
+    else if (stage === 1) [[6, 2], [6, 6], [3, 4]].forEach(([x, y]) => ob(x, y, 'machine'));
+    else [[4, 2], [4, 6], [9, 2], [9, 6]].forEach(([x, y]) => ob(x, y, 'machine'));
   } else if (key === 'seakingdom') {
     const L = [[[3, 2], [5, 6], [8, 2], [10, 6], [11, 3], [6, 4]], [[4, 1], [4, 7], [7, 3], [7, 5], [10, 2], [10, 6]], [[4, 2], [4, 6], [9, 2], [9, 6]]][Math.min(stage, 2)];
     L.forEach(([x, y], i) => ob(x, y, stage === 1 ? 'pillar' : i % 2 ? 'seaweed' : 'coral'));
@@ -353,6 +363,12 @@ class Engine {
     }
     this.log('🎒 You break open the Warden\'s vault and get ALL your gear back!');
   }
+  spawnHunter(ptype, at) { // 🪤 human dragon hunters: always a little stronger than you
+    const e = this.spawnPerson(ptype, at, true), L = this.partyLvl(), P = PEOPLE[ptype];
+    e.hostile = true; e.lvl = L + rnd(1, 2); e.hp = e.maxHp = rnd(P.hp[0], P.hp[1]) + e.lvl * 7; e.pow = 2 + Math.floor(e.lvl * 0.6); e.ac = P.ac + Math.floor(e.lvl / 4);
+    e.name = pick(['Brock', 'Vera', 'Gunther', 'Ilsa', 'Mort', 'Dax', 'Rena', 'Otto', 'Hilde', 'Silas']);
+    this.log(`🪤 ${e.name} the ${P.title} (Lv ${e.lvl}) appears!`); return e;
+  }
   storyTalk(key) { // 📖 talking scene (once per game)
     const s = this.s; if (s.arena || s.rush || s.pvp || typeof TALKS === 'undefined' || !TALKS[key]) return;
     s.seen = s.seen || {}; if (s.seen[key]) return; s.seen[key] = 1;
@@ -552,7 +568,7 @@ class Engine {
     if (!st.every) return;
     const alive = this.aliveEnemies().length, cap = 2 + this.alivePlayers().length;
     const due = s.round % st.every === 0 || (alive === 0 && !st.queen && !st.boss);
-    if (due && alive < cap) this.spawnDragon(this.stageTribe(), this.randomSpot(), false, false);
+    if (due && alive < cap) { if (st.humans) this.spawnHunter(pick(st.humans), this.randomSpot()); else this.spawnDragon(this.stageTribe(), this.randomSpot(), false, false); }
   }
   stageTribe() { const st = this.stageDef(), M = MAPS[this.s.map]; return pick(st.tribes || [M.tribe]); }
   placePlayers(spawns) {
@@ -597,9 +613,11 @@ class Engine {
         d.hp = d.maxHp = 340 + (n - 1) * 90; d.pow = 9; d.summoned = true; d.ac = 17;
         if (!s.rush) this.fx({ kind: 'cutscene', id: 'pearl' });
       } else {
-        if (st.queen || st.boss) this.spawnDragon(st.bossTribe || M.tribe, this.freeNear(10, 4), true, true);
+        if (st.humanBoss) { const b = this.spawnHunter(st.humanBoss, this.freeNear(10, 4)); b.chief = true; b.boss = true; b.name = st.boss; b.hp = b.maxHp = 300 + (n - 1) * 80; b.pow = 8; b.ac = 16; }
+        else if (st.queen || st.boss) this.spawnDragon(st.bossTribe || M.tribe, this.freeNear(10, 4), true, true);
+        if (st.testDragons) for (let i = 0; i < 2; i++) { const d = this.spawnDragon(pick(st.testDragons), this.randomSpot(), false, true); d.name = 'Test Dragon ' + TRIBES[d.tribe].name; d.collar = true; }
         const count = st.rush ? 0 : (st.start || 1) + Math.floor((n - 1) / 2);
-        for (let i = 0; i < count; i++) this.spawnDragon(this.stageTribe(), this.randomSpot(), false, true);
+        for (let i = 0; i < count; i++) { if (st.humans) this.spawnHunter(pick(st.humans), this.randomSpot()); else this.spawnDragon(this.stageTribe(), this.randomSpot(), false, true); }
       }
     }
     if (st.darkBoss) {
@@ -621,7 +639,8 @@ class Engine {
       s.enemies.forEach(e => { e.pow = 3 + Math.floor(st.towerFloor / 2); e.hp = e.maxHp = rnd(50, 80) + st.towerFloor * 5 + (n - 1) * 15; e.name = 'Tower Guard ' + TRIBES[e.tribe].name; });
       this.log(`🗼 Floor ${st.towerFloor} of 15 — beat the 2 guards, then climb the stairs ${st.towerFloor < 15 ? '🪜' : 'to the queens 👑'}!`);
     }
-    if (!s.arena && !st.prisoner && !st.final && !st.allQueens && Math.random() < 0.8) s.pickups.push({ ...this.randomSpot(2), kind: 'chest' });
+    if (!s.arena && !st.prisoner && !st.final && !st.allQueens && Math.random() < 0.8) s.pickups.push({ ...this.randomSpot(2), kind: M.snow ? 'gift' : 'chest' });
+    if (!s.arena && M.snow && !st.queen) s.pickups.push({ ...this.randomSpot(2), kind: 'gift' });
     this.placeMerchant();
     s.snapshot = JSON.stringify(s.players);
     s.phase = 'battle'; s.round = 1;
@@ -637,14 +656,16 @@ class Engine {
       else if (st.darkBoss) this.log('🌑 DARKSTALKER lands on the peak under the three moons. He can read your mind… beat him anyway!');
       else if (st.warden) this.log('🌋 WARDEN MAGMAW rises from the lava! Beat him to get the keys — and your gear — back!');
       else if (st.seaBoss) this.log('🐍 THE LEVIATHAN uncoils from the trench, Prince Riptide trapped behind it! Watch your air 🫧!');
+      else if (st.humanBoss) this.log('🎩 PROFESSOR GRIMSBY, leader of the Dragon Hunters, blocks the control room! Beat him to open every cage!');
       else if (st.boss) this.log(`⏳ The ${st.boss} guards the Time Vault. Defeat it to open the time portal!`);
       else if (st.allQueens) this.log('👑👑👑 ALL THE QUEENS land in front of you at once! This is the LAST STAND!');
+      else if (st.humans) this.log(`🪤 Dragon hunters! Beat ${s.need} of them to open the exit ${s.exit.icon}.`);
       else this.log(`🎯 Defeat ${s.need} ${st.tribes ? 'dragons (' + st.tribes.map(t => TRIBES[t].name).join(', ') + ')' : TRIBES[M.tribe].name + 's'} to open the exit ${s.exit.icon}, then walk there.`);
     }
     const chief = s.enemies.find(e => e.chief);
     if (!s.arena) this.storyTalk(M.key + ':' + s.stage);
-    this.fx({ kind: 'banner', text: st.allQueens ? '👑 ALL THE QUEENS 👑' : chief ? (chief.queen ? '👑 ' : st.final ? '🐚 ' : st.darkBoss ? '🌑 ' : st.warden ? '🌋 ' : st.seaBoss ? '🐍 ' : '⏳ ') + chief.name : st.name,
-      sub: chief ? (chief.queen ? 'Defeat the Queen to make peace!' : st.final ? 'The arena champion!' : st.darkBoss ? 'The most powerful NightWing EVER!' : st.warden ? 'The Warden of the Volcano Prison!' : st.seaBoss ? 'The monster of the deep!' : st.rush ? 'Boss Rush!' : 'Defeat it to open the time portal!') : st.prisoner ? 'A chained prisoner is forced to fight you!' : M.name });
+    this.fx({ kind: 'banner', text: st.allQueens ? '👑 ALL THE QUEENS 👑' : chief ? (chief.queen ? '👑 ' : st.final ? '🐚 ' : st.darkBoss ? '🌑 ' : st.warden ? '🌋 ' : st.seaBoss ? '🐍 ' : st.humanBoss ? '🎩 ' : '⏳ ') + chief.name : st.name,
+      sub: chief ? (chief.queen ? 'Defeat the Queen to make peace!' : st.final ? 'The arena champion!' : st.darkBoss ? 'The most powerful NightWing EVER!' : st.warden ? 'The Warden of the Volcano Prison!' : st.seaBoss ? 'The monster of the deep!' : st.humanBoss ? 'Leader of the Dragon Hunters!' : st.rush ? 'Boss Rush!' : 'Defeat it to open the time portal!') : st.prisoner ? 'A chained prisoner is forced to fight you!' : M.name });
     this.startRound();
   }
   buildVillage() {
@@ -660,7 +681,7 @@ class Engine {
       this.log('💎 Chef Gus gave you the VILLAGE CRYSTAL! If your party ever falls, it teleports you back here, fully healed.');
     }
     this.log('🏘️ A peaceful village! Walk around and click people to talk, shop, train dragons and spin the wheel. Walk to 🏜️ to leave.');
-    this.storyTalk('village:0');
+    this.storyTalk(MAPS[s.map].key + ':0');
     this.fx({ kind: 'banner', text: '🏘️ Peaceful Village', sub: 'Walk around and talk to people' });
     this.changed();
   }
@@ -725,9 +746,9 @@ class Engine {
     const L = this.partyLvl();
     for (const e of this.s.enemies) {
       if (e.leveled || !e.alive || e.kind !== 'dragon') continue;
-      e.leveled = true; e.lvl = L + (e.chief ? 2 : 0);
-      const mul = 1 + (L - 1) * 0.08; e.maxHp = Math.round(e.maxHp * mul); e.hp = Math.round(e.hp * mul);
-      e.pow = Math.max(e.pow, 2 + Math.floor(L * 0.6) + (e.chief ? 2 : 0));
+      e.leveled = true; e.lvl = L + rnd(1, 2) + (e.chief ? 1 : 0); // always a little stronger than you!
+      const ng = this.s.ngp || 0, mul = (1 + (e.lvl - 1) * 0.08) * (1 + ng * 0.25); e.maxHp = Math.round(e.maxHp * mul); e.hp = Math.round(e.hp * mul);
+      e.pow = Math.max(e.pow, 2 + Math.floor(e.lvl * 0.6) + (e.chief ? 2 : 0)) + ng;
     }
   }
   startRound() {
@@ -832,6 +853,7 @@ class Engine {
       this.fx({ kind: 'banner', text: '🕊️ The war is over!', sub: 'You beat every queen at once!' });
     } else if (q && q.queen && !s.arena) {
       if (!s.queens.includes(q.tribe)) s.queens.push(q.tribe);
+      if (q.tribe === 'ice' && MAPS[s.map].key === 'frost') this.storyTalk('frost:after');
       if (!s.rush) { let got = 0; s.players.forEach(p => { if (!p.companion) got = Math.max(got, this.addSlots(p, QUEEN_POUCH)); }); if (got) this.log(`👝 The queen gives everyone a QUEEN'S POUCH: +${got} backpack slots!`); }
       this.log(`🕊️ The ${q.name} bows down. The ${TRIBES[q.tribe].name}s agree to peace! (${s.queens.length}/${TOTAL_QUEENS} queens)`);
       this.fx({ kind: 'banner', text: '🕊️ Peace with the ' + TRIBES[q.tribe].name + 's!', sub: `Queens defeated: ${s.queens.length} / ${TOTAL_QUEENS}` });
@@ -857,6 +879,10 @@ class Engine {
     } else if (q && !s.arena && st.seaBoss) {
       this.log('🐍💥 THE LEVIATHAN sinks into the dark! Prince Riptide swims free!');
       this.fx({ kind: 'banner', text: '🐍 The Leviathan is defeated!', sub: 'The SeaWing prince is free!' });
+    } else if (q && !s.arena && st.humanBoss) {
+      this.log('🎩💥 Professor Grimsby falls! His control panel sparks and EVERY cage in the lab clicks open!');
+      this.fx({ kind: 'banner', text: '⛓️ The dragons are FREE!', sub: 'Professor Grimsby is beaten!' }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id });
+      this.addTrophy('grimsby'); this.storyTalk('lab:after');
     } else if (q && !s.arena && st.mecha) {
       this.log('🤖💥 MECHA-BRUTUS explodes into a pile of bolts! Brutus crawls out: "Okay, okay… I give up. For REAL this time."');
       this.fx({ kind: 'banner', text: '🤖 Mecha-Brutus is defeated!', sub: 'The school is safe forever!' });
@@ -1008,7 +1034,7 @@ class Engine {
     const e = p.inv[slot], I = e && ITEMS[iid(e)];
     if (!I || !I.slot) return 'That is not gear';
     const old = p.equip[I.slot];
-    p.equip[I.slot] = I.slot === 'armor' ? `${iid(e)}:${idur(e)}` : iid(e);
+    p.equip[I.slot] = I.dur ? `${iid(e)}:${idur(e)}` : iid(e);
     p.inv[slot] = old || null;
     this.recalc(p);
     this.log(`🧰 ${p.name} equips ${I.icon} ${I.name}.`);
@@ -1020,13 +1046,18 @@ class Engine {
     p.equip[which] = null; this.recalc(p);
     return null;
   }
-  repairCost(p) { const a = p.equip.armor; if (!a) return 0; return (ITEMS[iid(a)].dur - idur(a)) * 2; }
+  repairCost(p) { let c = 0; for (const k of GEAR_SLOTS) { const e = p.equip[k], I = e && ITEMS[iid(e)]; if (I && I.dur) c += (I.dur - idur(e)) * 2; } return c; }
+  wear(p, slot, n = 1) { // gear wears out a little every time you use it
+    const e = p.equip && p.equip[slot], I = e && ITEMS[iid(e)]; if (!I || !I.dur || idur(e) <= 0) return;
+    const d = Math.max(0, idur(e) - n); p.equip[slot] = `${iid(e)}:${d}`;
+    if (d === 0) { this.log(`💔 ${p.name}'s ${I.name} BROKE! It does nothing until you fix it (Repair Kit or Blacksmith Hilda).`); this.fx({ kind: 'text', id: p.id, text: `💔 ${I.icon} broke!`, color: '#f88' }); this.recalc(p); }
+    else if (d === Math.ceil(I.dur * 0.2)) this.log(`⚠️ ${p.name}'s ${I.name} is almost broken (${d}/${I.dur}). Repair it soon!`);
+  }
   doRepair(p) {
-    const a = p.equip.armor; if (!a) return 'No armor equipped';
-    const cost = this.repairCost(p); if (!cost) return 'Your armor is already perfect';
+    const cost = this.repairCost(p); if (!cost) return 'All your gear is already perfect';
     if (p.gold < cost) return `Repair costs ${cost} gold`;
-    p.gold -= cost; p.equip.armor = `${iid(a)}:${ITEMS[iid(a)].dur}`;
-    this.log(`⚒️ Blacksmith Hilda repairs ${p.name}'s ${ITEMS[iid(a)].name} for ${cost} gold.`);
+    p.gold -= cost; for (const k of GEAR_SLOTS) { const e = p.equip[k], I = e && ITEMS[iid(e)]; if (I && I.dur) p.equip[k] = `${iid(e)}:${I.dur}`; }
+    this.recalc(p); this.log(`⚒️ Blacksmith Hilda fixes ALL of ${p.name}'s gear for ${cost} gold.`);
     return null;
   }
   trainCost(p) { return p.pet ? 60 * p.pet.lvl : 0; }
@@ -1096,6 +1127,7 @@ class Engine {
       amt = Math.max(1, amt - damageReduce(t));
       const o = gearOf(t, 'offhand');
       if (o && o.block && Math.random() < o.block) { amt = Math.ceil(amt / 2); this.fx({ kind: 'text', id: t.id, text: '🛡️ BLOCK!', color: '#9df' }); }
+      for (const k of ['offhand', 'pants', 'boots']) if (Math.random() < 0.4) this.wear(t, k, 1);
       const a = t.equip && t.equip.armor;
       if (a && idur(a) > 0) {
         const d = Math.max(0, idur(a) - (amt >= 15 ? 2 : 1));
@@ -1103,7 +1135,7 @@ class Engine {
         if (d === 0) { this.log(`💔 ${t.name}'s ${ITEMS[iid(a)].name} BROKE! Repair it with a Repair Kit or the Blacksmith.`); this.fx({ kind: 'text', id: t.id, text: '💔 Armor broke!', color: '#f88' }); }
       }
     }
-    if (!isP && (t.kind === 'dragon' || t.kind === 'bully') && amt > 0) amt = Math.max(1, Math.round(amt / this.dif().hp));
+    if (!isP && (t.kind === 'dragon' || t.kind === 'bully' || t.kind === 'hunter') && amt > 0) amt = Math.max(1, Math.round(amt / this.dif().hp));
     if (t.shield > 0) { const a = Math.min(t.shield, amt); t.shield -= a; amt -= a; if (a) this.fx({ kind: 'text', id: t.id, text: `🛡️-${a}`, color: '#9ad' }); }
     t.hp -= amt;
     this.fx({ kind: 'dmg', id: t.id, amount: amt });
@@ -1134,6 +1166,12 @@ class Engine {
     s.kills = (s.kills || 0) + 1;
     if (src && src.owner !== undefined) { tally(src, 'kills'); if (t.tribe) tally(src, 'k_' + t.tribe); }
     if (t.kind === 'dragon' && t.hostile) this.questTick('escort');
+    if (t.kind === 'hunter') this.questTick('freedom');
+    if (t.collar) { this.log(`⛓️💥 ${t.name}'s shock collar breaks! The dragon flies away, free at last.`); this.fx({ kind: 'text', id: t.id, text: '⛓️ FREE!', color: '#7dff9a' }); }
+    for (const p of s.players) if (p.pet && p.alive && !p.away && p.pet.lvl < PET_MAX) { // 🐲 your dragon grows from fighting too!
+      p.pet.xp = (p.pet.xp || 0) + 10 + Math.floor(t.maxHp / 8); const need = 60 * p.pet.lvl;
+      if (p.pet.xp >= need) { p.pet.xp -= need; p.pet.lvl++; this.recalc(p); this.log(`🐲⬆️ ${p.pet.name} grew from the battle! Now level ${p.pet.lvl}${p.pet.lvl === RIDE_LVL ? ' — big enough to RIDE!' : ''}.`); this.fx({ kind: 'text', id: p.id, text: `🐲 ${p.pet.name} Lv ${p.pet.lvl}!`, color: '#ffd166' }); if (p.pet.lvl >= PET_MAX) this.evolve(p); }
+    }
     if (s.exit && !s.exitOpen && s.need && s.kills >= s.need) {
       s.exitOpen = true;
       this.log(`🚪 The way is open! Walk to the exit ${s.exit.icon} to travel on.`);
@@ -1322,6 +1360,11 @@ class Engine {
       }
       if (!e.p3 && e.hp < e.maxHp * 0.3) { e.p3 = true; e.enraged = true; e.pow += 2; this.heal(e, 70); this.cleanse(e); this.log('⚡🐍 The Leviathan CRACKLES with lightning! It heals 70 HP and attacks THREE times a turn!'); this.fx({ kind: 'boom', id: e.id }); this.fx({ kind: 'banner', text: '⚡ STORM OF THE DEEP!', sub: 'Three attacks a turn!' }); }
     }
+    if (e.ptype === 'grimsby') {
+      if (!e.p2 && e.hp < e.maxHp * 0.6) { e.p2 = true; for (let i = 0; i < 2; i++) { const d = this.spawnDragon(pick(['sky', 'sea', 'ice']), this.freeNear(e.x + (i ? 2 : -2), e.y), false, true); d.name = 'Test Dragon ' + TRIBES[d.tribe].name; d.collar = true; d.illusion = true; }
+        this.log('🎩 GRIMSBY presses a button: "Release the TEST DRAGONS!" Two dragons in shock collars fly in!'); this.fx({ kind: 'banner', text: '⛓️ TEST DRAGONS!', sub: 'They don\'t want to fight — but the collars make them!' }); }
+      if (!e.p3 && e.hp < e.maxHp * 0.3) { e.p3 = true; e.enraged = true; e.pow += 2; this.heal(e, 60); this.log('🎩💢 GRIMSBY drinks a strange potion: "I will NOT lose to a child!" He heals 60 and attacks 3 times a turn!'); this.fx({ kind: 'banner', text: '🧪 GRIMSBY GOES WILD!', sub: 'Three attacks a turn!' }); }
+    }
     if (e.ptype === 'mechabrutus' && !e.p3 && e.hp < e.maxHp * 0.3) { e.p3 = true; e.enraged = true; e.pow += 2; this.heal(e, 50); this.log('🤖🔥 MECHA-BRUTUS: "OVERDRIVE MODE!" His robot heals 50 HP and attacks THREE times a turn!'); this.fx({ kind: 'banner', text: '🤖 OVERDRIVE!', sub: 'Three attacks a turn!' }); }
     if (D.moves && e.tribe === 'darkstalker' && !e.illusion) { // DARKSTALKER: animus magic phases
       if (!e.p2 && e.hp < e.maxHp * 0.6) {
@@ -1374,7 +1417,7 @@ class Engine {
     else if (d <= 1) which = 'a1';
     else if (d <= D.a2.range) which = 'a2';
     else { const o = pool.find(p => cheb(e, p) <= D.a2.range); if (o) { target = o; which = 'a2'; } }
-    if (!which) { this.log(e.kind === 'dragon' ? `🐉 ${e.name} roars and circles closer...` : `😈 ${e.name} chases ${target.owner !== undefined ? 'you' : target.name} down the hall...`); return; }
+    if (!which) { this.log(e.kind === 'dragon' ? `🐉 ${e.name} roars and circles closer...` : e.kind === 'hunter' ? `🪤 ${e.name} the ${e.title} sneaks closer with a net…` : `😈 ${e.name} chases ${target.owner !== undefined ? 'you' : target.name} down the hall...`); return; }
     this.enemyAttack(e, target, which);
   }
   enemyAttack(e, t, which) {
@@ -1389,7 +1432,7 @@ class Engine {
     const dice = roll(dz[0], dz[1]);
     let dmg = Math.max(0, sumA(dice) + dz[2]);
     if (d20 === 20) dmg += 5;
-    if (tP && e.kind === 'dragon' && e.lvl) dmg += Math.floor(e.lvl / 2); // higher-level dragons hit harder
+    if (tP && (e.kind === 'dragon' || e.kind === 'hunter') && e.lvl) dmg += Math.floor(e.lvl / 2); // higher-level dragons hit harder
     if (tP && e.kind !== 'student') dmg = Math.round(dmg * this.dif().dmg);
     if (tP && e.ptype !== 'mechabrutus' && (e.kind === 'bully' || (MAPS[this.s.map] && MAPS[this.s.map].type === 'school'))) dmg = Math.ceil(dmg * 0.6); // school is easy
     if (e.kind === 'dragon') this.fx({ kind: A.range > 1 ? 'breath' : 'slash', from: e.id, to: t.id, style: D.fx, aoe: A.aoe || 0 });
@@ -1419,7 +1462,7 @@ class Engine {
       }
       res = parts.join(', ');
     }
-    const who = e.kind === 'dragon' ? `🐉 ${e.name}` : e.kind === 'bully' ? `😈 ${e.name}` : e.teacher ? `🍎 ${e.name}` : `🧑‍🎓 ${e.name}`;
+    const who = e.kind === 'dragon' ? `🐉 ${e.name}` : e.kind === 'bully' ? `😈 ${e.name}` : e.kind === 'hunter' ? `🪤 ${e.name}` : e.teacher ? `🍎 ${e.name}` : `🧑‍🎓 ${e.name}`;
     this.log(`${who} ${this.inCounter ? 'fights back with' : 'uses'} ${A.name}${d20 === 20 ? ' (CRITICAL!)' : ''}: ${res}`);
     this.fx({ kind: 'dice', who: e.name, label: (this.inCounter ? '⚡ ' : '') + A.name, rolls, result: res, enemy: true });
     if (speedDodge && t.alive && e.alive && Math.random() < HERO_COUNTER) this.heroCounter(t, e);
@@ -1474,6 +1517,8 @@ class Engine {
       } return;
       case 'retry': if (isHost && s.phase === 'over') { if (s.rush) s.rush.retries++; const away = new Set(s.players.filter(p => p.away).map(p => p.id)); s.players = JSON.parse(s.snapshot); s.players.forEach(p => { if (away.has(p.id)) p.away = true; }); this.log('🔁 Trying again!'); this.buildStage(); } return;
       case 'again': if (isHost && (s.phase === 'victory' || s.phase === 'over')) {
+        if (a.harder && !s.rush && !s.arena && !s.pvp) { const order = Object.keys(DIFFICULTY), i = order.indexOf(s.diff || 'normal'); s.diff = order[Math.min(order.length - 1, Math.max(i + 1, order.indexOf('normal')))]; s.ngp = (s.ngp || 0) + 1;
+          this.log(`🔥 NEW GAME+ ${s.ngp}! You keep your levels, gear and dragons — but everything is ${DIFFICULTY[s.diff].name.toUpperCase()} and ${s.ngp * 25}% stronger!`); }
         if (s.rush) { s.rush = { i: 0, t0: Date.now(), rounds: 0, retries: 0 }; s.players.forEach(p => { p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; }); return this.rushStage(); }
         if (!s.arena) { this.returnGear(); s.choices = {}; s.ending = null; s.seen = {}; s.emberGone = false; this.restoreGear(); s.map = 0; s.stage = 0; s.queens = []; s.day = null; } s.players.forEach(p => { p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; }); this.buildStage(); } return;
       case 'alloc': {
@@ -1502,6 +1547,16 @@ class Engine {
         this.buildStage();
       } return;
       case 'endgame': if (isHost && s.phase === 'theend') { this.fx({ kind: 'cutscene', id: 'credits' }); this.win('🏆 You beat the whole game! Roll the credits!'); } return;
+      case 'petfree': { // 🕊️ let a dragon go back to the wild
+        const p = this.mine(sender, a.pid); if (!p) return;
+        if (s.phase === 'battle' && this.current() !== p) return 'Do that on your own turn';
+        const d = a.idx === 'active' ? p.pet : (p.pets || [])[+a.idx]; if (!d) return 'No dragon there';
+        if (a.idx === 'active') { p.pet = (p.pets || []).shift() || null; p.riding = false; } else p.pets.splice(+a.idx, 1);
+        this.recalc(p); this.give(p, 'scale');
+        this.log(`🕊️ ${p.name} sets ${d.name} free. ${d.name} nuzzles them one last time… then flies off into the sky, happy and free. (It left a 🐲 Dragon Scale as a goodbye gift.)`);
+        this.fx({ kind: 'text', id: p.id, text: `🕊️ Bye, ${d.name}!`, color: '#ffd6ea' }); this.fx({ kind: 'trick', id: p.id, trick: 'fly' });
+        this.changed(); return;
+      }
       case 'petswitch': case 'petname': case 'pettrick': {
         const p = this.mine(sender, a.pid); if (!p) return;
         const err = this.doPet(p, a); if (!err) this.changed(); return err;
@@ -1616,7 +1671,8 @@ class Engine {
     const gold = Math.round(rnd(15, 40) * this.dif().reward), it = pick(LOOT_TABLE.concat(CHEST_EXTRA));
     p.gold += gold; this.fx({ kind: 'chest', id: p.id }); tally(p, 'chests'); this.questTick('chests');
     const got = this.give(p, ITEMS[it].dur ? `${it}:${ITEMS[it].dur}` : it);
-    this.log(`🧰✨ ${p.name} opens a treasure chest: 💰 ${gold} gold${got ? ` and ${ITEMS[it].icon} ${ITEMS[it].name}` : ' (bag full!)'}!`);
+    this.log(`${q.kind === 'gift' ? '🎁✨' : '🧰✨'} ${p.name} opens a ${q.kind === 'gift' ? 'GIFT BOX' : 'treasure chest'}: 💰 ${gold} gold${got ? ` and ${ITEMS[it].icon} ${ITEMS[it].name}` : ' (bag full!)'}!`);
+    if (q.kind === 'gift' && this.give(p, pick(['pie', 'stew', 'treat', 'clover', 'tpstone']))) this.log('🎀 There was a little surprise inside too!');
   }
   doMove(p, x, y) {
     if (p.moved) return 'Already walked';
@@ -1726,7 +1782,7 @@ class Engine {
       if (!t) return 'Pick a target';
       if (cheb(p, t) > spec.range && !p.unlimited) return 'Out of range';
     }
-    p.mp -= mp; p.acted = true;
+    p.mp -= mp; p.acted = true; if (tt === 'enemy') this.wear(p, 'weapon', 1);
     const rolls = [], parts = [], torch = gearOf(p, 'offhand'); let counterBy = null;
     if (t) {
       const foes = s.pvp ? this.alivePlayers().filter(q => q !== p && !(p.team && q.team === p.team)) : this.aliveEnemies();
@@ -1829,7 +1885,12 @@ class Engine {
       case 'scale': p.shield += 15; res = '+15 shield'; break;
       case 'clover': this.addStatus(p, 'inspired', 3); res = 'Inspired!'; break;
       case 'elixir': if (!t.alive) { t.alive = true; t.hp = 0; this.heal(t, Math.ceil(t.maxHp / 2)); res = `${t.name} is REVIVED!`; } else res = `${t.name} +${this.heal(t, t.maxHp)} HP`; break;
-      case 'repair': { const a = p.equip.armor; if (!a) return 'No armor equipped'; const max = ITEMS[iid(a)].dur; if (idur(a) >= max) return 'Armor is already perfect'; p.equip.armor = `${iid(a)}:${Math.min(max, idur(a) + 15)}`; res = `armor fixed (${idur(p.equip.armor)}/${max})`; break; }
+      case 'repair': { let fixed = 0; for (const k of GEAR_SLOTS) { const e = p.equip[k], I2 = e && ITEMS[iid(e)]; if (I2 && I2.dur && idur(e) < I2.dur) { p.equip[k] = `${iid(e)}:${Math.min(I2.dur, idur(e) + 15)}`; fixed++; } }
+        if (!fixed) return 'All your gear is already perfect'; this.recalc(p); res = `fixed ${fixed} piece${fixed > 1 ? 's' : ''} of gear (+15 each)`; break; }
+      case 'tpstone': { // 💫 teleport to the village after a fight
+        if (this.s.phase !== 'clear' || !this.canVisitVillage()) return 'The stone fizzles… you can only teleport after winning a fight (not here).';
+        invTake(p.inv, slot); this.log(`💫 ${p.name} holds up the Teleport Stone… WHOOSH!`);
+        this.apply(this.hostOwner, { type: 'tovillage' }); return null; }
       case 'pie': res = `${t.name} +${this.heal(t, 40)} HP`; break;
       case 'stew': this.addStatus(p, 'inspired', 3); res = `+${this.heal(p, 15)} HP and Inspired!`; break;
       case 'treat': if (!p.pet) return 'You need a pet dragon'; if (p.pet.lvl >= PET_MAX) return 'Your dragon is max level'; p.pet.lvl++; this.recalc(p); res = `${p.pet.name} grows to level ${p.pet.lvl}!`; if (p.pet.lvl >= PET_MAX) this.evolve(p); break;

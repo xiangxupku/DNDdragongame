@@ -305,13 +305,14 @@ function renderLook() {
   const sw = (k, label) => `<div class="lookRow"><span>${label}</span>` +
     LOOK_OPTS[k].map(c => `<button data-k="${k}" data-v="${c}" class="sw ${L[k] === c ? 'on' : ''}" style="background:${c}"></button>`).join('') + '</div>';
   $('lookRows').innerHTML = opt('gender', LOOK_OPTS.gender) + sw('skin', 'Skin') + opt('hair', LOOK_OPTS.hair) + sw('hairColor', 'Hair color') +
-    sw('outfit', 'Outfit') + opt('hat', LOOK_OPTS.hat) + `<div class="lookRow"><button id="lookRandom">🎲 Random look</button> <button class="gold" id="lookDraw">🖌️ ${L.drawn ? 'Edit my drawing' : 'Draw yourself!'}</button></div>` +
+    sw('outfit', 'Outfit') + opt('hat', LOOK_OPTS.hat) + `<div class="lookRow"><button id="lookRandom">🎲 Random look</button> <button class="gold" id="lookDraw">🖌️ ${L.drawn ? 'Edit my drawing' : 'Draw yourself!'}</button> <button id="lookUpload" title="Use a picture from your computer as your hero">📷 Upload a skin</button></div>` +
     (L.drawn ? '<div class="lookRow muted">🎨 You are using YOUR OWN DRAWING. (Hair, hat and colors are only used if you go back to the normal look.)</div>' : '');
   $('lookRows').querySelectorAll('button[data-k]').forEach(b => b.onclick = () => {
     if (b.dataset.k === 'gender' && L.gender !== b.dataset.v) { const d = defaultLook(b.dataset.v); L.hair = d.hair; }
     L[b.dataset.k] = b.dataset.v; renderLook();
   });
   $('lookDraw').onclick = () => openDraw();
+  $('lookUpload').onclick = () => uploadSkin();
   $('lookRandom').onclick = () => { const r = a => { const o = a[Math.floor(Math.random() * a.length)]; return Array.isArray(o) ? o[0] : o; };
     for (const k in LOOK_OPTS) L[k] = r(LOOK_OPTS[k]); if (Math.random() < 0.5) L.hat = 'none'; renderLook(); };
   drawLookPreview();
@@ -704,6 +705,7 @@ function goalText(s) {
   if (st.queen) return '🎯 Defeat the Queen!';
   if (st.boss) return `🎯 Defeat the ${st.boss}!`;
   if (s.exitOpen) return `🎯 Exit open! Walk to ${s.exit.icon}`;
+  if (st.humans) return `🎯 Beat ${Math.max(0, s.need - s.kills)} more dragon hunters to open the exit`;
   const left = Math.max(0, s.need - s.kills);
   return `🎯 Defeat ${left} more ${st.tribes ? (left === 1 ? 'dragon' : 'dragons') : TRIBES[M.tribe].name + (left === 1 ? '' : 's')} to open the exit`;
 }
@@ -717,7 +719,7 @@ function renderSide() {
   const s = S, map = MAPS[s.map];
   $('stageTitle').textContent = s.arena ? '🏟️ Dragon Arena' : `${map.icon} ${map.name} — ${s.stageName}`;
   const goal = goalText(s);
-  $('roundInfo').textContent = (s.phase === 'battle' ? `· Round ${s.round} ` : '') + (s.rush && s.rush.t0 ? `· ⏱️ Boss ${s.rush.i + 1}/${BOSS_RUSH.length} · ${s.rush.rounds + (s.phase === 'battle' ? s.round : 0)} rounds ` : s.arena ? '' : `· 👑 ${(s.queens || []).length}/${TOTAL_QUEENS} `) + (s.day ? `· 📅 Day ${Math.min(s.day, SCHOOL_DAYS)}/${SCHOOL_DAYS} ` : '') + (goal ? '· ' + goal : '');
+  $('roundInfo').textContent = (s.phase === 'battle' ? `· Round ${s.round} ` : '') + (s.ngp ? `· 🔥 NG+${s.ngp} ` : '') + (s.rush && s.rush.t0 ? `· ⏱️ Boss ${s.rush.i + 1}/${BOSS_RUSH.length} · ${s.rush.rounds + (s.phase === 'battle' ? s.round : 0)} rounds ` : s.arena ? '' : `· 👑 ${(s.queens || []).length}/${TOTAL_QUEENS} `) + (s.day ? `· 📅 Day ${Math.min(s.day, SCHOOL_DAYS)}/${SCHOOL_DAYS} ` : '') + (goal ? '· ' + goal : '');
   const D = DIFFICULTY[s.diff] || DIFFICULTY.normal;
   $('roomInfo').textContent = `${D.icon} ${D.name} · ` + (watch.on ? '🎬 Watching' : s.pvp ? '🤺 PvP · ' + (mode === 'online' ? `Room ${roomCode}` : 'one device') : mode === 'online' ? `Room ${roomCode}${isHost ? ' (host)' : ''}${spectating ? ' · 👀 SPECTATING' : ''}${specN ? ` · 👀 ${specN} watching` : ''}` : (mode === 'arena' ? 'Arena' : 'Offline'));
   const cp = curPlayer();
@@ -751,7 +753,7 @@ function renderSide() {
     $('equip').innerHTML = slots.map(([k, lab]) => {
       const e = me.equip[k], I = itemOf(e);
       let extra = '';
-      if (k === 'armor' && I) { const d = idur(e); extra = bar(d, I.dur, d > I.dur * 0.3 ? '#3fd16b' : '#e74c3c', `${d}/${I.dur}`) + (d <= 0 ? '<span style="color:#f88">BROKEN</span>' : ''); }
+      if (I && I.dur) { const d = idur(e); extra = bar(d, I.dur, d > I.dur * 0.3 ? '#3fd16b' : '#e74c3c', `${d}/${I.dur}`) + (d <= 0 ? '<span style="color:#f88">BROKEN</span>' : ''); }
       return `<div class="eqs" data-w="${k}" title="${I ? esc(I.name + ': ' + I.desc) : 'empty'}"><span class="lab">${lab}</span><span class="ic">${I ? I.icon : '·'}</span>${I ? esc(I.name) : '<span class="muted">empty</span>'}${extra}</div>`;
     }).join('');
     $('equip').querySelectorAll('.eqs').forEach(b => b.onclick = () => { if (me.equip[b.dataset.w]) sendAction({ type: 'unequip', pid: me.id, which: b.dataset.w }); });
@@ -790,7 +792,7 @@ function renderSide() {
     if (ui.slot != null && me.inv[ui.slot]) {
       const e = me.inv[ui.slot], I = itemOf(e), gear = !!I.slot;
       const usable = gear ? (mt || canFreeUse()) : (mt ? !me.itemUsed : canFreeUse() && I.target !== 'enemy');
-      const dur = I.slot === 'armor' ? ` (durability ${idur(e)}/${I.dur})` : '';
+      const dur = I.slot && I.dur ? ` (durability ${idur(e)}/${I.dur}${idur(e) <= 0 ? ' — BROKEN' : ''})` : '';
       $('itemInfo').innerHTML = `<b>${I.icon} ${I.name}${icount(e) > 1 ? ` ×${icount(e)}` : ''}</b>${dur} — ${I.desc}<br><button id="useItem" ${usable ? '' : 'disabled'}>${gear ? '🧰 Equip' : 'Use'}</button> <button id="dropItem">🗑️ Drop</button>`;
       $('useItem').onclick = () => useItem(me, ui.slot);
       $('dropItem').onclick = () => { sendAction({ type: 'drop', pid: me.id, slot: ui.slot }); ui.slot = null; };
@@ -881,11 +883,11 @@ function renderModal() {
     h = `<h2>🏆 YOU BEAT THE WHOLE GAME!</h2><div class="theEnd" style="font-size:34px">${E.icon} ${E.name}</div><p>${esc(E.text)}</p>
       <p class="muted">Your choices: ${['dark', 'prisoners', 'crown'].map(k => { const o = CHOICES[k].opts.find(x => x.k === (s.choices || {})[k]); return o ? o.label : '—'; }).join(' · ')}</p>
       <p class="muted">There are 3 endings: 🕊️ Peace, ⚔️ Hero and 🌑 Shadow. Play again and choose differently to see them all!</p>
-      ${isHost ? '<button class="gold big" id="mAgain">⚔️ Play again (keep levels)</button><br>' : ''}<button id="mMenu">Main menu</button>`;
+      ${isHost ? '<button class="gold big" id="mAgain">⚔️ Play again (keep levels)</button><br><button class="big shine" id="mHarder" title="Keep your levels, gear and dragons — but everything is harder">🔥 New Game+ (harder!)</button><br>' : ''}<button id="mMenu">Main menu</button>`;
   } else if (s.phase === 'victory') {
     const school = !s.arena && MAPS[s.map].type === 'school';
     h = `<h2>${s.arena ? '👑 Arena Champion!' : '🏆 YOU WIN!'}</h2><p>${s.arena ? 'You defeated every dragon in the arena.' : `You made peace with ${s.queens.length} dragon queens, beat the Timekeeper, survived ${SCHOOL_DAYS} days at Yorkson Creek Middle School, beat PEARL in the SkyWing Arena${MAPS[s.map].epilogue ? ', and won the LAST STAND against ALL the queens at once' : ''}!<br>The gods smile on you, scavenger — the world is balanced!`}</p>
-      ${isHost ? '<button class="gold big" id="mAgain">⚔️ Play again (keep levels)</button><br>' : ''}<button id="mMenu">Main menu</button>`;
+      ${isHost ? '<button class="gold big" id="mAgain">⚔️ Play again (keep levels)</button><br><button class="big shine" id="mHarder" title="Keep your levels, gear and dragons — but everything is harder">🔥 New Game+ (harder!)</button><br>' : ''}<button id="mMenu">Main menu</button>`;
     if (!school && !s.arena) h = h.replace('YOU WIN', 'VICTORY');
   }
   if (!h) { m.style.display = 'none'; m.dataset.h = ''; return; }
@@ -903,6 +905,7 @@ function renderModal() {
   on('mAgain', () => sendAction({ type: 'again' }));
   on('mMenu', () => goMenu());
   on('mArena', () => backToArena());
+  on('mHarder', () => sendAction({ type: 'again', harder: true }));
   on('mVillage', () => sendAction({ type: 'tovillage' }));
   m.querySelectorAll('button[data-choose]').forEach(b => b.onclick = () => sendAction({ type: 'choose', k: b.dataset.choose }));
   m.querySelectorAll('button[data-ans]').forEach(b => b.onclick = () => { const p = myTurn(); if (p) sendAction({ type: 'answer', pid: p.id, choice: +b.dataset.ans }); });
@@ -925,7 +928,7 @@ function renderTalk() {
   }).join('');
   if (goods) body += `<div class="shop">${goods}</div>`;
   if (N.role === 'inn') body += `<button class="gold big" id="tRest">🛏️ Rest (free) — heal everyone</button>`;
-  if (N.repair) { const c = helper.repairCost(me); body += `<p>⚒️ Armor repair: ${me.equip.armor ? (c ? `<button id="tRepair" ${me.gold < c ? 'disabled' : ''}>Fix my ${itemOf(me.equip.armor).name} — 💰 ${c}</button>` : 'your armor is perfect!') : 'no armor equipped'}</p>`; }
+  if (N.repair) { const c = helper.repairCost(me); body += `<p>⚒️ Gear repair: ${c ? `<button id="tRepair" ${me.gold < c ? 'disabled' : ''}>Fix ALL my weapons & armor — 💰 ${c}</button>` : 'all your gear is perfect!'}</p>`; }
   if (N.train) {
     body += me.pet ? `<p>🐲 ${esc(me.pet.name)} (${PETS[me.pet.type].name}) is level ${me.pet.lvl}/${PET_MAX}. ${me.pet.lvl < PET_MAX ? `<button id="tTrain" ${me.gold < helper.trainCost(me) ? 'disabled' : ''}>🏋️ Train — 💰 ${helper.trainCost(me)}</button>` : '⭐ Max level!'}</p>`
       : '<p class="muted">Buy an egg, then use it from your inventory to hatch your own dragon! Guardian = +HP, Fury = +damage, Battle = fights with you.</p>';
@@ -1097,7 +1100,7 @@ function exploreClick(t) {
   const r = helper.reach(me, 80);
   if (!r.get(t.x + ',' + t.y)) { hint('⚠️ Can\'t walk there'); return; }
   if (S.exit && t.x === S.exit.x && t.y === S.exit.y) {
-    popup('Leave the village and head to the Scorching Desert?\n(Make sure everyone finished shopping!)', true).then(ok => { if (ok) sendAction({ type: 'walk', pid: me.id, x: t.x, y: t.y }); });
+    popup(`Leave the village? Next: ${nextText(S)}\n(Make sure everyone finished shopping!)`, true).then(ok => { if (ok) sendAction({ type: 'walk', pid: me.id, x: t.x, y: t.y }); });
     return;
   }
   sendAction({ type: 'walk', pid: me.id, x: t.x, y: t.y });
@@ -1146,7 +1149,7 @@ $('cv').addEventListener('mousemove', ev => {
 // keep the whole map visible: biggest board with the map's shape that fits the free space
 function fitBoard() {
   if (!$('game').classList.contains('show')) return;
-  const lc = $('leftCol'), mobile = innerWidth <= 900, ratio = COLS / ROWS;
+  const bc = document.body.classList, lc = $('leftCol'), mobile = !bc.contains('forcePC') && (innerWidth <= 900 || bc.contains('forcePhone')), ratio = COLS / ROWS;
   const sideways = innerWidth > innerHeight && innerHeight <= 520; // phone turned sideways: use the whole height
   const w = lc.clientWidth, h = mobile && !sideways ? innerHeight * 0.5 : lc.clientHeight;
   if (!w || !h) return;
@@ -1777,13 +1780,15 @@ function renderDragons(me) {
   if (box.dataset.sig === sig) return; box.dataset.sig = sig;
   box.innerHTML = `<b>🐉 My Dragons</b> <span class="muted">(${all.length}/6)</span>` + all.map(({ d, idx }) => `
     <div class="dr ${idx === 'active' ? 'act' : ''}"><canvas width="44" height="36" data-tribe="${d.tribe}"></canvas>
-      <div style="flex:1;min-width:90px"><b>${esc(d.name)}</b> ${idx === 'active' ? '⭐' : ''}<br><span class="muted">${PETS[d.type].name} · ${TRIBES[d.tribe] ? TRIBES[d.tribe].name : ''} · Lv ${d.lvl}</span></div>
-      <button data-rn="${idx}" title="Rename">✏️</button>
+      <div style="flex:1;min-width:90px"><b>${esc(d.name)}</b> ${idx === 'active' ? '⭐' : ''}<br><span class="muted">${PETS[d.type].name} · ${TRIBES[d.tribe] ? TRIBES[d.tribe].name : ''} · Lv ${d.lvl}${d.evo ? ' ✨Elder' : ''}${d.lvl < PET_MAX ? ` · XP ${d.xp || 0}/${60 * d.lvl}` : ''}${d.lvl >= RIDE_LVL ? ' · 🐉 rideable' : ''}</span></div>
+      <button data-rn="${idx}" title="Rename">✏️</button><button data-free="${idx}" title="Set this dragon free">🕊️</button>
       ${idx === 'active' ? '<button data-tr="fire" title="Breathe fire">🔥</button><button data-tr="spin" title="Loop-de-loop">🌀</button><button data-tr="love" title="Snuggle">❤️</button><button data-tr="fly" title="Fly around you">🕊️</button>'
         : `<button data-sw="${idx}" title="Make this your active dragon">⭐ Use</button>`}</div>`).join('');
   box.querySelectorAll('canvas').forEach(cv => { const g = cv.getContext('2d'); g.translate(22, 20); g.scale(0.32, 0.32);
     renderer.drawDragon.call(renderer, g, { id: 'da' + cv.dataset.tribe, tribe: cv.dataset.tribe, status: {}, alive: true, hp: 1, maxHp: 1, name: '', petMini: true }, 0, 0, 0); });
   box.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => sendAction({ type: 'pettrick', pid: me.id, trick: b.dataset.tr }));
+  box.querySelectorAll('[data-free]').forEach(b => b.onclick = () => { const idx = b.dataset.free, d = idx === 'active' ? me.pet : me.pets[+idx];
+    popup(`🕊️ Set ${d.name} free?\n${d.name} will fly back to the wild forever (and leave you a goodbye gift). You can't undo this!`, true).then(ok => { if (ok) { const err = sendAction({ type: 'petfree', pid: me.id, idx }); if (err) hint('⚠️ ' + err); } }); });
   box.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => sendAction({ type: 'petswitch', pid: me.id, idx: +b.dataset.sw }));
   box.querySelectorAll('[data-rn]').forEach(b => b.onclick = () => { const idx = b.dataset.rn, d = idx === 'active' ? me.pet : me.pets[+idx];
     askText(`✏️ New name for ${d.name}:`, d.name).then(nm => { if (nm) sendAction({ type: 'petname', pid: me.id, idx, name: nm }); }); });
@@ -2661,8 +2666,10 @@ function openJournal() {
     if (i === cur) return `<div class="chap now"><b>📍 Chapter ${n}: ${esc(M.name)}</b><br><i>You are here! Your story is still being written…</i></div>`;
     return `<div class="chap lock"><b>🔒 Chapter ${n}: ???</b></div>`; }).join('');
   const ch = Object.entries(S.choices || {}).map(([k, v]) => { const o = (CHOICES[k] || { opts: [] }).opts.find(x => x.k === v); return o ? `<li>${o.label}</li>` : ''; }).join('');
-  box.innerHTML = `<div class="card wide journal"><h2>📖 The Story So Far</h2>${cur < 0 ? '<p class="muted">Play Story Mode to write your story!</p>' : chaps}
+  const hero = myHero() || S.players[0];
+  box.innerHTML = `<div class="card wide journal">${hero ? `<div class="journalHero"><canvas id="jHero" width="90" height="100"></canvas><div><h2 style="margin:0">📖 The Legend of ${esc(hero.name)}</h2><div>${CLASSES[hero.cls].icon} ${CLASSES[hero.cls].name} · Level ${hero.lvl}${hero.pet ? ` · 🐲 ${esc(hero.pet.name)}` : ''}</div><div class="muted">The hero of this story — that's YOU!</div></div></div>` : ''}<h2>📖 The Story So Far</h2>${cur < 0 ? '<p class="muted">Play Story Mode to write your story!</p>' : chaps}
     ${ch ? `<h3>🔀 Your choices</h3><ul style="text-align:left">${ch}</ul>` : ''}<p><button id="popOk">Close</button></p></div>`;
   box.style.display = 'flex'; $('popOk').onclick = () => { box.style.display = 'none'; };
+  const jc = $('jHero'); if (jc && hero) { const g = jc.getContext('2d'); g.scale(1.7, 1.7); renderer.drawPlayer(g, { ...hero, id: 'jHero', x: 0, y: 0, status: {}, alive: true }, 26, 34, performance.now() / 1000, true); }
 }
 $('btnStory').onclick = openJournal;
