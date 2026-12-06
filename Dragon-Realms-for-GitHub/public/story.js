@@ -1,0 +1,142 @@
+// ============ 📖 THE STORY: talking scenes, the guide dragon Ember, chapters and the story journal ============
+// Each talking scene: lines of [speaker, mood, text]. Moods: normal, happy, sad, angry, scared.
+const SPEAKERS = {
+  ember:   { name: 'Ember', icon: '🐉', dragon: 'sky', small: true, glow: '#ffd27a' },
+  hero:    { name: null, icon: '🧍' },
+  narrator:{ name: 'Story', icon: '📖' },
+  gus:     { name: 'Chef Gus', icon: '👨‍🍳', look: { gender: 'boy', skin: '#e0ac69', hairColor: '#5a3825', hair: 'short', outfit: '#ecf0f1', hat: 'none' } },
+  nova:    { name: 'Nova', icon: '🏹', look: { gender: 'girl', skin: '#8d5524', hairColor: '#e05fb4', hair: 'ponytail', outfit: '#8e44ad', hat: 'cap' } },
+  brutus:  { name: 'Brutus', icon: '😈', look: { gender: 'boy', skin: '#f1c27d', hairColor: '#1b1b1b', hair: 'spiky', outfit: '#1b1b1b', hat: 'crown' } },
+  seaqueen:{ name: 'SeaWing Queen', icon: '👑', dragon: 'sea' },
+  mudqueen:{ name: 'MudWing Queen', icon: '👑', dragon: 'mud' },
+  skyqueen:{ name: 'SkyWing Queen', icon: '👑', dragon: 'sky' },
+  timekeeper: { name: 'The Timekeeper', icon: '⏳', dragon: 'night' },
+  pearl:   { name: 'Pearl', icon: '🐚', dragon: 'pearl' },
+  darkstalker: { name: 'Darkstalker', icon: '🌑', dragon: 'darkstalker' },
+  magmaw:  { name: 'Warden Magmaw', icon: '🌋', dragon: 'magmaw' },
+  messenger: { name: 'SeaWing Messenger', icon: '🌊', dragon: 'sea', small: true },
+  riptide: { name: 'Prince Riptide', icon: '🌊', dragon: 'sea', small: true },
+  leviathan: { name: 'The Leviathan', icon: '🐍', dragon: 'leviathan' },
+};
+const MOODS = { normal: '', happy: '😄', sad: '😢', angry: '😡', scared: '😱' };
+// bg: background look for the scene
+const TALKS = {
+  'ship:0': { bg: 'storm', lines: [
+    ['ember', 'happy', 'Psst! Wake up! Hi, I\'m Ember — a tiny spirit dragon. The gods sent me to be your guide!'],
+    ['hero', 'scared', 'Where am I?! Why is this ship full of DRAGONS?!'],
+    ['ember', 'normal', 'You are a scavenger chosen by the gods. Dragons and humans are at war… and YOU can stop it.'],
+    ['ember', 'happy', 'First, let\'s get off this ship! Beat the guards and climb the ladders. I\'ll give you tips — I\'m small but smart!']] },
+  'ship:2': { bg: 'storm', lines: [
+    ['seaqueen', 'angry', 'A HUMAN on MY ship? Throw it to the sharks!'],
+    ['hero', 'angry', 'I don\'t want to fight you… but I won\'t let you hurt me either!'],
+    ['ember', 'normal', 'She\'s strong. Use your best moves, and drink a potion when your health gets low!']] },
+  'pond:0': { bg: 'swamp', lines: [
+    ['hero', 'sad', 'Ugh… the ship crashed. I\'m covered in mud from head to toe.'],
+    ['ember', 'happy', 'Hehe! You look like a MudWing! Careful — mud puddles HEAL them.']] },
+  'pond:3': { bg: 'swamp', lines: [
+    ['mudqueen', 'normal', 'My soldiers say you fight with honor, little human. Show me.'],
+    ['hero', 'normal', 'If I win… will you stop fighting the humans?'],
+    ['mudqueen', 'normal', 'A MudWing keeps her word. Win, and there will be peace.']] },
+  'village:0': { bg: 'village', lines: [
+    ['gus', 'happy', 'A visitor! Welcome to our little village! You look hungry, friend.'],
+    ['gus', 'sad', 'Most of our village burned in the war. My little brother went to fight… and he never came home.'],
+    ['hero', 'sad', 'I\'m so sorry, Gus.'],
+    ['gus', 'happy', 'Then end this war for all of us. Take this crystal — if you ever fall, it will bring you home.'],
+    ['ember', 'happy', 'Shops, a wheel of fortune, and PIE! Let\'s get ready!']] },
+  'desert:0': { bg: 'desert', lines: [
+    ['ember', 'scared', 'It\'s SO hot! And watch out — quicksand and SkyWing fire traps are everywhere!'],
+    ['hero', 'normal', 'Two queens made peace. Only a few more to go.']] },
+  'desert:3': { bg: 'desert', lines: [
+    ['skyqueen', 'angry', 'You beat the SeaWings AND the MudWings? HA! You will MELT in my fire!'],
+    ['hero', 'angry', 'Then I\'ll be the first human who doesn\'t!']] },
+  'forest:0': { bg: 'forest', lines: [
+    ['ember', 'happy', 'Look at all the colors! RainWings, LeafWings, SilkWings… this forest is ALIVE!'],
+    ['hero', 'happy', 'It\'s beautiful. It\'s hard to believe there\'s a war at all.']] },
+  'stronghold:0': { bg: 'night', lines: [
+    ['ember', 'scared', 'I don\'t like this place. It feels like… time is broken here.'],
+    ['hero', 'normal', 'Stay close to me, Ember. We\'ll be okay.']] },
+  'stronghold:2': { bg: 'night', lines: [
+    ['timekeeper', 'angry', 'Fools! I hold the power of TIME. I will erase you from history!'],
+    ['ember', 'angry', 'Leave my friend ALONE!']] },
+  'stronghold:after': { bg: 'night', lines: [
+    ['timekeeper', 'angry', 'If I fall… then you fall WITH ME!'],
+    ['ember', 'scared', 'LOOK OUT!!'],
+    ['narrator', 'sad', 'Ember jumps in front of the time blast to save you.'],
+    ['hero', 'sad', 'EMBER! No… no, no, no…'],
+    ['ember', 'sad', 'Don\'t cry… you have to keep going. Balance the world… for me… promise?'],
+    ['hero', 'sad', 'I promise, Ember. I promise.'],
+    ['narrator', 'sad', 'Ember\'s light breaks into tiny golden sparks. Only a glowing feather is left. Then the time portal pulls you away…']] },
+  'school:0': { bg: 'school', lines: [
+    ['hero', 'sad', 'The future?! A SCHOOL?! …and Ember is gone.'],
+    ['nova', 'happy', 'Hey, new kid! Why so sad? I\'m Nova. Stick with me — and watch out for the bullies.'],
+    ['hero', 'normal', 'Thanks, Nova. I really need a friend right now.']] },
+  'school:bully': { bg: 'school', lines: [
+    ['brutus', 'angry', 'So YOU\'RE the new kid everyone talks about? Give me your lunch money… AND that stupid glowing feather!'],
+    ['hero', 'angry', 'That feather is all I have left of Ember. You will NOT touch it!']] },
+  'arena:0': { bg: 'arena', lines: [
+    ['hero', 'sad', 'Another timeline… my gear is gone, my levels are gone… and I\'m all alone.'],
+    ['narrator', 'normal', 'The SkyWing crowd roars. But deep in your pocket, the feather glows… just a little.']] },
+  'arena:4': { bg: 'arena', lines: [
+    ['pearl', 'angry', 'Nobody has EVER beaten me. You\'re just a weak little human!'],
+    ['hero', 'angry', 'I\'m not weak. I made a promise to my best friend — and I\'m keeping it!']] },
+  'tower:0': { bg: 'tower', lines: [
+    ['narrator', 'normal', 'The last humans summoned you to save their world. Fifteen floors stand between you and the queens.'],
+    ['hero', 'normal', 'Then I\'ll climb all fifteen.']] },
+  'battlefield:0': { bg: 'fire', lines: [
+    ['narrator', 'scared', 'ALL the queens land at once. You are surrounded… and then the feather starts to BURN with golden light!'],
+    ['ember', 'happy', 'Did you miss me?! The gods let me come back — because you kept your promise!'],
+    ['hero', 'happy', 'EMBER!!! You\'re BACK!'],
+    ['ember', 'happy', 'Now let\'s end this war — TOGETHER!']] },
+  'darkpeak:0': { bg: 'darkpeak', lines: [
+    ['darkstalker', 'normal', 'Welcome, scavenger. Did you ever wonder WHY the queens went to war?'],
+    ['darkstalker', 'angry', 'It was ME. I whispered in their minds for years. Your whole journey… was just my game.'],
+    ['hero', 'angry', 'YOU started this war?! People lost their homes! Gus lost his BROTHER!'],
+    ['ember', 'angry', 'Let\'s stop him. For everyone he hurt!']] },
+  'darkpeak:2': { bg: 'darkpeak', lines: [
+    ['darkstalker', 'angry', 'I can see every move you will make. You cannot win.'],
+    ['hero', 'angry', 'Then you already know what happens next!']] },
+  'volcano:0': { bg: 'volcano', lines: [
+    ['hero', 'angry', 'They took EVERYTHING… again?!'],
+    ['ember', 'normal', 'Hey. We\'ve escaped worse than this. Your gear is locked in the Warden\'s vault at the top — let\'s go get it!']] },
+  'volcano:2': { bg: 'volcano', lines: [
+    ['magmaw', 'angry', 'NOBODY escapes MY prison! Melt, little bugs!'],
+    ['ember', 'happy', 'He\'s all bark and lava. Stay out of the hot spots and hit him hard!']] },
+  'seakingdom:0': { bg: 'sea', lines: [
+    ['messenger', 'scared', 'Please, hurry! The Leviathan took our Prince Riptide down to the deep trench!'],
+    ['ember', 'happy', 'Take a deep breath! Underwater you lose air — grab the bubbles to breathe!']] },
+  'seakingdom:2': { bg: 'sea', lines: [
+    ['riptide', 'scared', 'HELP! Please! It\'s going to eat me!'],
+    ['hero', 'angry', 'Let him GO, you giant electric eel!']] },
+  'school2:0': { bg: 'school', lines: [
+    ['nova', 'happy', 'YOU\'RE BACK!!! I knew you would come back!'],
+    ['hero', 'happy', 'Nova! I missed you so much! …Wait, why is everyone hiding?'],
+    ['nova', 'scared', 'Brutus built something. Something BIG.']] },
+  'school2:2': { bg: 'school', lines: [
+    ['brutus', 'angry', 'MECHA-BRUTUS ONLINE! Bow before me, nerds!'],
+    ['nova', 'angry', 'We\'re NOT scared of you anymore, Brutus!']] },
+  'ending': { bg: 'sunset', lines: [
+    ['ember', 'sad', 'Hero… it\'s time. The world is balanced now. The gods are calling me home.'],
+    ['hero', 'sad', 'No! Can\'t you stay? You\'re my best friend…'],
+    ['ember', 'happy', 'I\'ll always be with you. Whenever you see a spark of fire in the night sky — that\'s me saying hi.'],
+    ['hero', 'sad', '…Goodbye, Ember. Thank you. For everything.'],
+    ['narrator', 'happy', 'And a tiny golden spark flew up into the stars… where it still shines today.']] },
+};
+// Ember is gone from the Time Vault until she comes back at the Last Stand
+function emberAway(s) { if (!s || s.arena || s.pvp) return true; const k = MAPS[s.map] && MAPS[s.map].key; return k === 'school' || k === 'arena' || k === 'tower' || (k === 'stronghold' && s.emberGone); }
+// 📖 the story journal: one chapter per map
+const CHAPTER_TEXT = {
+  ship: 'You woke up on a dragon ship in a storm. Ember, a tiny spirit dragon, became your guide. You beat the SeaWing Queen and made peace.',
+  pond: 'The ship crashed into a muddy swamp. The MudWing Queen tested your honor — and agreed to peace.',
+  village: 'Chef Gus welcomed you to a village hurt by the war. He gave you the Village Crystal and asked you to end the war.',
+  desert: 'In the burning desert you dodged quicksand and fire traps, and beat the proud SkyWing Queen.',
+  forest: 'You walked through the wild, colorful forest of RainWings, LeafWings, SilkWings, HiveWings and IceWings.',
+  stronghold: 'In the NightWing Stronghold you beat the Timekeeper… but Ember gave her life to save you. Only her glowing feather was left.',
+  school: 'The time portal threw you into the future, at Yorkson Creek Middle School. Nova became your friend, and you stood up to the Bully King.',
+  arena: 'In another timeline you lost everything and fought as a prisoner in the SkyWing Arena — and beat the champion, Pearl.',
+  tower: 'The last humans summoned you to their world. You climbed the fifteen floors of the Queens\' Tower.',
+  battlefield: 'At the Last Stand, Ember came BACK! Together you beat all the queens at once and ended the war.',
+  darkpeak: 'You learned the truth: Darkstalker started the whole war. You climbed his peak and beat him.',
+  volcano: 'Darkstalker\'s followers threw you into the Volcano Prison. You escaped and beat Warden Magmaw.',
+  seakingdom: 'You dove into the Kingdom of the Sea and saved Prince Riptide from the Leviathan.',
+  school2: 'Back at school, you and Nova beat MECHA-BRUTUS. Then Ember said goodbye and became a star.',
+};

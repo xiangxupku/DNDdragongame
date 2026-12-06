@@ -9,7 +9,7 @@ A browser D&D adventure game inspired by Wings of Fire, with dragons, queens, bo
 
 ## Features
 - A big story mode with choices and 3 endings
-- 32 classes, pet dragons that evolve, crafting and potions
+- 38 classes, pet dragons that evolve, crafting and potions
 - Companions, side quests and your own base
 - Online rooms, a PvP lobby with trophies and ranks, and lobby chat
 - Boss Rush with a leaderboard

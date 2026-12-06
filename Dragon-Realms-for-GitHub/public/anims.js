@@ -33,6 +33,12 @@ const ATTACK_STYLES = {
   moonpriest:  { atk: ['moon', '#c8d8ff'], ability: ['moon', '#b08bff'] },
   flamedancer: { atk: ['fans', '#ff7a1a'], ability: ['spin', '#ff5a00'] },
   tidewarden:  { atk: ['spear', '#7dd3ff'], ability: ['water', '#4ab8ff'] },
+  falconer:    { atk: ['falcon', '#c8946a'], ability: ['claw', '#ffcf8a'] },
+  fairy:       { atk: ['arcane', '#ff8ad8'] },
+  jester:      { atk: ['shuriken', '#ffd27a'], ability: ['potion', '#ff4df0'] },
+  forgemaster: { atk: ['hammer', '#ff9a3a'], ability: ['axe', '#ff5a00'] },
+  summoner:    { atk: ['arcane', '#7dd3ff'], ability: ['punch', '#a8a8a8'], spell: ['dark', '#5ad1ff'] },
+  frostknight: { atk: ['sword', '#c8f2ff'], ability: ['axe', '#9fe2ff'] },
 };
 const ANIM = {};
 (() => {
@@ -162,6 +168,9 @@ const ANIM = {};
       for (let i = 0; i < 12; i++) { const an = i / 12 * TAU; g.beginPath(); g.moveTo(Math.cos(an) * 28, Math.sin(an) * 28); g.lineTo(Math.cos(an) * 34, Math.sin(an) * 34); g.stroke(); }
       g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(k * 14 - 1.57) * 26, Math.sin(k * 14 - 1.57) * 26); g.stroke(); g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(k * 3 - 1.57) * 16, Math.sin(k * 3 - 1.57) * 16); g.stroke(); g.restore(); });
     later(600, () => { glowFlash(R, b, c); sparks(R, b.x, b.y, 12, [c, '#fff']); }); };
+  A.falcon = (R, a, b, ev, c) => { proj(R, { x: a.x, y: a.y - 60 }, b, 360, 50, (g, x, y, ang, k) => { g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = '#6a4a2a';
+      g.beginPath(); g.ellipse(0, 0, 9, 4, 0, 0, TAU); g.fill(); const fl = Math.sin(k * 40) * 8; g.beginPath(); g.moveTo(-2, 0); g.lineTo(-8, -10 - fl); g.lineTo(4, -2); g.moveTo(-2, 0); g.lineTo(-8, 10 + fl); g.lineTo(4, 2); g.fill(); g.restore(); },
+    () => A.claw(R, b, b, { from: 'none' }, c)); };
   A.meteor = (R, a, b, ev, c) => { const sx = b.x + 220, sy = b.y - 360;
     R.addAnim(520, 0, (g, k) => { const x = sx + (b.x - sx) * k, y = sy + (b.y - sy) * k; g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y, 34, '#ff7a1a'); glow(g, x, y, 14, '#fff3a0'); g.restore();
       for (let i = 0; i < 3; i++) R.parts.push({ x: x + (Math.random() - .5) * 14, y: y + (Math.random() - .5) * 14, vx: 1.5, vy: -2, life: 22, max: 22, color: ['#ff3b00', '#ff7a1a', '#ffd27a'][i], size: 6, type: 'dot', grow: -0.2 }); });

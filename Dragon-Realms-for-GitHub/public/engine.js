@@ -353,6 +353,12 @@ class Engine {
     }
     this.log('🎒 You break open the Warden\'s vault and get ALL your gear back!');
   }
+  storyTalk(key) { // 📖 talking scene (once per game)
+    const s = this.s; if (s.arena || s.rush || s.pvp || typeof TALKS === 'undefined' || !TALKS[key]) return;
+    s.seen = s.seen || {}; if (s.seen[key]) return; s.seen[key] = 1;
+    const mi = MAPS.findIndex(m => key.startsWith(m.key + ':')), chapter = key.endsWith(':0') && mi >= 0 ? `Chapter ${mi + 1}: ${MAPS[mi].name.replace(/^The /, '')}` : null;
+    this.fx({ kind: 'cutscene', id: 'talk', key, chapter });
+  }
   canVisitVillage() {
     const s = this.s; if (!s || s.arena || s.pvp || s.rush || !s.crystal) return false;
     const M = MAPS[s.map], st = this.stageDef() || {}, vi = MAPS.findIndex(m => m.type === 'village');
@@ -636,6 +642,7 @@ class Engine {
       else this.log(`🎯 Defeat ${s.need} ${st.tribes ? 'dragons (' + st.tribes.map(t => TRIBES[t].name).join(', ') + ')' : TRIBES[M.tribe].name + 's'} to open the exit ${s.exit.icon}, then walk there.`);
     }
     const chief = s.enemies.find(e => e.chief);
+    if (!s.arena) this.storyTalk(M.key + ':' + s.stage);
     this.fx({ kind: 'banner', text: st.allQueens ? '👑 ALL THE QUEENS 👑' : chief ? (chief.queen ? '👑 ' : st.final ? '🐚 ' : st.darkBoss ? '🌑 ' : st.warden ? '🌋 ' : st.seaBoss ? '🐍 ' : '⏳ ') + chief.name : st.name,
       sub: chief ? (chief.queen ? 'Defeat the Queen to make peace!' : st.final ? 'The arena champion!' : st.darkBoss ? 'The most powerful NightWing EVER!' : st.warden ? 'The Warden of the Volcano Prison!' : st.seaBoss ? 'The monster of the deep!' : st.rush ? 'Boss Rush!' : 'Defeat it to open the time portal!') : st.prisoner ? 'A chained prisoner is forced to fight you!' : M.name });
     this.startRound();
@@ -653,6 +660,7 @@ class Engine {
       this.log('💎 Chef Gus gave you the VILLAGE CRYSTAL! If your party ever falls, it teleports you back here, fully healed.');
     }
     this.log('🏘️ A peaceful village! Walk around and click people to talk, shop, train dragons and spin the wheel. Walk to 🏜️ to leave.');
+    this.storyTalk('village:0');
     this.fx({ kind: 'banner', text: '🏘️ Peaceful Village', sub: 'Walk around and talk to people' });
     this.changed();
   }
@@ -670,7 +678,7 @@ class Engine {
     const bullies = Math.max(1, Math.floor(floor / 2)) + Math.floor((n - 1) / 2);
     for (let i = 0; i < bullies; i++) this.spawnPerson(pick(BULLY_TYPES), this.randomSpot(4), true);
     if (s.day === BULLY_BOSS_DAY && st.bed) {
-      const k = this.spawnPerson('bullyking', this.freeNear(11, 4), true);
+      const k = this.spawnPerson('bullyking', this.freeNear(11, 4), true); this.storyTalk('school:bully');
       k.name = 'Brutus'; k.boss = true; k.chief = true; k.pow = 4; k.ac = 13; k.hp = k.maxHp = 120;
       this.log('👑😈 The BULLY KING, Brutus, blocks the way to the bed! He attacks with EVERYTHING he has. Beat him to sleep tonight!');
     }
@@ -683,6 +691,7 @@ class Engine {
     }
     const teach = this.spawnPerson('teacher', this.randomSpot(3), true);
     this.placeMerchant();
+    this.storyTalk(MAPS[s.map].revisit ? MAPS[s.map].key + ':' + s.stage : s.day === 1 ? 'school:' + s.stage : '-');
     s.pickups = [];
     for (let i = 0; i < 1 + (Math.random() < 0.4 ? 1 : 0); i++) s.pickups.push({ ...this.randomSpot(2), kind: 'pizza' });
     if (floor === 5) s.pickups.push({ ...this.randomSpot(3), kind: 'chest' });
@@ -802,6 +811,11 @@ class Engine {
     const st = this.stageDef();
     if ((s.arena || st.prisoner) && !this.aliveEnemies().length) { this.stageClear(); return true; }
     if (!s.arena && (st.queen || st.boss || st.allQueens) && !s.enemies.some(e => e.chief && e.alive)) { this.stageClear(); return true; }
+    if (!this.alivePlayers().some(p => !p.companion) && this.dif().revive && s.players.some(p => !p.away)) { // 📖 Story difficulty: you can't lose
+      s.players.forEach(p => { if (p.away) return; p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; p.status = {}; });
+      this.log('🌟 The gods won\'t let your story end here! Everyone gets back up with full health!'); this.fx({ kind: 'god', id: s.players[0].id });
+      this.fx({ kind: 'banner', text: '🌟 Back on your feet!', sub: 'Story difficulty: the gods help you' }); return false;
+    }
     if (!this.alivePlayers().some(p => !p.companion)) { clearTimeout(this.timer); s.test = null; s.phase = 'over'; this.log('💀 The party has fallen...'); this.changed(); return true; }
     return false;
   }
@@ -850,6 +864,7 @@ class Engine {
     } else if (q && !s.arena && s.rush) {
       this.fx({ kind: 'banner', text: `⏱️ ${q.name} defeated!`, sub: `Boss ${s.rush.i + 1} of ${BOSS_RUSH.length}` });
     } else if (q && !s.arena) {
+      if (!s.rush) { s.emberGone = true; this.storyTalk('stronghold:after'); }
       this.log(`⏳ The ${q.name} falls! The Time Vault glows… a portal opens and pulls you into the FUTURE!`);
       this.fx({ kind: 'banner', text: '⏳ The time portal opens!', sub: 'You are pulled into the future…' });
       this.fx({ kind: 'warp' });
@@ -901,7 +916,7 @@ class Engine {
     if (s.map >= MAPS.length) {
       s.map = MAPS.length - 1; s.stage = MAPS[s.map].stages.length - 1; this.restoreGear(); this.returnGear();
       s.ending = endingOf(s.choices); const E = ENDINGS[s.ending];
-      this.fx({ kind: 'cutscene', id: 'ending' }); this.fx({ kind: 'cutscene', id: 'credits' });
+      this.storyTalk('ending'); this.fx({ kind: 'cutscene', id: 'ending' }); this.fx({ kind: 'cutscene', id: 'credits' });
       return this.win(`🏆 You beat the WHOLE game — ${E.icon} ${E.name}! ${E.text}`);
     }
     if (s.stage === 0 && MAP_CUTSCENE[MAPS[s.map].key]) this.fx({ kind: 'cutscene', id: MAP_CUTSCENE[MAPS[s.map].key] });
@@ -1460,7 +1475,7 @@ class Engine {
       case 'retry': if (isHost && s.phase === 'over') { if (s.rush) s.rush.retries++; const away = new Set(s.players.filter(p => p.away).map(p => p.id)); s.players = JSON.parse(s.snapshot); s.players.forEach(p => { if (away.has(p.id)) p.away = true; }); this.log('🔁 Trying again!'); this.buildStage(); } return;
       case 'again': if (isHost && (s.phase === 'victory' || s.phase === 'over')) {
         if (s.rush) { s.rush = { i: 0, t0: Date.now(), rounds: 0, retries: 0 }; s.players.forEach(p => { p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; }); return this.rushStage(); }
-        if (!s.arena) { this.returnGear(); s.choices = {}; s.ending = null; this.restoreGear(); s.map = 0; s.stage = 0; s.queens = []; s.day = null; } s.players.forEach(p => { p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; }); this.buildStage(); } return;
+        if (!s.arena) { this.returnGear(); s.choices = {}; s.ending = null; s.seen = {}; s.emberGone = false; this.restoreGear(); s.map = 0; s.stage = 0; s.queens = []; s.day = null; } s.players.forEach(p => { p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; }); this.buildStage(); } return;
       case 'alloc': {
         if (s.phase !== 'levelup') return;
         const p = this.mine(sender, a.pid); if (!p || p.points <= 0) return;

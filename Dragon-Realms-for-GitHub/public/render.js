@@ -92,14 +92,15 @@ class Renderer {
       case 'dmg': {
         const c = this.center(ev.id);
         this.texts.push({ x: c.x, y: c.y - 30, text: ev.amount > 0 ? '-' + ev.amount : '0', color: '#ff4d4d', t0: now, big: ev.amount >= 12 });
-        this.flash[ev.id] = now; if (ev.amount >= 10) this.shake = Math.min(14, ev.amount / 1.5);
+        this.flash[ev.id] = now; if (ev.amount >= 10) this.shake = Math.min(14, ev.amount / 1.5); if (ev.amount >= 16) { this.flashT = now; this.rings.push({ x: c.x, y: c.y, t0: now, r: 60, color: '#fff3a0' }); }
         break;
       }
-      case 'heal': { if (!ev.amount) break; const c = this.center(ev.id); this.texts.push({ x: c.x, y: c.y - 30, text: '+' + ev.amount, color: '#5dff8a', t0: now });
+      case 'heal': { if (!ev.amount) break; const c = this.center(ev.id); for (let i = 0; i < 12; i++) this.parts.push({ x: c.x + (Math.random() - .5) * 36, y: c.y + 14, vx: 0, vy: -1 - Math.random(), life: 40, max: 40, delay: i * 1.5, color: i % 2 ? '#7dff9a' : '#d8ffe0', size: 4, type: 'spark' }); this.texts.push({ x: c.x, y: c.y - 30, text: '+' + ev.amount, color: '#5dff8a', t0: now });
         for (let i = 0; i < 18; i++) this.parts.push({ x: c.x + (Math.random() - .5) * 40, y: c.y + 10, vx: 0, vy: -1 - Math.random() * 1.5, life: 40, max: 40, color: '#7dffa0', size: 3, type: 'spark' }); break; }
       case 'text': { const c = this.center(ev.id); this.texts.push({ x: c.x, y: c.y - 50, text: ev.text, color: ev.color || '#fff', t0: now, small: true }); break; }
-      case 'die': this.dying[ev.id] = now; { const c = this.center(ev.id); this.burst(c.x, c.y, 40, ['#fff', '#ffd700', '#f80']); } break;
-      case 'level': { const c = this.center(ev.id); this.rings.push({ x: c.x, y: c.y, t0: now, r: 90, color: '#ffd700' }); this.texts.push({ x: c.x, y: c.y - 60, text: 'LEVEL UP!', color: '#ffd700', t0: now, big: true }); break; }
+      case 'die': this.dying[ev.id] = now; { const c = this.center(ev.id); this.burst(c.x, c.y, 40, ['#fff', '#ffd700', '#f80']); this.rings.push({ x: c.x, y: c.y, t0: now, r: 70, color: '#fff' });
+        for (let i = 0; i < 18; i++) this.parts.push({ x: c.x + (Math.random() - .5) * 30, y: c.y, vx: (Math.random() - .5) * 0.6, vy: -1.2 - Math.random() * 1.6, life: 60, max: 60, delay: i, color: i % 2 ? '#fff6c8' : '#9fe2ff', size: 3, type: 'spark' }); } break;
+      case 'level': { const c = this.center(ev.id); if (typeof ANIM !== 'undefined') ANIM.holy(this, c, c, {}, '#ffd700'); this.rings.push({ x: c.x, y: c.y, t0: now, r: 90, color: '#ffd700' }); this.texts.push({ x: c.x, y: c.y - 60, text: 'LEVEL UP!', color: '#ffd700', t0: now, big: true }); break; }
       case 'trap': { const c = this.center(ev.id); this.burst(c.x, c.y, 25, FX_COLORS.fire); break; }
       case 'boom': { const c = this.center(ev.id); this.burst(c.x, c.y, 50, FX_COLORS.fire); this.shake = 12; this.rings.push({ x: c.x, y: c.y, t0: now, r: 70, color: '#f60' }); break; }
       case 'god': this.godFlash = now; this.shake = 16; break;
@@ -729,6 +730,12 @@ class Renderer {
     for (const an of this.anims) { const k = (now - an.t0) / an.dur; if (k < 0) continue; if (k >= 1) { an.done = 1; continue; }
       g.save(); try { an.draw(g, k); } catch (e) { an.done = 1; } g.restore(); }
     this.anims = this.anims.filter(a => !a.done); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (this.flashT && now - this.flashT < 160) { g.fillStyle = `rgba(255,250,220,${0.28 * (1 - (now - this.flashT) / 160)})`; g.fillRect(-100, -100, COLS * TS + 200, ROWS * TS + 200); }
+    if (this.guideFor && this.vis[this.guideFor]) { // 🐉 Ember, the guide dragon, flies next to your hero
+      const v = this.vis[this.guideFor], t2 = now / 1000, x = v.x + 30 + Math.sin(t2 * 1.6) * 8, y = v.y - 54 + Math.sin(t2 * 3) * 5;
+      const gr = g.createRadialGradient(x, y, 0, x, y, 24); gr.addColorStop(0, 'rgba(255,215,120,0.55)'); gr.addColorStop(1, 'rgba(255,215,120,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 24, 0, 7); g.fill();
+      g.save(); g.translate(x, y); g.scale(-0.28, 0.28); this.drawDragon(g, { id: 'emberGuide', tribe: 'sky', status: {}, alive: true, hp: 1, maxHp: 1, name: '', petMini: true }, 0, 0, t2); g.restore();
+      if (Math.random() < 0.2) this.parts.push({ x, y: y + 6, vx: (Math.random() - .5) * 0.5, vy: 0.6, life: 24, max: 24, color: '#ffd27a', size: 2, type: 'spark' }); }
     for (const tx of this.texts) { const k = (now - tx.t0) / 1100; if (k > 1) { tx.done = 1; continue; }
       g.globalAlpha = 1 - k * k; g.font = `bold ${tx.big ? 28 : tx.small ? 14 : 20}px sans-serif`; g.textAlign = 'center';
       g.lineWidth = 4; g.strokeStyle = '#000'; g.strokeText(tx.text, tx.x, tx.y - k * 40); g.fillStyle = tx.color; g.fillText(tx.text, tx.x, tx.y - k * 40); }

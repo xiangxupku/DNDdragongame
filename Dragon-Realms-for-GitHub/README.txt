@@ -93,6 +93,18 @@ THE JOURNEY (every new place has its own cutscene)
 ✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
    glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
    Guardian elder shields you +5 every turn.
+🐉 EMBER, YOUR GUIDE (NEW!): a tiny golden spirit dragon flies next to your hero and gives tips ("your health is low —
+   drink a potion!", "finish that one off!"). She is part of the story… and something happens to her in the Stronghold.
+💬 TALKING SCENES (NEW!): every chapter starts with characters talking — with feelings! 😢 sad scenes (blue tint and
+   tears), 😡 angry scenes (red flashes and shaking), 😄 happy scenes (sparkles) and 😱 scary ones. 26 scenes in all,
+   and a new ending where you say goodbye to Ember. 📖 CHAPTER titles start each new area.
+📖 STORY JOURNAL (NEW!): the 📖 Story button in battle shows "The Story So Far", chapter by chapter, plus your choices.
+⚡ SIMPLER (NEW!): ⚡ Quick Start (type a name and play — stats are picked for you), ✨ Auto stats, ⚡ Auto level-up,
+   and a 📖 STORY difficulty (very weak enemies, and if your team falls the gods bring you right back).
+   The battle side panel has tabs: ⚔️ Battle, 🎒 Bag, 🐲 Dragons.
+✨ MORE EFFECTS: enemies burst into sparks and spirit lights, big hits flash the screen, heals sparkle green,
+   level-ups get a golden beam of light.
+🆕 6 MORE CLASSES (38 total): 🦅 Falconer, 🧚 Fairy, 🃏 Jester, 🔨 Forgemaster, 🌀 Summoner, ❄️ Frost Knight.
 ⚔️ ATTACK ANIMATIONS (NEW!): every class has its OWN animation for its attack, ability and magic — sword swings,
    axe chops that crack the ground, arrows and arrow rain, bullets with muzzle flash, spinning shurikens, fireballs,
    ice shards, lightning from the sky, homing magic missiles, beams of holy light, moonbeams, dark vortexes, growing

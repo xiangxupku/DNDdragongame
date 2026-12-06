@@ -668,7 +668,7 @@ function onState() {
   renderer.setState(S);
   if (!myTurn()) ui.mode = null;
   refreshHighlights();
-  renderSide(); renderModal(); phoneDock();
+  renderSide(); renderModal(); phoneDock(); emberTick();
   if (ui.talkOpen) { if (!exploring()) closeTalk(); else renderTalk(); }
   if (ui.talkTo && exploring()) { const me = myHero(), n = S.npcs.find(x => x.id === ui.talkTo); if (me && n && cheb(me, n) <= 1) { ui.talkTo = null; openTalk(n.id); } }
   const me = myHero();
@@ -851,7 +851,7 @@ function renderModal() {
       let spent = 0; for (const k in STAT_NAMES) spent += d[k] - p.stats[k];
       h += `<div class="card" style="text-align:left"><b>${CLASSES[p.cls].icon} ${esc(p.name)} — Lv ${p.lvl}</b> · points left: <b>${p.points - spent}</b>
         ${Object.keys(STAT_NAMES).map(k => `<div class="statrow"><span>${STAT_NAMES[k]}</span><b>${d[k]}</b><button data-p="${p.id}" data-k="${k}" data-d="-1" ${d[k] <= p.stats[k] ? 'disabled' : ''}>−</button><button data-p="${p.id}" data-k="${k}" data-d="1" ${spent >= p.points ? 'disabled' : ''}>+</button><span class="muted">${STAT_HELP[k]}</span></div>`).join('')}
-        <button class="gold" data-ok="${p.id}">✔ Confirm</button></div>`;
+        <button class="gold" data-auto="${p.id}">⚡ Auto (recommended)</button> <button data-ok="${p.id}">✔ Confirm</button></div>`;
     }
     const waiting = s.players.filter(p => p.points > 0 && p.owner !== myOwner && !p.away);
     if (waiting.length) h += `<p class="muted">Waiting for: ${waiting.map(p => esc(p.name)).join(', ')}</p>`;
@@ -907,6 +907,7 @@ function renderModal() {
   m.querySelectorAll('button[data-choose]').forEach(b => b.onclick = () => sendAction({ type: 'choose', k: b.dataset.choose }));
   m.querySelectorAll('button[data-ans]').forEach(b => b.onclick = () => { const p = myTurn(); if (p) sendAction({ type: 'answer', pid: p.id, choice: +b.dataset.ans }); });
   m.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => { allocDraft[b.dataset.p][b.dataset.k] += +b.dataset.d; renderModal(); });
+  m.querySelectorAll('button[data-auto]').forEach(b => b.onclick = () => { const p = S.players.find(q => q.id === b.dataset.auto); if (!p) return; const d = autoSpend(p.cls, { ...p.stats }, p.points); delete allocDraft[p.id]; sendAction({ type: 'alloc', pid: p.id, stats: d }); });
   m.querySelectorAll('button[data-ok]').forEach(b => b.onclick = () => { const id = b.dataset.ok; sendAction({ type: 'alloc', pid: id, stats: allocDraft[id] }); delete allocDraft[id]; });
 }
 
@@ -1415,10 +1416,10 @@ function phoneDock() {
 }
 addEventListener('resize', () => { if (S) phoneDock(); });
 function playCutscene(id, ev) {
-  const sc = CUTSCENES[id]; if (!sc) return;
+  const sc = id === 'talk' ? talkScenes(ev || {}) : CUTSCENES[id]; if (!sc || !sc.length) return;
   if (cut.on) { (cut.queue || (cut.queue = [])).push([id, ev]); return; }
   cut.ev = ev || {};
-  music.play(CS_MUSIC[id] || 'epic'); $('csSong').textContent = '🎵 ' + THEMES[CS_MUSIC[id] || 'epic'].name + ' ·';
+  const song = id === 'talk' ? talkMusic(ev) : (CS_MUSIC[id] || 'epic'); music.play(song); $('csSong').textContent = '🎵 ' + THEMES[song].name + ' ·';
   Object.assign(cut, { on: true, scenes: sc, i: 0, el: 0, last: performance.now(), parts: [], flash: 0, shake: 0, flags: {}, bolt: null });
   $('cutscene').style.display = 'flex'; $('csCap').textContent = '';
   requestAnimationFrame(cutFrame);
@@ -1475,7 +1476,7 @@ function cutFrame(now) {
   // big golden title card at the start of a scene
   if (sc.title && el < 1.9) { const a = Math.min(1, el / 0.35, (1.9 - el) / 0.5), y = H / 2 - 10; g.save(); g.globalAlpha = Math.max(0, a); g.textAlign = 'center';
     g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(0, y - 46, W, 74);
-    g.font = '900 42px Cinzel, Georgia, serif'; const tg = g.createLinearGradient(0, y - 30, 0, y + 10); tg.addColorStop(0, '#fff6d8'); tg.addColorStop(0.5, '#ffd77a'); tg.addColorStop(1, '#d6801e');
+    g.font = (sc.title.length > 22 ? '900 30px' : '900 42px') + ' Cinzel, Georgia, serif'; const tg = g.createLinearGradient(0, y - 30, 0, y + 10); tg.addColorStop(0, '#fff6d8'); tg.addColorStop(0.5, '#ffd77a'); tg.addColorStop(1, '#d6801e');
     g.shadowColor = 'rgba(255,120,30,0.8)'; g.shadowBlur = 18; g.fillStyle = tg; g.fillText(sc.title, W / 2, y + 4); g.shadowBlur = 0;
     g.strokeStyle = 'rgba(245,197,107,0.7)'; g.lineWidth = 1.5; const tw = Math.min(W * 0.45, g.measureText(sc.title).width / 2 + 40);
     g.beginPath(); g.moveTo(W / 2 - tw - 80, y + 18); g.lineTo(W / 2 - tw, y + 18); g.moveTo(W / 2 + tw, y + 18); g.lineTo(W / 2 + tw + 80, y + 18); g.stroke(); g.restore(); }
@@ -2552,3 +2553,116 @@ CUTSCENES.rushstart = [
 ];
 Object.assign(CS_MUSIC, { queenfall: 'victory', evolve: 'wonder', choice_dark_spare: 'darkpeak', choice_dark_finish: 'darkstalker', choice_prisoners_free: 'victory', choice_prisoners_alone: 'volcano',
   choice_crown_return: 'seakingdom', choice_crown_keep: 'leviathan', mechafall: 'victory', rushstart: 'rush' });
+
+
+// ---------------- ⚡ SIMPLER: quick start, auto stats, tidy tabs ----------------
+function autoSpend(cls, stats, n) { // spend points the smart way for this class
+  const C = CLASSES[cls], main = (C.atk && C.atk.stat) || 'str', plan = [main, main, 'res', main, 'spd', main, 'lck', 'res'];
+  if (C.healer || C.spell.partyHeal) plan.splice(2, 0, 'eng');
+  for (let i = 0; i < n; i++) stats[plan[i % plan.length]]++;
+  return stats;
+}
+$('btnAutoStats').onclick = () => { draft.stats = autoSpend(draft.cls, { ...CLASSES[draft.cls].base }, START_POINTS); renderCreate(); };
+$('btnQuickStart').onclick = () => {
+  if (!$('heroName').value.trim()) { $('heroName').focus(); return popup('Type a name for your hero first! ✏️'); }
+  if (spentPoints() < START_POINTS) draft.stats = autoSpend(draft.cls, { ...draft.stats }, START_POINTS - spentPoints());
+  const h = takeDraft(); if (!h) return; heroes.push(h); mode = 'single'; startLocal();
+};
+// side panel tabs: Battle / Bag / Dragons
+(() => {
+  const tag = (el, t) => { const c = el && el.closest('.card'); if (c) c.dataset.tab = t; };
+  tag($('equip'), 'bag'); tag($('btnCraft'), 'bag'); tag($('inv'), 'bag'); $('dragonArea').dataset.tab = 'dragons'; tag($('party'), 'battle'); tag($('log'), 'battle');
+  $('side').dataset.tab = 'battle';
+  document.querySelectorAll('#sideTabs [data-st]').forEach(b => b.onclick = () => { $('side').dataset.tab = b.dataset.st; document.querySelectorAll('#sideTabs [data-st]').forEach(x => x.classList.toggle('on', x === b)); });
+})();
+const _selectSlot = selectSlot;
+
+// ---------------- 📖 TALKING SCENES ----------------
+function talkMusic(ev) { const T = TALKS[(ev || {}).key]; if (!T) return 'wonder'; const sad = T.lines.filter(l => l[1] === 'sad').length, angry = T.lines.filter(l => l[1] === 'angry').length;
+  return sad >= 2 ? 'sad' : angry >= 2 ? 'darkstalker' : T.bg === 'school' ? 'school' : 'wonder'; }
+const TALK_BG = { storm: ['#0a1a2a', '#3a4a5a', '#1a2a3a'], swamp: ['#3a4a2a', '#8a9a5a', '#4a3a1e'], village: ['#7ec8f0', '#e8f6ff', '#6ab04c'], desert: ['#ffb36b', '#ffe6a0', '#e2b866'],
+  forest: ['#2a6a3a', '#a8d8a0', '#2f6b2a'], night: ['#05030f', '#2a1a4a', '#1a1230'], school: ['#7ec8f0', '#e8f6ff', '#6ab04c'], arena: ['#c9341c', '#f2a33a', '#e0c080'],
+  tower: ['#5a7ab0', '#c8d8f0', '#6e6676'], fire: ['#3a0a04', '#ff6a1a', '#3a2e26'], darkpeak: ['#05030f', '#3a1a5a', '#1a1230'], volcano: ['#2a0a04', '#7a2a08', '#3a1a10'],
+  sea: ['#0e5a8a', '#062a44', '#c8b070'], sunset: ['#2a1640', '#ff9a5a', '#2a1a22'] };
+function talkBackground(g, W, H, bg, t) {
+  const c = TALK_BG[bg] || TALK_BG.sunset; csSky(g, W, H, c[0], c[1]);
+  if (['night', 'darkpeak', 'sunset', 'storm'].includes(bg)) csStars(g, W, H, t);
+  if (bg === 'darkpeak') for (let i = 0; i < 3; i++) { g.fillStyle = 'rgba(235,235,255,0.9)'; g.beginPath(); g.arc(560 + i * 120, 90 + i * 18, 28 - i * 6, 0, 7); g.fill(); }
+  if (bg === 'sunset') { g.fillStyle = 'rgba(255,220,150,0.9)'; g.beginPath(); g.arc(W / 2, 330, 80, 0, 7); g.fill(); }
+  if (['village', 'school', 'tower', 'desert', 'forest'].includes(bg)) csClouds(g, W, t, 70, 'rgba(255,255,255,0.7)');
+  if (bg === 'storm') { csRain(W, H, 3); if (Math.random() < 0.01) { cut.flash = 0.4; } }
+  if (bg === 'fire' || bg === 'volcano') csEmbers(W, H, ['#ff7b00', '#ffcc00'], 2);
+  if (bg === 'sea' && Math.random() < 0.3) csPart({ x: Math.random() * W, y: H + 10, vy: -1.6, life: 140, r: 2 + Math.random() * 4, c: 'rgba(220,250,255,0.6)' });
+  if (bg === 'arena') csArena(g, W, H, t, 1);
+  if (bg === 'forest') csTrees(g, W, 380, t, 9, 1);
+  if (bg === 'school') csSchool(g, W / 2, 400);
+  g.fillStyle = c[2]; g.fillRect(0, 420, W, H - 420);
+  if (bg === 'volcano') { g.fillStyle = `rgb(${220 + 30 * Math.sin(t * 2)},90,10)`; g.fillRect(0, 470, W, 30); }
+}
+function drawSpeaker(g, key, x, y, t, active, talking, flip) {
+  const SP = SPEAKERS[key] || {}; g.save(); g.globalAlpha = active ? 1 : 0.45; const bob = talking ? Math.abs(Math.sin(t * 9)) * -5 : 0;
+  if (key === 'hero') csPerson(g, csHero().look, x, y + bob, 2.4, t);
+  else if (SP.look) csPerson(g, SP.look, x, y + bob, 2.4, t);
+  else if (SP.dragon) { if (SP.glow) { g.shadowColor = SP.glow; g.shadowBlur = 30; } g.translate(x, y - 70 + bob); if (flip) g.scale(-1, 1); csDragon(g, SP.dragon, 0, 0, SP.small ? 0.75 : 1.2, t, {}); }
+  g.restore();
+}
+function talkScenes(ev) {
+  const T = TALKS[ev.key]; if (!T) return [];
+  const heroName = (myHero() || (S && S.players[0]) || {}).name || 'You';
+  const partners = T.lines.map(l => l[0]).filter(k => k !== 'hero' && k !== 'narrator');
+  return T.lines.map(([who, mood, text], i) => {
+    let partner = who !== 'hero' && who !== 'narrator' ? who : null;
+    if (!partner) { for (let j = i - 1; j >= 0 && !partner; j--) if (partners.includes(T.lines[j][0])) partner = T.lines[j][0]; if (!partner) partner = partners[0] || (emberAway(S) ? null : 'ember'); }
+    const SP = SPEAKERS[who] || {}, name = who === 'hero' ? heroName : SP.name;
+    return { d: Math.max(3.6, 1.6 + text.length / 16), title: i === 0 ? (ev.chapter || '') : '', zoom: 0.03, cap: text,
+      who: who === 'narrator' ? '' : `${who === 'hero' ? '🧍' : SP.icon || ''} ${name}${MOODS[mood] ? ' ' + MOODS[mood] : ''}`,
+      draw(g, W, H, k, t) {
+        talkBackground(g, W, H, T.bg, t);
+        const talking = cut.el < 0.3 + text.length / 40;
+        drawSpeaker(g, 'hero', W * 0.24, 430, t, who === 'hero', who === 'hero' && talking);
+        if (partner) drawSpeaker(g, partner, W * 0.74, 430, t, who === partner, who === partner && talking, true);
+        if (who === 'narrator') { g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, 0, W, H); }
+        // feelings!
+        const sx = who === 'hero' ? W * 0.24 : W * 0.74;
+        if (mood === 'sad') { g.fillStyle = 'rgba(40,80,160,0.22)'; g.fillRect(0, 0, W, H); if (Math.random() < 0.5) csPart({ x: Math.random() * W, y: -10, vx: -0.5, vy: 7, life: 70, r: 1.5, c: 'rgba(170,200,255,0.6)' });
+          if (who !== 'narrator' && Math.random() < 0.1) csPart({ x: sx + 14, y: 250, vy: 1.5, life: 40, r: 3, c: '#7dc8ff' }); }
+        if (mood === 'angry') { g.fillStyle = `rgba(200,20,0,${0.14 + 0.06 * Math.sin(t * 8)})`; g.fillRect(0, 0, W, H); once('angry' + i, () => { cut.shake = 9; }); }
+        if (mood === 'happy' && Math.random() < 0.25) csPart({ x: sx + (Math.random() - .5) * 160, y: 260 + Math.random() * 80, vy: -1.2, life: 50, r: 3, c: pick(['#ffd700', '#fff3a0', '#ff9ff3']), glow: 1 });
+        if (mood === 'scared') { cut.shake = Math.max(cut.shake, 2.5); }
+        if (MOODS[mood] && who !== 'narrator') { const by = 210 + Math.sin(t * 4) * 5; g.fillStyle = 'rgba(255,255,255,0.92)'; g.beginPath(); g.arc(sx + 70, by, 30, 0, 7); g.fill();
+          g.beginPath(); g.moveTo(sx + 50, by + 20); g.lineTo(sx + 40, by + 44); g.lineTo(sx + 66, by + 26); g.fill(); g.font = '34px sans-serif'; g.textAlign = 'center'; g.fillText(MOODS[mood], sx + 70, by + 12); }
+      } };
+  });
+}
+
+// ---------------- 🐉 EMBER THE GUIDE: flies next to you and gives tips ----------------
+let emberTurnKey = '';
+function emberTick() {
+  const me = myHero(), on = S && !emberAway(S) && !S.rush && me && me.alive && (S.phase === 'battle' || S.phase === 'explore');
+  renderer.guideFor = on ? me.id : null;
+  const p = myTurn(); if (!on || !p || watch.on) return;
+  const key = S.round + ':' + S.cur; if (key === emberTurnKey) return; emberTurnKey = key;
+  const foes = S.enemies.filter(e => e.alive && e.hostile), inv = invCount(p);
+  let tip = null;
+  if (p.hp < p.maxHp * 0.35) tip = inv.potion || inv.pie ? 'Your health is LOW! Drink a potion from your 🎒 Bag!' : 'Your health is low! Use 💚 Heal or 🩹 Bandage!';
+  else if (p.god >= 6) tip = 'Your 🌟 God Power is FULL! Use it to heal everyone and hit every enemy!';
+  else if (S.exitOpen && S.exit) tip = `The exit ${S.exit.icon} is open — walk there to keep going!`;
+  else if (foes.some(e => e.hp < e.maxHp * 0.2)) tip = 'One enemy is almost beaten — finish it off!';
+  else if (S.air != null || ((MAPS[S.map].stages[S.stage] || {}).underwater && (p.air ?? 6) <= 2)) tip = 'You need AIR! Swim to a bubble 🫧!';
+  else if (Math.random() < 0.3) tip = pick(['You can do this! 💪', 'Walk close, then attack!', 'Tip: Magic moves cost MP — it comes back every turn.', 'I believe in you!', 'Watch out — dragons hit hard when they are angry!', 'Fast heroes can DODGE and hit back! 💨', 'Use your ability — it\'s stronger than a normal attack!']);
+  if (tip) { renderer.says = renderer.says || []; renderer.says.push({ id: p.id, text: '🐉 Ember: ' + tip, t0: renderer.now() }); }
+}
+
+// ---------------- 📖 STORY JOURNAL ----------------
+function openJournal() {
+  if (!S) return; const box = $('popup'), cur = S.arena || S.pvp ? -1 : S.map;
+  const chaps = MAPS.map((M, i) => { const n = i + 1;
+    if (i < cur) return `<div class="chap"><b>📖 Chapter ${n}: ${esc(M.name)}</b><br>${esc(CHAPTER_TEXT[M.key] || '')}</div>`;
+    if (i === cur) return `<div class="chap now"><b>📍 Chapter ${n}: ${esc(M.name)}</b><br><i>You are here! Your story is still being written…</i></div>`;
+    return `<div class="chap lock"><b>🔒 Chapter ${n}: ???</b></div>`; }).join('');
+  const ch = Object.entries(S.choices || {}).map(([k, v]) => { const o = (CHOICES[k] || { opts: [] }).opts.find(x => x.k === v); return o ? `<li>${o.label}</li>` : ''; }).join('');
+  box.innerHTML = `<div class="card wide journal"><h2>📖 The Story So Far</h2>${cur < 0 ? '<p class="muted">Play Story Mode to write your story!</p>' : chaps}
+    ${ch ? `<h3>🔀 Your choices</h3><ul style="text-align:left">${ch}</ul>` : ''}<p><button id="popOk">Close</button></p></div>`;
+  box.style.display = 'flex'; $('popOk').onclick = () => { box.style.display = 'none'; };
+}
+$('btnStory').onclick = openJournal;
