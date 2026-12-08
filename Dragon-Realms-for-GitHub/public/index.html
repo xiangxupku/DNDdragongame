@@ -286,6 +286,9 @@ button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
 .qBar { height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin: 4px 0; } .qBar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd166, #7dffa0); }
 #popup .card.wide { max-width: 560px; max-height: 85vh; overflow: auto; }
 #dailyDot { color: #7dffa0; }
+.ccard.locked { filter:grayscale(0.85) brightness(0.6); } .ccard.locked:hover { filter:grayscale(0.4) brightness(0.85); }
+.ccard .lockTag { position:absolute; top:4px; right:4px; font-size:14px; z-index:2; }
+.ccard[data-c="dragonknight"], .ccard[data-c="starcaller"], .ccard[data-c="shadowlord"], .ccard[data-c="champion"], .ccard[data-c="rushmaster"], .ccard[data-c="phoenix"] { border-color:#d4ac0d; }
 body.forcePhone #topbar { font-size:11px; gap:2px 6px; padding:3px 6px; } body.forcePhone #topbar #roomInfo, body.forcePhone #topbar .fsBtn { display:none; }
 body.forcePhone #topbar > div:first-child { flex:1 1 100%; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 body.forcePC #actions button { min-height:0; }

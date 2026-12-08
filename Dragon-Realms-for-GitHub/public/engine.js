@@ -192,6 +192,7 @@ class Engine {
       equip: { weapon: null, armor: 'a_cloth:' + ITEMS.a_cloth.dur, offhand: null, pants: 'p_cloth', boots: null }, pets: [],
       look: cleanLook(ch.look),
       inv: ['potion*3', 'mana', 'herb', 'ticket'].concat(Array(START_SLOTS - 4).fill(null)) };
+    if (C.startPet && !p.pet) { p.pet = { type: 'battle', name: 'Blaze', tribe: 'sky', lvl: RIDE_LVL, xp: 0 }; this.log(`🐲 ${p.name} arrives riding Blaze, a full-grown dragon!`); }
     this.recalc(p); p.hp = p.maxHp; p.mp = p.maxMp;
     s.players.push(p); this.log(`⚔️ ${p.name} the ${C.name} joined the party!`); this.changed();
   }
@@ -577,7 +578,7 @@ class Engine {
   placePlayers(spawns) {
     const s = this.s;
     s.players.forEach(p => { p.x = -9; p.y = -9; });
-    s.players.forEach((p, i) => { if (p.away) return; const sp = spawns[i % spawns.length]; const f = this.freeNear(sp[0], sp[1]); p.x = f.x; p.y = f.y; p.status = {}; p.shield = 0; });
+    s.players.forEach((p, i) => { if (p.away) return; const sp = spawns[i % spawns.length]; const f = this.freeNear(sp[0], sp[1]); p.x = f.x; p.y = f.y; p.status = {}; p.shield = 0; p.reborn = false; });
   }
   buildStage() {
     const s = this.s, M = MAPS[s.map];
@@ -1158,6 +1159,10 @@ class Engine {
       t.scared = 2;
       this.log(`😣 ${t.name} the ${t.title}: "OW! Hey, I'm on YOUR side!"`);
       this.fx({ kind: 'text', id: t.id, text: '😣 OW!', color: '#f99' });
+    }
+    if (t.hp <= 0 && isP && CLASSES[t.cls] && CLASSES[t.cls].rebirth && !t.reborn) { // ☀️ the Phoenix rises again!
+      t.reborn = true; t.hp = Math.ceil(t.maxHp / 2); this.log(`☀️🔥 ${t.name} bursts into flames… and RISES FROM THE ASHES with ${t.hp} HP!`);
+      this.fx({ kind: 'boom', id: t.id }); this.fx({ kind: 'text', id: t.id, text: '☀️ REBIRTH!', color: '#ffb347' }); return amt;
     }
     if (t.hp <= 0) {
       t.hp = 0; t.alive = false;

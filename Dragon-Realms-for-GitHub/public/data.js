@@ -143,6 +143,37 @@ const CLASSES = {
     ability: { name: 'Dragonbane', mp: 6, dice: [3, 10], range: 2, stat: 'str', desc: '3d10 dragon-killing strike' },
     spell: { name: 'Scale Shield', mp: 3, target: 'self', shield: 15, cleanse: true, desc: '15 shield + remove bad effects' },
     heal: [1, 6] },
+  // ---- 👑 LEGENDARY classes: unlocked by finishing the game in different ways ----
+  dragonknight: { name: 'Dragon Knight', icon: '🐲', color: '#e74c3c', hp: 50, ac: 4, base: { spd: 3, str: 7, eng: 3, lck: 2, res: 6 }, desc: 'A legendary knight who starts with a full-grown dragon to ride!', extra: true, legend: 'story', startPet: true,
+    atk: { name: 'Dragon Lance', dice: [1, 12], range: 2, stat: 'str' },
+    ability: { name: 'Dragon Dive', mp: 5, dice: [3, 10], range: 3, aoe: 1, stat: 'str', effect: { type: 'burn', turns: [2, 3], chance: 0.7 }, desc: 'Dive from the sky: 3d10 fire on an area' },
+    spell: { name: 'Dragon Roar', mp: 5, target: 'party', shield: 8, party: { type: 'mighty', turns: 2 }, desc: 'All allies: 8 shield + Strong' },
+    heal: [1, 8] },
+  starcaller: { name: 'Starcaller', icon: '🌟', color: '#ffd700', hp: 40, ac: 2, base: { spd: 4, str: 2, eng: 9, lck: 5, res: 4 }, desc: 'Ember taught her the magic of the stars. The best healer AND a star thrower.', extra: true, legend: 'end_peace',
+    atk: { name: 'Starlight', dice: [1, 10], range: 6, stat: 'eng', auto: true },
+    ability: { name: 'Falling Stars', mp: 6, dice: [3, 8], range: 6, aoe: 1, stat: 'eng', auto: true, desc: 'Stars rain on an area: 3d8, never misses' },
+    spell: { name: "Ember's Blessing", mp: 6, target: 'party', partyHeal: [3, 8], cleanse: true, party: { type: 'inspired', turns: 2 }, desc: 'Team heals 3d8 + cleansed + Inspired' },
+    heal: [3, 8], healer: true },
+  shadowlord: { name: 'Shadow Lord', icon: '🌑', color: '#5b2c6f', hp: 44, ac: 3, base: { spd: 5, str: 4, eng: 8, lck: 4, res: 3 }, desc: 'Took Darkstalker\'s power for yourself. Drinks life and reads minds.', extra: true, legend: 'end_shadow',
+    atk: { name: 'Shadow Claw', dice: [1, 10], range: 1, stat: 'eng', lifesteal: 0.5 },
+    ability: { name: 'Animus Storm', mp: 6, dice: [3, 8], range: 6, aoe: 1, stat: 'eng', auto: true, effect: { type: 'hexed', turns: [3, 3], chance: 1 }, desc: 'Dark storm: 3d8 area + Hexed' },
+    spell: { name: 'Mind Read', mp: 4, target: 'self', self: { type: 'camo', turns: 3 }, shield: 12, desc: 'Know every attack before it comes: 50% dodge 3 turns + 12 shield' },
+    heal: [1, 8] },
+  champion: { name: 'Champion', icon: '🏆', color: '#d4ac0d', hp: 52, ac: 4, base: { spd: 4, str: 7, eng: 3, lck: 4, res: 5 }, desc: 'The hero of every song. Strong at everything.', extra: true, legend: 'end_hero',
+    atk: { name: 'Legendary Blade', dice: [1, 12], range: 1, stat: 'str' },
+    ability: { name: "Hero's Strike", mp: 5, dice: [2, 10], hits: 2, range: 1, stat: 'str', desc: 'Two mighty strikes of 2d10' },
+    spell: { name: 'Rally the Team', mp: 5, target: 'party', shield: 10, party: { type: 'inspired', turns: 3 }, desc: 'All allies: 10 shield + Inspired 3 turns' },
+    heal: [2, 6] },
+  rushmaster: { name: 'Rush Master', icon: '⏱️', color: '#5dade2', hp: 38, ac: 4, base: { spd: 9, str: 4, eng: 3, lck: 5, res: 2 }, desc: 'Beat every boss in a row. Faster than anyone alive.', extra: true, legend: 'rush',
+    atk: { name: 'Speed Strike', dice: [1, 8], hits: 3, range: 1, stat: 'spd' },
+    ability: { name: 'Blink Barrage', mp: 5, dice: [2, 8], hits: 2, range: 5, stat: 'spd', auto: true, desc: 'Teleport hits: 2× 2d8 from range 5, never misses' },
+    spell: { name: 'Overclock', mp: 4, target: 'self', self: { type: 'haste', turns: 3 }, shield: 8, desc: 'Speedy 3 turns + 8 shield' },
+    heal: [1, 6] },
+  phoenix: { name: 'Phoenix Knight', icon: '☀️', color: '#ff7a1a', hp: 46, ac: 3, base: { spd: 4, str: 6, eng: 5, lck: 3, res: 4 }, desc: 'Rises from the ashes! Comes back to life ONCE in every fight.', extra: true, legend: 'ngplus', rebirth: true,
+    atk: { name: 'Phoenix Talon', dice: [1, 10], range: 1, stat: 'str', effect: { type: 'burn', turns: [2, 2], chance: 0.4 } },
+    ability: { name: 'Rising Flame', mp: 5, dice: [3, 8], range: 4, aoe: 1, stat: 'eng', auto: true, effect: { type: 'burn', turns: [2, 3], chance: 0.6 }, desc: 'A wave of fire: 3d8 area, burns' },
+    spell: { name: 'Warm Ashes', mp: 5, target: 'party', partyHeal: [2, 8], shield: 6, desc: 'Team heals 2d8 + 6 shield' },
+    heal: [2, 6] },
   // ---- the newest classes ----
   guardian: { name: 'Guardian', icon: '🧱', color: '#7f8c8d', hp: 52, ac: 5, base: { spd: 2, str: 4, eng: 2, lck: 2, res: 7 }, desc: 'A living wall. Takes the hits so friends don\'t have to.', extra: true, isNew: true,
     atk: { name: 'Shield Slam', dice: [1, 8], range: 1, stat: 'str', effect: { type: 'stun', turns: [1, 1], chance: 0.2 } },
@@ -234,8 +265,11 @@ const CLASS_ROLES = {
   magic:   { icon: '🔮', name: 'Magic', type: 'The Clever Spellcaster', classes: ['wizard', 'sorcerer', 'witch', 'stormcaller', 'summoner', 'warlock', 'illusionist', 'chronomancer', 'necromancer'] },
   healer:  { icon: '💚', name: 'Healers', type: 'The Kind Protector', classes: ['cleric', 'fairy', 'moonpriest', 'battlechef', 'druid', 'bard', 'shaman', 'alchemist'] },
   sneaky:  { icon: '💨', name: 'Fast & Sneaky', type: 'The Speedy Trickster', classes: ['rogue', 'ninja', 'jester', 'flamedancer', 'monk', 'vampire', 'pirate'] },
+  legend:  { icon: '👑', name: 'Legendary', type: 'The Living Legend', classes: ['dragonknight', 'starcaller', 'shadowlord', 'champion', 'rushmaster', 'phoenix'] },
   ranged:  { icon: '🏹', name: 'Ranged', type: 'The Sharp-Eyed Hunter', classes: ['ranger', 'sniper', 'falconer', 'gunslinger', 'artificer', 'beastmaster'] },
 };
+// 👑 how each Legendary class is unlocked (saved on this device)
+const LEGEND_HOW = { story: 'Beat the whole story (any ending)', end_peace: 'Get the 🕊️ Peace Ending', end_shadow: 'Get the 🌑 Shadow Ending', end_hero: 'Get the ⚔️ Hero Ending', rush: 'Finish the ⏱️ Boss Rush', ngplus: 'Beat the story on 🔥 New Game+' };
 function roleOf(cls) { for (const k in CLASS_ROLES) if (CLASS_ROLES[k].classes.includes(cls)) return k; return 'fighter'; }
 // 🧭 personality quiz: 5 questions, answers A-D
 const QUIZ = [

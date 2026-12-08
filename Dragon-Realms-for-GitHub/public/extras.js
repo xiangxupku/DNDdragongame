@@ -1,6 +1,8 @@
 // ============ 📜 UPDATES LIST · 🌐 LANGUAGE · 📱 PHONE/PC MODE · 💬 CHAT · 📷 SKIN UPLOAD ============
 // ---------------- 📜 every update we added ----------------
 const UPDATES = [
+  { v: '3.0', name: 'Legendary Classes', items: ['👑 6 secret LEGENDARY classes you unlock by finishing the game:', '🐲 Dragon Knight (beat the story) — starts riding a full-grown dragon!', '🌟 Starcaller (Peace Ending) — the best healer, throws falling stars',
+    '🌑 Shadow Lord (Shadow Ending) — drinks life and reads minds', '🏆 Champion (Hero Ending) — strong at everything', '⏱️ Rush Master (finish Boss Rush) — the fastest hero ever', '☀️ Phoenix Knight (beat New Game+) — comes back to life once every fight!'] },
   { v: '2.9', name: 'Elite Dragons', items: ['⭐ From level 5, 1 in every 3 dragons is an ELITE: it has 1.5× the HP of your strongest hero and hits for about 2/3 of your damage', 'Elites glow gold with a ⭐ star, so you can see them coming'] },
   { v: '2.8', name: 'Every Village Is Different', items: ['❄️ Frostholm got its own 9 people: Elder Frida, Ice Fisher Nils, Furrier Olga, Blacksmith Bjorn, Sled-Dragon Inga, Lucky Lars, Fur Trader Sven, Cocoa Mae and your Winter Cabin',
     'Its own shops (Frost Forge sells Frost Blades and Crystal Armor!) and ☕ Hot Cocoa that heals and thaws you out',

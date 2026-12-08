@@ -217,7 +217,23 @@ function classInfoHtml(cls) {
 }
 const STAT_COLORS = { spd: '#5dade2', str: '#e74c3c', eng: '#9b59b6', lck: '#2ecc71', res: '#f39c12' };
 let pickRole = 'all';
-function pickClassNow(k) { if (draft.cls !== k) { draft.cls = k; draft.stats = { ...CLASSES[k].base }; } renderPick(); }
+function unlocks() { return load('dnd_unlocks') || {}; }
+function classLocked(k) { const L = CLASSES[k] && CLASSES[k].legend; return !!L && !unlocks()[L]; }
+function pickClassNow(k) {
+  if (classLocked(k)) { const C = CLASSES[k]; return popup(`🔒 ${C.icon} ${C.name} is a LEGENDARY class!\n\nTo unlock it: ${LEGEND_HOW[C.legend]}.\n\n${C.desc}`); }
+  if (draft.cls !== k) { draft.cls = k; draft.stats = { ...CLASSES[k].base }; } renderPick();
+}
+// 👑 unlock Legendary classes when you finish the game
+let unlockSeen = '';
+function checkUnlocks() {
+  if (!S || watch.on || S.phase !== 'victory' || S.arena || S.pvp) return;
+  const key = S.seq + ':' + S.phase; if (key === unlockSeen) return; unlockSeen = key;
+  const got = []; if (S.ending) { got.push('story', 'end_' + S.ending); if (S.ngp) got.push('ngplus'); } if (S.rush && S.rush.done) got.push('rush');
+  const u = unlocks(), fresh = got.filter(k => !u[k]); if (!fresh.length) return;
+  fresh.forEach(k => u[k] = Date.now()); store('dnd_unlocks', u);
+  const cls = Object.entries(CLASSES).filter(([, C]) => fresh.includes(C.legend)).map(([, C]) => `${C.icon} ${C.name}`);
+  if (cls.length) setTimeout(() => popup(`👑 LEGENDARY CLASS UNLOCKED!\n\n${cls.join('\n')}\n\nMake a new hero to play it — look for the 👑 Legendary group!`), 1500);
+}
 function renderPick() {
   const n = Object.keys(CLASSES).length;
   $('roleChips').innerHTML = `<button data-r="all" class="${pickRole === 'all' ? 'on' : ''}">🌟 All (${n})</button>` +
@@ -226,8 +242,8 @@ function renderPick() {
   $('roleChips').querySelectorAll('button').forEach(b => b.onclick = () => { pickRole = b.dataset.r; renderPick(); });
   const list = Object.entries(CLASSES).filter(([k, C]) => pickRole === 'all' || (pickRole === 'new' ? C.isNew : roleOf(k) === pickRole));
   $('classGrid').innerHTML = list.map(([k, C]) => { const R = CLASS_ROLES[roleOf(k)];
-    return `<button class="ccard ${k === draft.cls ? 'on' : ''}" data-c="${k}" style="--cc:${C.color}" title="${esc(C.desc)}">
-      ${C.isNew ? '<span class="newTag">NEW</span>' : ''}${PHB_CLASSES.includes(k) ? '<span class="phbTag" title="Player\'s Handbook class">📖</span>' : ''}
+    return `<button class="ccard ${k === draft.cls ? 'on' : ''} ${classLocked(k) ? 'locked' : ''}" data-c="${k}" style="--cc:${C.color}" title="${esc(C.desc)}">
+      ${classLocked(k) ? '<span class="lockTag">🔒</span>' : C.legend ? '<span class="newTag" style="background:#d4ac0d">👑</span>' : C.isNew ? '<span class="newTag">NEW</span>' : ''}${PHB_CLASSES.includes(k) ? '<span class="phbTag" title="Player\'s Handbook class">📖</span>' : ''}
       <span class="cic">${C.icon}</span><b>${C.name}</b><span class="crole">${R.icon} ${R.name}</span>
       <span class="cbars">${Object.keys(STAT_NAMES).map(s => `<i title="${STAT_NAMES[s]} ${C.base[s]}" style="height:${Math.max(3, C.base[s] * 2.6)}px;background:${STAT_COLORS[s]}"></i>`).join('')}</span></button>`; }).join('');
   $('classGrid').querySelectorAll('.ccard').forEach(b => b.onclick = () => pickClassNow(b.dataset.c));
@@ -660,7 +676,7 @@ function canFreeUse() { return S && ['explore', 'clear', 'levelup'].includes(S.p
 function onState() {
   if (!S) return;
   if (duel && isHost && S.pvp && S.phase === 'victory' && S.duelNo && duel.reported !== S.duelNo) { duel.reported = S.duelNo; duel.result = null; wsSend({ t: 'duelEnd', no: S.duelNo, winners: S.winners || [] }); }
-  trackDaily(S);
+  trackDaily(S); checkUnlocks();
   helper.s = S;
   renderTrade(); renderTradeBtns();
   if (S.phase === 'lobby') { if (renderer.lastSeq < 0) renderer.lastSeq = 0; if (mode === 'online') renderLobby(); return; }

@@ -93,6 +93,10 @@ THE JOURNEY (every new place has its own cutscene)
 ✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
    glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
    Guardian elder shields you +5 every turn.
+👑 v3.0 — LEGENDARY CLASSES (NEW!): 6 secret classes you unlock by finishing the game (saved on your device):
+   🐲 Dragon Knight — beat the story (starts riding Blaze, a full-grown dragon) · 🌟 Starcaller — get the Peace Ending
+   · 🌑 Shadow Lord — get the Shadow Ending · 🏆 Champion — get the Hero Ending · ⏱️ Rush Master — finish the Boss Rush
+   · ☀️ Phoenix Knight — beat New Game+ (comes back to life once every fight). 48 classes in all!
 ⭐ v2.9 — ELITE DRAGONS (NEW!): once your team is level 5+, 1 in 3 dragons is an ELITE with 1.5× the HP of your
    strongest hero, and it hits for about 2/3 of your hero's damage. Elites glow gold with a ⭐. (Bosses stay the same.)
 🏘️ v2.8 — EVERY VILLAGE IS DIFFERENT (NEW!): Frostholm has its own 9 people, shops and layout (log cabins, a round
