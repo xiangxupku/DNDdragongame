@@ -1,6 +1,9 @@
 // ============ 📜 UPDATES LIST · 🌐 LANGUAGE · 📱 PHONE/PC MODE · 💬 CHAT · 📷 SKIN UPLOAD ============
 // ---------------- 📜 every update we added ----------------
 const UPDATES = [
+  { v: '2.7', name: 'Deep Snow', items: ['❄️ 2 new snow dragons: FrostFang (fast, icy bites) and AuroraWing (glows like the northern lights, its flash can stun)', 'MORE dragons in every snowy area',
+    'Snow details: snowdrifts, footprints that YOU and the dragons leave behind, breath clouds in the cold, sparkling glints, wind, snowbanks and a cracked frozen lake',
+    'Giant dragon shadows fly over the snow', 'Frostholm: snow on the roofs, icicles, chimney smoke, snowmen, an ice dragon statue and baby snow dragons hopping around'] },
   { v: '2.6', name: 'The Frozen North & the Dragon Hunters', items: ['New chapters: ❄️ Frostholm Village (a snowy village!), the Frozen North (Snowy Pass, dark glowing Crystal Caves, the Frozen Lake, the IceWing Queen) and 🧪 the Hunters\' Lab',
     'Fight HUMAN dragon hunters who use dragons for tests — free the dragons and beat Professor Grimsby', 'New dragons: SnowWings and CrystalWings', '🎁 Gift boxes instead of chests in the snow',
     '🔧 ALL weapons and armor wear out now (fix them with Repair Kits or the Blacksmith)', '🐲 Your dragon grows by fighting — and you can set dragons free 🕊️', '💫 Teleport Stones + 2 new side quests',

@@ -670,6 +670,7 @@ class Engine {
   }
   buildVillage() {
     const s = this.s, st = this.stageDef(), tl = buildTiles('village', 0);
+    if (MAPS[s.map].snow) for (const [x, y, d] of [[13, 0, 'snowman'], [13, 8, 'snowman'], [7, 1, 'icestatue'], [4, 1, 'snowman']]) if (!tl.t[y][x]) { tl.t[y][x] = 1; tl.d[y][x] = d; }
     s.tiles = tl.t; s.deco = tl.d; s.stageName = (st.rush ? `⏱️ Boss ${s.rush.i + 1}/${BOSS_RUSH.length}: ` : '') + st.name;
     s.npcs = VILLAGE_NPCS.map((n, i) => ({ id: 'n' + i, idx: i, role: n.role, name: n.name, icon: n.icon, shirt: n.shirt, x: n.x, y: n.y }));
     const [ex, ey] = st.exit; s.exit = { x: ex, y: ey, icon: st.exitIcon }; s.exitOpen = true;

@@ -329,6 +329,12 @@ const TRIBES = {
   crystal: { name: 'CrystalWing', el: 'Crystal', body: '#b38cff', belly: '#e8d8ff', wing: '#7dd3ff', fx: 'ice', style: 'shimmer', move: 3, ac: 14,
            a1: { name: 'Crystal Claws', range: 1 }, a2: { name: 'Prism Beam', range: 4, status: 'blur' },
            desc: 'Hides in glowing caves. Its Prism Beam blinds you with rainbow light.' },
+  frostfang: { name: 'FrostFang', el: 'Ice', body: '#d0e4f0', belly: '#ffffff', wing: '#7fb3d5', fx: 'ice', style: 'tail', move: 4, ac: 13,
+           a1: { name: 'Icy Fangs', range: 1, status: 'bleed', chance: 0.4 }, a2: { name: 'Frost Pounce', range: 2, status: 'slow' },
+           desc: 'A fast pack hunter of the snowfields. Its icy bite makes you bleed.' },
+  aurora:  { name: 'AuroraWing', el: 'Light', body: '#5ad1ff', belly: '#c8ffe8', wing: '#b38cff', fx: 'ice', style: 'shimmer', move: 3, ac: 14, fly: true,
+           a1: { name: 'Shimmer Claws', range: 1 }, a2: { name: 'Aurora Flash', range: 4, status: 'stun', chance: 0.35, aoe: 1 },
+           desc: 'Glows like the northern lights. Its flash can stun everyone near you.' },
   magmaw: { name: 'Warden Magmaw', el: 'Lava', body: '#3a1a10', belly: '#ff7b00', wing: '#c0392b', fx: 'fire', style: 'tail', move: 3, ac: 15, special: true,
            moves: ['m1', 'm2', 'm3', 'm4', 'm5'],
            m1: { name: 'Magma Claws', range: 1, dice: [3, 10, 4], status: 'burn', turns: [2, 2], chance: 0.5 },
@@ -412,10 +418,10 @@ const MAPS = [
   { key: 'frostvillage', skin: 'village', snow: true, type: 'village', name: 'Frostholm Village', icon: '🏔️', epilogue: true, stages: [
     { name: 'Frostholm Village', exit: [13, 4], exitIcon: '❄️' } ] },
   { key: 'frost', type: 'dragon', name: 'The Frozen North', tribe: 'ice', icon: '❄️', epilogue: true, snow: true, stages: [
-    { name: 'The Snowy Pass', tribes: ['ice', 'snow'], start: 2, kills: 4, every: 2, exit: [13, 4], exitIcon: '🕳️' },
-    { name: 'The Crystal Caves', tribes: ['crystal', 'snow'], start: 2, kills: 5, every: 2, exit: [13, 4], exitIcon: '🕳️', cave: true },
-    { name: 'The Frozen Lake', tribes: ['snow', 'ice', 'crystal'], start: 3, kills: 5, every: 2, exit: [13, 4], exitIcon: '🏔️', iceLake: true },
-    { name: 'The Glacier Throne: the IceWing Queen', start: 1, every: 3, queen: true } ] },
+    { name: 'The Snowy Pass', tribes: ['ice', 'snow', 'frostfang'], start: 3, kills: 5, every: 2, exit: [13, 4], exitIcon: '🕳️' },
+    { name: 'The Crystal Caves', tribes: ['crystal', 'aurora', 'snow'], start: 3, kills: 5, every: 2, exit: [13, 4], exitIcon: '🕳️', cave: true },
+    { name: 'The Frozen Lake', tribes: ['snow', 'ice', 'crystal', 'frostfang', 'aurora'], start: 4, kills: 6, every: 2, exit: [13, 4], exitIcon: '🏔️', iceLake: true },
+    { name: 'The Glacier Throne: the IceWing Queen', tribes: ['ice', 'snow', 'frostfang'], start: 2, every: 2, queen: true } ] },
   { key: 'lab', type: 'dragon', name: "The Hunters' Lab", tribe: 'sky', icon: '🧪', epilogue: true, stages: [
     { name: 'The Cage Room', humans: ['hunter', 'labscientist'], start: 3, kills: 4, every: 2, exit: [13, 4], exitIcon: '🚪', cages: true },
     { name: 'The Test Arena', humans: ['hunter', 'guard', 'labscientist'], testDragons: ['sky', 'sea', 'mud'], start: 3, kills: 5, every: 2, exit: [13, 4], exitIcon: '🚪' },

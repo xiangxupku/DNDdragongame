@@ -93,6 +93,9 @@ THE JOURNEY (every new place has its own cutscene)
 ✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
    glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
    Guardian elder shields you +5 every turn.
+❄️ v2.7 — DEEP SNOW (NEW!): 2 new snow dragons (FrostFang, AuroraWing) and more dragons in every snowy area.
+   Snowdrifts, footprints in the snow, breath clouds, glints, wind, a cracked frozen lake, giant dragon shadows flying
+   over you, and Frostholm with snowy roofs, icicles, chimney smoke, snowmen, an ice dragon statue and baby snow dragons.
 ❄️ v2.6 — THE FROZEN NORTH & THE DRAGON HUNTERS (NEW!)
    New chapters after Back to School: ❄️ Frostholm Village (a snowy village), the Frozen North (Snowy Pass, the dark
    Crystal Caves where only your light shines, the Frozen Lake, the IceWing Queen) and 🧪 the Hunters' Lab, where
