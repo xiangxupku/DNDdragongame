@@ -30,6 +30,7 @@ function hitBonus(p, s) {
   const w = gearOf(p, 'weapon'), o = gearOf(p, 'offhand');
   return 2 + Math.floor(p.stats.lck / 3) + Math.floor(p.lvl / 2) + (p.status.inspired ? 3 : 0) - (p.status.blur ? 5 : 0) - (isDesert(s) ? 2 : 0) + ((w && w.hit) || 0) + ((o && o.hit) || 0);
 }
+function heroDmg(p) { const A = CLASSES[p.cls].atk; return (A.dice[0] * (A.dice[1] + 1) / 2 + dmgBonus(p, A.stat)) * (A.hits || 1); } // a hero's normal hit
 function dmgBonus(p, stat) {
   const w = gearOf(p, 'weapon'), o = gearOf(p, 'offhand');
   return (stat ? Math.floor(p.stats[stat] * 0.6) : 0) + (p.status.rage ? 4 : 0) + (p.status.mighty ? 5 : 0) + (p.status.inspired ? 3 : 0) + ((w && w.dmg) || 0) +
@@ -751,6 +752,13 @@ class Engine {
       e.leveled = true; e.lvl = L + rnd(1, 2) + (e.chief ? 1 : 0); // always a little stronger than you!
       const ng = this.s.ngp || 0, mul = (1 + (e.lvl - 1) * 0.08) * (1 + ng * 0.25); e.maxHp = Math.round(e.maxHp * mul); e.hp = Math.round(e.hp * mul);
       e.pow = Math.max(e.pow, 2 + Math.floor(e.lvl * 0.6) + (e.chief ? 2 : 0)) + ng;
+      const heroes = this.alivePlayers().filter(p => !p.companion), s = this.s;
+      if (L >= ELITE_LVL && !e.chief && !e.illusion && !s.arena && !s.pvp && !s.rush && heroes.length && Math.random() < ELITE_CHANCE) { // ⭐ ELITE dragon
+        e.elite = true; e.maxHp = e.hp = Math.round(Math.max(...heroes.map(p => p.maxHp)) * 1.5);
+        e.eliteDmg = Math.max(4, Math.round(Math.max(...heroes.map(heroDmg)) * 2 / 3)); e.name = '⭐ Elite ' + e.name; e.ac += 1;
+        this.log(`⭐ An ELITE ${TRIBES[e.tribe].name} appears! ${e.maxHp} HP (1.5× yours) and it hits for about ${e.eliteDmg}. Be careful!`);
+        this.fx({ kind: 'text', id: e.id, text: '⭐ ELITE!', color: '#ffd700' });
+      }
     }
   }
   startRound() {
@@ -1437,6 +1445,7 @@ class Engine {
     if (tP && (e.kind === 'dragon' || e.kind === 'hunter') && e.lvl) dmg += Math.floor(e.lvl / 2); // higher-level dragons hit harder
     if (tP && e.kind !== 'student') dmg = Math.round(dmg * this.dif().dmg);
     if (tP && e.ptype !== 'mechabrutus' && (e.kind === 'bully' || (MAPS[this.s.map] && MAPS[this.s.map].type === 'school'))) dmg = Math.ceil(dmg * 0.6); // school is easy
+    if (e.elite && tP) dmg = Math.round(e.eliteDmg * (0.85 + Math.random() * 0.3) * this.dif().dmg) + (d20 === 20 ? 5 : 0); // ⭐ elites hit for 2/3 of your damage
     if (e.kind === 'dragon') this.fx({ kind: A.range > 1 ? 'breath' : 'slash', from: e.id, to: t.id, style: D.fx, aoe: A.aoe || 0 });
     else this.fx({ kind: A.range > 1 ? 'bolt' : 'slash', from: e.id, to: t.id, color: D.shirt, aoe: A.aoe || 0 });
     const rolls = [{ s: 20, v: d20 }, ...dice.map(v => ({ s: dz[1], v }))];

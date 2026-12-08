@@ -866,6 +866,7 @@ function endingOf(ch) { ch = ch || {}; const good = ['dark', 'prisoners', 'crown
 // ⏱️ BOSS RUSH: every boss in a row
 const BOSS_RUSH = [['ship', 2], ['pond', 3], ['desert', 3], ['stronghold', 2], ['arena', 4], ['darkpeak', 2], ['volcano', 2], ['seakingdom', 2], ['school2', 2]];
 const RUSH_LVL = 10;
+const ELITE_LVL = 5, ELITE_CHANCE = 1 / 3; // ⭐ from level 5, 1 in 3 dragons is an ELITE: 1.5× your HP, hits for 2/3 of your damage
 
 const DIFFICULTY = {
   story:      { name: 'Story',      icon: '📖', hp: 0.5, dmg: 0.4, hit: -4, reward: 1.5, revive: true, desc: 'Just enjoy the story! Very weak enemies — and if your team falls, the gods bring you right back.' },

@@ -93,6 +93,8 @@ THE JOURNEY (every new place has its own cutscene)
 ✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
    glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
    Guardian elder shields you +5 every turn.
+⭐ v2.9 — ELITE DRAGONS (NEW!): once your team is level 5+, 1 in 3 dragons is an ELITE with 1.5× the HP of your
+   strongest hero, and it hits for about 2/3 of your hero's damage. Elites glow gold with a ⭐. (Bosses stay the same.)
 🏘️ v2.8 — EVERY VILLAGE IS DIFFERENT (NEW!): Frostholm has its own 9 people, shops and layout (log cabins, a round
    plaza around a frozen pond, lanterns), the Frost Forge sells Frost Blades and Crystal Armor, Cocoa Mae sells ☕ Hot
    Cocoa (heals + thaws you out), and Frostholm, the Frozen North and the Hunters' Lab have their own music.

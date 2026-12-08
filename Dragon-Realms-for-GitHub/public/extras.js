@@ -1,6 +1,7 @@
 // ============ 📜 UPDATES LIST · 🌐 LANGUAGE · 📱 PHONE/PC MODE · 💬 CHAT · 📷 SKIN UPLOAD ============
 // ---------------- 📜 every update we added ----------------
 const UPDATES = [
+  { v: '2.9', name: 'Elite Dragons', items: ['⭐ From level 5, 1 in every 3 dragons is an ELITE: it has 1.5× the HP of your strongest hero and hits for about 2/3 of your damage', 'Elites glow gold with a ⭐ star, so you can see them coming'] },
   { v: '2.8', name: 'Every Village Is Different', items: ['❄️ Frostholm got its own 9 people: Elder Frida, Ice Fisher Nils, Furrier Olga, Blacksmith Bjorn, Sled-Dragon Inga, Lucky Lars, Fur Trader Sven, Cocoa Mae and your Winter Cabin',
     'Its own shops (Frost Forge sells Frost Blades and Crystal Armor!) and ☕ Hot Cocoa that heals and thaws you out',
     'A new layout: log cabins, a round stone plaza around a frozen pond, glowing lanterns, snowmen and an ice dragon statue', '🎵 New music for Frostholm, the Frozen North and the Hunters\' Lab'] },
