@@ -919,7 +919,7 @@ function openTalk(npcId) { ui.talkOpen = npcId; renderTalk(); }
 function closeTalk() { ui.talkOpen = null; $('talk').style.display = 'none'; $('talk').dataset.h = ''; }
 function renderTalk() {
   const n = S.npcs.find(x => x.id === ui.talkOpen), me = myHero(); if (!n || !me) return closeTalk();
-  const N = VILLAGE_NPCS[n.idx];
+  const N = villageNpcsOf(MAPS[S.map])[n.idx];
   let body = '';
   const goods = (N.goods || []).map(id => {
     const B = BAGS[id], I = B || ITEMS[id], price = I.price;
@@ -969,7 +969,7 @@ function questHtml(N) {
     if (Q.giver === N.role) {
       if (!q) out += `<div class="qRow">📜 <b>${Q.icon} ${Q.name}</b> — <i>"${esc(Q.text)}"</i><br><button class="gold" data-quest="${k}:take">📜 Take the quest</button></div>`;
       else if (q.st === 'done') out += `<div class="qRow muted">✔ ${Q.icon} ${Q.name} — finished. Thank you!</div>`;
-      else if (Q.to) out += `<div class="qRow">📜 ${Q.icon} ${Q.name}: bring it to ${esc(VILLAGE_NPCS.find(n => n.role === Q.to).name)}!</div>`;
+      else if (Q.to) out += `<div class="qRow">📜 ${Q.icon} ${Q.name}: bring it to ${esc(villageNpcsOf(MAPS[S.map]).find(n => n.role === Q.to).name)}!</div>`;
       else if (Q.need || q.st === 'ready') out += `<div class="qRow">📜 ${Q.icon} <b>${Q.name}</b>${Q.need ? ' — ' + Object.entries(Q.need).map(([i, n]) => `${n}× ${ITEMS[i].icon} ${ITEMS[i].name}`).join(', ') : ' ✅ done!'}<br><button class="gold" data-quest="${k}:turnin">🎁 Turn in — 💰 ${Q.gold}</button></div>`;
       else out += `<div class="qRow">📜 ${Q.icon} ${Q.name}: ${Q.count ? `${q.n}/${Q.count}` : 'still looking…'} <span class="muted">— ${esc(Q.text)}</span></div>`;
     } else if (Q.to === N.role && q && q.st === 'ready') out += `<div class="qRow">📜 ${Q.icon} You have a delivery for ${esc(N.name)}!<br><button class="gold" data-quest="${k}:turnin">🎁 Give it — 💰 ${Q.gold}</button></div>`;
@@ -1182,7 +1182,7 @@ $('cv').addEventListener('mouseleave', () => { $('infoBox').innerHTML = ''; rend
 function showInfo(e) {
   clearTimeout(infoTimer); infoTimer = setTimeout(() => { $('infoBox').innerHTML = ''; }, 5000);
   if (e.merchant) { $('infoBox').innerHTML = `<b style="font-size:15px">🧳 ${esc(MERCHANT.name)}</b> — traveling trader<br><span class="muted">Click him to sell loot and buy potions (it doesn't use your turn).</span>`; return; }
-  if (e.role) { const N = VILLAGE_NPCS[e.idx]; $('infoBox').innerHTML = `<b style="font-size:15px">${N.icon} ${esc(N.name)}</b> — ${N.sign}<br><span class="muted">Click to walk over and talk.</span>`; return; }
+  if (e.role) { const N = villageNpcsOf(MAPS[S.map])[e.idx]; $('infoBox').innerHTML = `<b style="font-size:15px">${N.icon} ${esc(N.name)}</b> — ${N.sign}<br><span class="muted">Click to walk over and talk.</span>`; return; }
   if (e.kind === 'dragon') {
     const T = TRIBES[e.tribe];
     $('infoBox').innerHTML = `<b style="font-size:15px">🐉 ${e.name}</b> — ${T.el} type · HP ${e.hp}/${e.maxHp} · Armor ${e.ac}<br>

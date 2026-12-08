@@ -322,7 +322,12 @@ class Renderer {
       g.fillText(`YORKSON CREEK MIDDLE • FLOOR ${s.stage + 1} • DAY ${s.day || 1}`, 12, 1.4 * TS);
     } else if (key === 'village') {
       const snowV = MAPS[s.map].snow; for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { g.fillStyle = snowV ? ((x + y) % 2 ? '#e6eef6' : '#dbe6f0') : (x + y) % 2 ? '#62a043' : '#5a983c'; g.fillRect(x * TS, y * TS, TS, TS); }
-      g.fillStyle = snowV ? '#a8b8c8' : '#b8935a'; g.fillRect(0, 4 * TS + 8, W, TS - 16); g.fillRect(3 * TS + 8, 0, TS - 16, H); g.fillRect(8 * TS + 8, 0, TS - 16, H);
+      if (MAPS[s.map].npcKey === 'frost') { // a round stone plaza around the frozen pond, with paths to the gate
+        g.fillStyle = '#9fb0c0'; g.beginPath(); g.ellipse(7 * TS, 5 * TS, 4.2 * TS, 3.1 * TS, 0, 0, 7); g.fill();
+        g.fillStyle = '#b8c6d4'; g.beginPath(); g.ellipse(7 * TS, 5 * TS, 3.6 * TS, 2.5 * TS, 0, 0, 7); g.fill();
+        g.strokeStyle = 'rgba(80,100,120,0.35)'; g.lineWidth = 1; for (let r = 0.8; r < 3.6; r += 0.7) { g.beginPath(); g.ellipse(7 * TS, 5 * TS, r * TS, r * 0.7 * TS, 0, 0, 7); g.stroke(); }
+        g.fillStyle = '#9fb0c0'; g.fillRect(10 * TS, 4 * TS + 10, 4 * TS, TS - 20); g.fillRect(0, 4 * TS + 10, 3.5 * TS, TS - 20);
+      } else { g.fillStyle = snowV ? '#a8b8c8' : '#b8935a'; g.fillRect(0, 4 * TS + 8, W, TS - 16); g.fillRect(3 * TS + 8, 0, TS - 16, H); g.fillRect(8 * TS + 8, 0, TS - 16, H); }
       g.fillStyle = 'rgba(0,0,0,0.07)'; for (let x = 0; x < W; x += 30) g.fillRect(x, 4 * TS + 30, 12, 4);
     } else if (key === 'forest') {
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const X = x * TS, Y = y * TS, tt = s.tiles[y][x];
@@ -458,9 +463,11 @@ class Renderer {
   drawDeco(g, d, x, y, t) {
     g.save(); g.translate(x, y);
     if (d.startsWith('house:')) { // 2x2 village building
-      const n = VILLAGE_NPCS[+d.split(':')[1]], X = -30, Y = -24, W = 124, H = 112;
+      const n = villageNpcsOf(this.s && MAPS[this.s.map])[+d.split(':')[1]], X = -30, Y = -24, W = 124, H = 112, cabin = this.s && MAPS[this.s.map].npcKey === 'frost';
       g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(X + 6, Y + 12, W, H - 8);
-      g.fillStyle = '#e8d3a8'; g.fillRect(X, Y + 30, W, H - 34);
+      if (cabin) { g.fillStyle = '#7a4a2a'; g.fillRect(X, Y + 30, W, H - 34); g.strokeStyle = '#4a2a14'; g.lineWidth = 2; for (let ly = Y + 38; ly < Y + H - 4; ly += 9) { g.beginPath(); g.moveTo(X, ly); g.lineTo(X + W, ly); g.stroke(); }
+        g.fillStyle = '#5a3418'; for (let ly = Y + 34; ly < Y + H - 4; ly += 9) { g.beginPath(); g.arc(X + 2, ly + 4, 4, 0, 7); g.arc(X + W - 2, ly + 4, 4, 0, 7); g.fill(); } }
+      else { g.fillStyle = '#e8d3a8'; g.fillRect(X, Y + 30, W, H - 34); }
       g.fillStyle = n.house[2]; g.beginPath(); g.moveTo(X - 8, Y + 34); g.lineTo(X + W / 2, Y - 10); g.lineTo(X + W + 8, Y + 34); g.fill();
       g.fillStyle = '#5a3a1a'; g.fillRect(X + W / 2 - 12, Y + H - 40, 24, 36);
       g.fillStyle = `rgba(255,220,120,${0.7 + 0.3 * Math.sin(t * 2 + x)})`; g.fillRect(X + 14, Y + 50, 20, 18); g.fillRect(X + W - 34, Y + 50, 20, 18);
@@ -485,7 +492,7 @@ class Renderer {
       g.fillStyle = '#bde0fe'; g.fillRect(-12, -24, 24, 18); g.fillStyle = '#f1c40f'; g.beginPath(); g.arc(16, 4, 3.5, 0, 7); g.fill(); g.restore(); return;
     }
     if (d === 'arenawall') { g.restore(); return; }
-    if (d.startsWith('stall:')) { const n = VILLAGE_NPCS[+d.split(':')[1]];
+    if (d.startsWith('stall:')) { const n = villageNpcsOf(this.s && MAPS[this.s.map])[+d.split(':')[1]];
       g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(-26, 8, 56, 22); g.fillStyle = '#8b5a2b'; g.fillRect(-28, -2, 56, 26);
       for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#fff' : n.stall[2]; g.fillRect(-30 + i * 15, -26, 15, 14); }
       g.fillStyle = '#5a3a1a'; g.fillRect(-28, -14, 4, 16); g.fillRect(24, -14, 4, 16);
@@ -530,6 +537,12 @@ class Renderer {
       case 'bars': g.fillStyle = '#2b2b2b'; g.fillRect(-28, -30, 56, 6); g.fillRect(-28, 22, 56, 6); for (let i = -24; i <= 24; i += 12) { g.fillStyle = '#555'; g.fillRect(i - 2, -30, 5, 58); g.fillStyle = '#888'; g.fillRect(i - 1, -30, 1, 58); } break;
       case 'coral': g.fillStyle = '#ff6f91'; for (let i = -2; i <= 2; i++) { g.save(); g.rotate(i * 0.35); g.fillRect(-4, -30 + Math.abs(i) * 6, 8, 44 - Math.abs(i) * 6); g.beginPath(); g.arc(0, -30 + Math.abs(i) * 6, 6, 0, 7); g.fill(); g.restore(); } g.fillStyle = '#ffc75f'; g.beginPath(); g.arc(-10, 4, 5, 0, 7); g.arc(12, -2, 4, 0, 7); g.fill(); break;
       case 'seaweed': g.strokeStyle = '#2e8b57'; g.lineWidth = 6; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(i * 12, 20); for (let k = 0; k < 6; k++) g.lineTo(i * 12 + Math.sin(t * 2 + k + i) * 7, 20 - k * 9); g.stroke(); } break;
+      case 'icepond': { g.fillStyle = '#9fd4f0'; g.fillRect(-32, -32, 64, 64); g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.moveTo(-28, -10); g.lineTo(-6, -30); g.lineTo(4, -30); g.lineTo(-18, -8); g.fill();
+        g.strokeStyle = 'rgba(80,140,190,0.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-20, 12); g.lineTo(0, 2); g.lineTo(14, 20); g.stroke();
+        if (Math.random() < 0.01) this.parts.push({ x: x + (Math.random() - .5) * 50, y: y + (Math.random() - .5) * 50, vx: 0, vy: 0, life: 20, max: 20, color: '#fff', size: 4, type: 'spark' }); break; }
+      case 'lantern': { g.fillStyle = '#2a2a2a'; g.fillRect(-2, -26, 4, 46); g.fillRect(-8, -32, 16, 4);
+        g.save(); g.globalCompositeOperation = 'lighter'; const lg = g.createRadialGradient(0, -20, 0, 0, -20, 38); lg.addColorStop(0, `rgba(255,200,100,${0.5 + 0.12 * Math.sin(t * 3 + x)})`); lg.addColorStop(1, 'rgba(255,200,100,0)'); g.fillStyle = lg; g.beginPath(); g.arc(0, -20, 38, 0, 7); g.fill(); g.restore();
+        g.fillStyle = '#ffd27a'; g.fillRect(-6, -28, 12, 14); g.strokeStyle = '#2a2a2a'; g.lineWidth = 2; g.strokeRect(-6, -28, 12, 14); g.fillStyle = '#f4f8fc'; g.fillRect(-9, -33, 18, 3); break; }
       case 'snowman': g.fillStyle = 'rgba(0,0,0,0.2)'; g.beginPath(); g.ellipse(2, 22, 20, 6, 0, 0, 7); g.fill();
         g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, 10, 16, 0, 7); g.arc(0, -10, 12, 0, 7); g.arc(0, -26, 9, 0, 7); g.fill();
         g.strokeStyle = 'rgba(150,180,210,0.6)'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 10, 16, 0.2, 2.9); g.stroke();

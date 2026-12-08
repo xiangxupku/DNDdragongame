@@ -1,6 +1,9 @@
 // ============ 📜 UPDATES LIST · 🌐 LANGUAGE · 📱 PHONE/PC MODE · 💬 CHAT · 📷 SKIN UPLOAD ============
 // ---------------- 📜 every update we added ----------------
 const UPDATES = [
+  { v: '2.8', name: 'Every Village Is Different', items: ['❄️ Frostholm got its own 9 people: Elder Frida, Ice Fisher Nils, Furrier Olga, Blacksmith Bjorn, Sled-Dragon Inga, Lucky Lars, Fur Trader Sven, Cocoa Mae and your Winter Cabin',
+    'Its own shops (Frost Forge sells Frost Blades and Crystal Armor!) and ☕ Hot Cocoa that heals and thaws you out',
+    'A new layout: log cabins, a round stone plaza around a frozen pond, glowing lanterns, snowmen and an ice dragon statue', '🎵 New music for Frostholm, the Frozen North and the Hunters\' Lab'] },
   { v: '2.7', name: 'Deep Snow', items: ['❄️ 2 new snow dragons: FrostFang (fast, icy bites) and AuroraWing (glows like the northern lights, its flash can stun)', 'MORE dragons in every snowy area',
     'Snow details: snowdrifts, footprints that YOU and the dragons leave behind, breath clouds in the cold, sparkling glints, wind, snowbanks and a cracked frozen lake',
     'Giant dragon shadows fly over the snow', 'Frostholm: snow on the roofs, icicles, chimney smoke, snowmen, an ice dragon statue and baby snow dragons hopping around'] },

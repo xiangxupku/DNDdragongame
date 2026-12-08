@@ -415,7 +415,7 @@ const MAPS = [
     { name: 'Floor 1 — The Revenge', floor: 1, doors: 1 },
     { name: 'Floor 2 — The School Dance', floor: 2, doors: 1, dance: true },
     { name: 'The Rooftop: MECHA-BRUTUS', floor: 5, doors: 0, boss: 'MECHA-BRUTUS', mecha: true } ] },
-  { key: 'frostvillage', skin: 'village', snow: true, type: 'village', name: 'Frostholm Village', icon: '🏔️', epilogue: true, stages: [
+  { key: 'frostvillage', skin: 'village', snow: true, npcKey: 'frost', type: 'village', name: 'Frostholm Village', icon: '🏔️', epilogue: true, stages: [
     { name: 'Frostholm Village', exit: [13, 4], exitIcon: '❄️' } ] },
   { key: 'frost', type: 'dragon', name: 'The Frozen North', tribe: 'ice', icon: '❄️', epilogue: true, snow: true, stages: [
     { name: 'The Snowy Pass', tribes: ['ice', 'snow', 'frostfang'], start: 3, kills: 5, every: 2, exit: [13, 4], exitIcon: '🕳️' },
@@ -579,6 +579,7 @@ const ITEMS = {
   clover: { name: 'Lucky Clover', icon: '🍀', desc: 'Inspired for 3 turns', target: 'self', price: 25 },
   elixir: { name: 'Phoenix Elixir', icon: '🪶', desc: 'Revive a fallen ally at 50% HP (or full heal)', target: 'ally', dead: true, price: 80 },
   repair: { name: 'Repair Kit', icon: '🔧', desc: 'Fix ALL your gear: +15 durability on each piece', target: 'self', price: 25 },
+  cocoa:  { name: 'Hot Cocoa', icon: '☕', desc: 'Heal 30 HP and thaw out (removes freeze and slow)', target: 'ally', price: 30 },
   tpstone: { name: 'Teleport Stone', icon: '💫', desc: 'After a fight: teleport to the Peaceful Village, then come right back', target: 'self', price: 60 },
   ticket: { name: 'Wheel Ticket', icon: '🎟️', desc: 'Spin the Wheel of Fortune for free!', target: 'self', price: 25 },
   treat:  { name: 'Dragon Treat', icon: '🍖', desc: 'Feed your pet dragon: +1 level (max 5)', target: 'self', price: 40 },
@@ -696,6 +697,24 @@ const VILLAGE_NPCS = [
 // 🧳 the traveling trader shows up on every map: sell your loot, buy the basics
 const MERCHANT = { name: 'Trader Tibbs', icon: '🧳', shirt: '#8e5a2b', greet: 'Psst! Traveling trader here. I buy ANYTHING — and I sell the basics. No need to walk over, just shout!',
   goods: ['potion', 'mana', 'herb', 'repair', 'treat'] };
+// ❄️ FROSTHOLM has its own people, shops and layout (a round plaza around a frozen pond, log cabins)
+const FROST_NPCS = [
+  { role: 'inn', name: 'Elder Frida', icon: '🔥', shirt: '#2980b9', x: 1, y: 2, house: [1, 0, '#8e3b2a'], sign: 'Warm Lodge', greet: 'Come in, come in! Sit by the fire — a warm night\'s rest heals everything.' },
+  { role: 'store', name: 'Ice Fisher Nils', icon: '🎣', shirt: '#16a085', x: 4, y: 2, house: [4, 0, '#2e6d8e'], sign: 'Fishing Hut', greet: 'Fresh from under the ice! Potions, gems… and Teleport Stones for long trips.',
+    goods: ['potion', 'mana', 'herb', 'pot_res', 'pot_speed', 'scale', 'elixir', 'repair', 'tpstone', 'ticket', 'gem', 'ore'] },
+  { role: 'bags', name: 'Furrier Olga', icon: '🧶', shirt: '#a04000', x: 10, y: 2, house: [10, 0, '#6b4c9a'], sign: 'Fur & Packs', greet: 'Warm fur backpacks! They hold more AND keep your snacks from freezing.', goods: ['bag_small', 'bag_big'] },
+  { role: 'smith', name: 'Blacksmith Bjorn', icon: '🔨', shirt: '#2c3e50', x: 1, y: 6, house: [1, 7, '#4a5a6a'], sign: 'Frost Forge', greet: 'My forge never goes cold! Ice blades, crystal armor — and I fix ANY gear.',
+    goods: ['w_sword', 'w_axe', 'w_frost', 'a_chain', 'a_scale', 'a_crystal', 'o_tower', 'o_charm', 'p_dragon', 'b_iron', 'b_swift'], repair: true },
+  { role: 'dragon', name: 'Sled-Dragon Inga', icon: '🛷', shirt: '#b9770e', x: 4, y: 6, house: [4, 7, '#7a5a2a'], sign: 'Dragon Stables', greet: 'My snow dragons pull sleds all day! Want an egg — or should I train your dragon?',
+    goods: ['egg_guard', 'egg_fury', 'egg_battle', 'treat'], train: true },
+  { role: 'wheel', name: 'Lucky Lars', icon: '🔮', shirt: '#7d3c98', x: 10, y: 6, house: [10, 7, '#5b2c6f'], sign: 'Snow Globe Wheel', greet: 'Shake the snow globe, spin the wheel! 25 gold a spin!', wheel: true },
+  { role: 'trader', name: 'Fur Trader Sven', icon: '🦌', shirt: '#6e4a2a', x: 12, y: 3, stall: [12, 2, '#a04000'], sign: 'Trading Post', greet: 'I trade for anything — even old socks! Sell me your loot.', sellAll: true },
+  { role: 'chef', name: 'Cocoa Mae', icon: '☕', shirt: '#e8d7b0', x: 8, y: 2, stall: [8, 1, '#c0392b'], sign: 'Cocoa Cart', greet: 'Hot cocoa! It warms you up AND thaws you out if you get frozen!', goods: ['cocoa', 'stew', 'pie'] },
+  { role: 'base', name: 'Your Winter Cabin', icon: '🏠', shirt: '#d35400', x: 12, y: 5, house: [12, 6, '#d35400'], sign: 'Your Base', greet: 'Your cozy winter cabin! Same trophies, same furniture — it\'s your base, wherever you go.' },
+];
+const FROST_DECOR = [[6, 4, 'icepond'], [7, 4, 'icepond'], [6, 5, 'icepond'], [7, 5, 'icepond'], [13, 0, 'pine'], [7, 0, 'pine'], [13, 8, 'snowman'], [7, 8, 'pine'],
+  [0, 3, 'lantern'], [0, 5, 'lantern'], [13, 1, 'lantern'], [13, 5, 'lantern'], [0, 1, 'snowman'], [12, 0, 'icestatue']];
+function villageNpcsOf(M) { return M && M.npcKey === 'frost' ? FROST_NPCS : VILLAGE_NPCS; }
 const WHEEL_COST = 25;
 const WHEEL = [
   { label: '50 gold', color: '#f1c40f', gold: 50, w: 3 },

@@ -120,11 +120,13 @@ function buildTiles(key, stage, extra) {
   } else if (key === 'battlefield') {
     [[3, 1], [6, 7], [8, 1], [4, 6]].forEach(([x, y], i) => ob(x, y, i % 2 ? 'fire' : 'ruin'));
   } else if (key === 'village') {
-    VILLAGE_NPCS.forEach((n, i) => {
+    const M = extra || {}, NPCS = villageNpcsOf(M);
+    NPCS.forEach((n, i) => {
       if (n.house) { const [hx, hy] = n.house; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) ob(hx + dx, hy + dy, dx || dy ? 'part' : 'house:' + i); }
       if (n.stall) ob(n.stall[0], n.stall[1], 'stall:' + i);
     });
-    ob(7, 4, 'fountain'); ob(12, 1, 'tree'); ob(11, 8, 'tree'); ob(0, 0, 'tree'); ob(0, 8, 'tree'); ob(4, 4, 'tree');
+    if (M.npcKey === 'frost') FROST_DECOR.forEach(([x, y, d]) => { if (!t[y][x]) ob(x, y, d); });
+    else { ob(7, 4, 'fountain'); ob(12, 1, 'tree'); ob(11, 8, 'tree'); ob(0, 0, 'tree'); ob(0, 8, 'tree'); ob(4, 4, 'tree'); }
   }
   return { t, d };
 }
@@ -669,10 +671,9 @@ class Engine {
     this.startRound();
   }
   buildVillage() {
-    const s = this.s, st = this.stageDef(), tl = buildTiles('village', 0);
-    if (MAPS[s.map].snow) for (const [x, y, d] of [[13, 0, 'snowman'], [13, 8, 'snowman'], [7, 1, 'icestatue'], [4, 1, 'snowman']]) if (!tl.t[y][x]) { tl.t[y][x] = 1; tl.d[y][x] = d; }
+    const s = this.s, st = this.stageDef(), tl = buildTiles('village', 0, MAPS[s.map]);
     s.tiles = tl.t; s.deco = tl.d; s.stageName = (st.rush ? `⏱️ Boss ${s.rush.i + 1}/${BOSS_RUSH.length}: ` : '') + st.name;
-    s.npcs = VILLAGE_NPCS.map((n, i) => ({ id: 'n' + i, idx: i, role: n.role, name: n.name, icon: n.icon, shirt: n.shirt, x: n.x, y: n.y }));
+    s.npcs = villageNpcsOf(MAPS[s.map]).map((n, i) => ({ id: 'n' + i, idx: i, role: n.role, name: n.name, icon: n.icon, shirt: n.shirt, x: n.x, y: n.y }));
     const [ex, ey] = st.exit; s.exit = { x: ex, y: ey, icon: st.exitIcon }; s.exitOpen = true;
     this.placePlayers([[1, 4], [2, 4], [1, 5], [2, 5], [1, 3], [2, 3], [3, 5], [3, 3]]);
     s.players.forEach(p => { if (!p.alive) p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; p.status = {}; });
@@ -1006,7 +1007,7 @@ class Engine {
 
   // ---------- shops / village / gear / pets / wheel ----------
   priceOf(id) { return (BAGS[id] || ITEMS[id] || {}).price || 0; }
-  sold(id) { return BAGS[id] || VILLAGE_NPCS.some(n => (n.goods || []).includes(id)); }
+  sold(id) { return BAGS[id] || VILLAGE_NPCS.concat(FROST_NPCS).some(n => (n.goods || []).includes(id)); }
   doBuy(p, id) {
     if (!this.sold(id)) return 'Not for sale';
     const price = this.priceOf(id);
@@ -1893,6 +1894,7 @@ class Engine {
         invTake(p.inv, slot); this.log(`💫 ${p.name} holds up the Teleport Stone… WHOOSH!`);
         this.apply(this.hostOwner, { type: 'tovillage' }); return null; }
       case 'pie': res = `${t.name} +${this.heal(t, 40)} HP`; break;
+      case 'cocoa': delete t.status.freeze; delete t.status.slow; res = `${t.name} +${this.heal(t, 30)} HP and warm again! ☕`; break;
       case 'stew': this.addStatus(p, 'inspired', 3); res = `+${this.heal(p, 15)} HP and Inspired!`; break;
       case 'treat': if (!p.pet) return 'You need a pet dragon'; if (p.pet.lvl >= PET_MAX) return 'Your dragon is max level'; p.pet.lvl++; this.recalc(p); res = `${p.pet.name} grows to level ${p.pet.lvl}!`; if (p.pet.lvl >= PET_MAX) this.evolve(p); break;
       case 'ticket': { invTake(p.inv, slot); this.spin(p, true); if (!free) p.itemUsed = true; return null; }

@@ -93,6 +93,9 @@ THE JOURNEY (every new place has its own cutscene)
 ✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
    glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
    Guardian elder shields you +5 every turn.
+🏘️ v2.8 — EVERY VILLAGE IS DIFFERENT (NEW!): Frostholm has its own 9 people, shops and layout (log cabins, a round
+   plaza around a frozen pond, lanterns), the Frost Forge sells Frost Blades and Crystal Armor, Cocoa Mae sells ☕ Hot
+   Cocoa (heals + thaws you out), and Frostholm, the Frozen North and the Hunters' Lab have their own music.
 ❄️ v2.7 — DEEP SNOW (NEW!): 2 new snow dragons (FrostFang, AuroraWing) and more dragons in every snowy area.
    Snowdrifts, footprints in the snow, breath clouds, glints, wind, a cracked frozen lake, giant dragon shadows flying
    over you, and Frostholm with snowy roofs, icicles, chimney smoke, snowmen, an ice dragon statue and baby snow dragons.
