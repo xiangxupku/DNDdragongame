@@ -153,6 +153,16 @@ const TALKS = {
     ['icequeen', 'happy', 'My children! You brought them home… Thank you, hero. The IceWings will never forget you.'],
     ['testdragon', 'happy', 'We\'re free! We\'re FREE! Thank you, thank you, thank you!'],
     ['hero', 'happy', 'Go home, everyone. Nobody will ever put you in a cage again.']] },
+  'skytemple:0': { bg: 'tower', lines: [
+    ['narrator', 'scared', 'A golden light lifts you into the clouds… to a temple floating in the sky.'],
+    ['ember', 'scared', 'This is the home of the gods… and HIM. Origin. The very first dragon. He made every dragon that ever lived.'],
+    ['narrator', 'normal', 'A voice like a thousand thunderstorms: "LITTLE HUMAN. YOU BALANCED THE WORLD. NOW SHOW ME YOU ARE WORTHY OF IT."'],
+    ['hero', 'angry', 'I\'ve come too far to give up now. Bring it on!'],
+    ['ember', 'happy', 'This is the hardest fight of all. Use EVERYTHING you have. I believe in you!']] },
+  'skytemple:after': { bg: 'tower', lines: [
+    ['narrator', 'happy', 'Origin bows his enormous golden head. "WORTHY. YOU ARE TRULY WORTHY."'],
+    ['narrator', 'happy', 'The whole sky shines gold. Far below, every dragon and every human looks up… and cheers.'],
+    ['ember', 'happy', 'You did it… you actually did it! You beat the FIRST DRAGON!']] },
   'ending': { bg: 'sunset', lines: [
     ['ember', 'sad', 'Hero… it\'s time. The world is balanced now. The gods are calling me home.'],
     ['hero', 'sad', 'No! Can\'t you stay? You\'re my best friend…'],
@@ -180,5 +190,6 @@ const CHAPTER_TEXT = {
   school2: 'Back at school, you and Nova beat MECHA-BRUTUS, the Bully King\'s giant robot.',
   frostvillage: 'In snowy Frostholm, Elder Frida told you that hunters with nets and cages were stealing dragons.',
   frost: 'You crossed the Snowy Pass, the dark Crystal Caves and the Frozen Lake. The IceWing Queen told you her children were stolen.',
-  lab: 'You found the Dragon Hunters\' Lab, beat Professor Grimsby and set hundreds of dragons free. Then Ember said goodbye and became a star.',
+  lab: 'You found the Dragon Hunters\' Lab, beat Professor Grimsby and set hundreds of dragons free.',
+  skytemple: 'The gods lifted you to the Sky Temple, where you faced Origin, the First Dragon — and proved you were worthy. Then Ember said goodbye and became a star.',
 };

@@ -1,6 +1,8 @@
 // ============ 📜 UPDATES LIST · 🌐 LANGUAGE · 📱 PHONE/PC MODE · 💬 CHAT · 📷 SKIN UPLOAD ============
 // ---------------- 📜 every update we added ----------------
 const UPDATES = [
+  { v: '3.1', name: 'Legends & the First Dragon', items: ['🐉👑 5 LEGENDARY Ancient Dragons can appear from level 4: Inferno the Ancient, Glacius the Eternal, Tempest the Deep, Umbra the Void and Gaia the Mountain — 3× your HP, they attack twice a turn, and give 5× XP + rare treasure',
+    '☀️ NEW FINAL CHAPTER: the Sky Temple — fight ORIGIN, THE FIRST DRAGON, the hardest boss in the game (4 phases!)', '💪 All dragons are stronger, and bosses get MUCH stronger as you level up (and often attack twice)', '✨ You get 50% more XP from every fight'] },
   { v: '3.0', name: 'Legendary Classes', items: ['👑 6 secret LEGENDARY classes you unlock by finishing the game:', '🐲 Dragon Knight (beat the story) — starts riding a full-grown dragon!', '🌟 Starcaller (Peace Ending) — the best healer, throws falling stars',
     '🌑 Shadow Lord (Shadow Ending) — drinks life and reads minds', '🏆 Champion (Hero Ending) — strong at everything', '⏱️ Rush Master (finish Boss Rush) — the fastest hero ever', '☀️ Phoenix Knight (beat New Game+) — comes back to life once every fight!'] },
   { v: '2.9', name: 'Elite Dragons', items: ['⭐ From level 5, 1 in every 3 dragons is an ELITE: it has 1.5× the HP of your strongest hero and hits for about 2/3 of your damage', 'Elites glow gold with a ⭐ star, so you can see them coming'] },

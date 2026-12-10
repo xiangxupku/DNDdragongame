@@ -110,6 +110,9 @@ function buildTiles(key, stage, extra) {
     if (stage === 1) { for (let x = 0; x < COLS; x++) { ob(x, 0, 'crystal'); ob(x, 8, 'crystal'); } [[4, 2], [4, 6], [8, 3], [10, 6], [6, 5]].forEach(([x, y]) => ob(x, y, 'crystal')); }
     else if (stage === 2) { [[3, 2], [10, 6], [6, 1], [7, 7]].forEach(([x, y]) => ob(x, y, 'snowrock')); }
     else { [[3, 3], [5, 6], [8, 2], [10, 5], [11, 1], [2, 7]].forEach(([x, y], i) => ob(x, y, i % 2 ? 'snowrock' : 'pine')); }
+  } else if (key === 'skytemple') {
+    for (let x = 0; x < COLS; x++) { set(x, 0, 3); set(x, 8, 3); } for (const y of [1, 7]) { set(0, y, 3); set(13, y, 3); }
+    [[3, 2], [3, 6], [10, 2], [10, 6]].forEach(([x, y]) => ob(x, y, 'pillar'));
   } else if (key === 'lab') {
     for (let x = 1; x < COLS - 1; x += 2) { ob(x, 0, 'cage'); ob(x, 8, 'cage'); }
     if (stage === 0) [[4, 3], [4, 5], [9, 3], [9, 5]].forEach(([x, y]) => ob(x, y, 'cage'));
@@ -628,6 +631,10 @@ class Engine {
       const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 420 + (n - 1) * 100; d.pow = 10; d.ac = 16; d.summoned = true; }
       if (!s.rush) this.fx({ kind: 'cutscene', id: 'darkboss' });
     }
+    if (st.godBoss) {
+      const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 650 + (n - 1) * 220; d.fixedHp = true; d.pow = 13; d.ac = 18; d.summoned = true; }
+      this.log('☀️ ORIGIN, THE FIRST DRAGON, spreads his golden wings across the whole sky. This is the gods\' final test!');
+    }
     if (st.warden) {
       const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 380 + (n - 1) * 90 + (s.choices && s.choices.dark === 'finish' ? 100 : 0); d.pow = 9; d.ac = 16; d.summoned = true; }
       if (!s.rush) this.fx({ kind: 'cutscene', id: 'warden' });
@@ -668,8 +675,8 @@ class Engine {
     }
     const chief = s.enemies.find(e => e.chief);
     if (!s.arena) this.storyTalk(M.key + ':' + s.stage);
-    this.fx({ kind: 'banner', text: st.allQueens ? '👑 ALL THE QUEENS 👑' : chief ? (chief.queen ? '👑 ' : st.final ? '🐚 ' : st.darkBoss ? '🌑 ' : st.warden ? '🌋 ' : st.seaBoss ? '🐍 ' : st.humanBoss ? '🎩 ' : '⏳ ') + chief.name : st.name,
-      sub: chief ? (chief.queen ? 'Defeat the Queen to make peace!' : st.final ? 'The arena champion!' : st.darkBoss ? 'The most powerful NightWing EVER!' : st.warden ? 'The Warden of the Volcano Prison!' : st.seaBoss ? 'The monster of the deep!' : st.humanBoss ? 'Leader of the Dragon Hunters!' : st.rush ? 'Boss Rush!' : 'Defeat it to open the time portal!') : st.prisoner ? 'A chained prisoner is forced to fight you!' : M.name });
+    this.fx({ kind: 'banner', text: st.allQueens ? '👑 ALL THE QUEENS 👑' : chief ? (chief.queen ? '👑 ' : st.final ? '🐚 ' : st.darkBoss ? '🌑 ' : st.warden ? '🌋 ' : st.seaBoss ? '🐍 ' : st.humanBoss ? '🎩 ' : st.godBoss ? '☀️ ' : '⏳ ') + chief.name : st.name,
+      sub: chief ? (chief.queen ? 'Defeat the Queen to make peace!' : st.final ? 'The arena champion!' : st.darkBoss ? 'The most powerful NightWing EVER!' : st.warden ? 'The Warden of the Volcano Prison!' : st.seaBoss ? 'The monster of the deep!' : st.humanBoss ? 'Leader of the Dragon Hunters!' : st.godBoss ? 'The First Dragon — the gods\' final test!' : st.rush ? 'Boss Rush!' : 'Defeat it to open the time portal!') : st.prisoner ? 'A chained prisoner is forced to fight you!' : M.name });
     this.startRound();
   }
   buildVillage() {
@@ -751,9 +758,17 @@ class Engine {
     for (const e of this.s.enemies) {
       if (e.leveled || !e.alive || e.kind !== 'dragon') continue;
       e.leveled = true; e.lvl = L + rnd(1, 2) + (e.chief ? 1 : 0); // always a little stronger than you!
-      const ng = this.s.ngp || 0, mul = (1 + (e.lvl - 1) * 0.08) * (1 + ng * 0.25); e.maxHp = Math.round(e.maxHp * mul); e.hp = Math.round(e.hp * mul);
-      e.pow = Math.max(e.pow, 2 + Math.floor(e.lvl * 0.6) + (e.chief ? 2 : 0)) + ng;
+      // 💪 dragons get stronger every level; bosses get MUCH stronger the higher your level is
+      const ng = this.s.ngp || 0, bossMul = e.chief && !this.s.arena ? 1 + Math.min(0.5, L * 0.05) : 1, lvlMul = e.fixedHp ? 1 : 1 + (e.lvl - 1) * (e.chief ? 0.08 : 0.12);
+      const mul = lvlMul * (1 + ng * 0.25) * bossMul; e.maxHp = Math.round(e.maxHp * mul); e.hp = Math.round(e.hp * mul);
+      e.pow = Math.max(e.pow, 3 + Math.floor(e.lvl * 0.6) + (e.chief ? 2 + Math.floor(L / 3) : 0)) + ng; if (e.chief && !this.s.arena && L >= 4) e.ac += 2;
       const heroes = this.alivePlayers().filter(p => !p.companion), s = this.s;
+      if (L >= LEGEND_DRAGON_LVL && !e.chief && !e.illusion && !e.collar && !s.arena && !s.pvp && !s.rush && heroes.length && !s.enemies.some(x => x.alive && x.legendDragon) && Math.random() < LEGEND_DRAGON_CHANCE) { // 🐉👑 LEGENDARY dragon
+        e.tribe = LEGEND_BY_TRIBE[e.tribe] || 'ancientfire'; const T = TRIBES[e.tribe]; e.legendDragon = true; e.name = '👑 ' + T.name; e.lvl += 3; e.ac = T.ac;
+        e.maxHp = e.hp = Math.round(Math.max(...heroes.map(p => p.maxHp)) * 3); e.eliteDmg = Math.max(6, Math.round(Math.max(...heroes.map(heroDmg)))); e.pow += 3;
+        this.log(`🐉👑 The ground shakes… a LEGENDARY dragon appears: ${T.name}! ${e.maxHp} HP and it attacks TWICE a turn. Beat it for HUGE rewards!`);
+        this.fx({ kind: 'spawn', id: e.id, tribe: e.tribe }); this.fx({ kind: 'banner', text: '🐉👑 ' + T.name, sub: 'A LEGENDARY DRAGON APPEARS!' }); this.fx({ kind: 'boom', id: e.id }); continue;
+      }
       if (L >= ELITE_LVL && !e.chief && !e.illusion && !s.arena && !s.pvp && !s.rush && heroes.length && Math.random() < ELITE_CHANCE) { // ⭐ ELITE dragon
         e.elite = true; e.maxHp = e.hp = Math.round(Math.max(...heroes.map(p => p.maxHp)) * 1.5);
         e.eliteDmg = Math.max(4, Math.round(Math.max(...heroes.map(heroDmg)) * 2 / 3)); e.name = '⭐ Elite ' + e.name; e.ac += 1;
@@ -890,6 +905,10 @@ class Engine {
     } else if (q && !s.arena && st.seaBoss) {
       this.log('🐍💥 THE LEVIATHAN sinks into the dark! Prince Riptide swims free!');
       this.fx({ kind: 'banner', text: '🐍 The Leviathan is defeated!', sub: 'The SeaWing prince is free!' });
+    } else if (q && !s.arena && st.godBoss) {
+      this.log('☀️💥 ORIGIN, THE FIRST DRAGON, BOWS DOWN TO YOU! You passed the gods\' final test!');
+      this.fx({ kind: 'banner', text: '☀️ YOU ARE WORTHY!', sub: 'You beat Origin, the First Dragon!' }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id });
+      if (!s.rush) { this.addTrophy('origin'); this.storyTalk('skytemple:after'); }
     } else if (q && !s.arena && st.humanBoss) {
       this.log('🎩💥 Professor Grimsby falls! His control panel sparks and EVERY cage in the lab clicks open!');
       this.fx({ kind: 'banner', text: '⛓️ The dragons are FREE!', sub: 'Professor Grimsby is beaten!' }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id });
@@ -1203,7 +1222,10 @@ class Engine {
         if (s.doors.length && s.doors.every(d => d.passed)) { s.exitOpen = true; this.log('🛏️ The bed is free now — walk there to sleep!'); }
       }
     }
-    const xp = t.kind === 'bully' ? ((t.ptype === 'bullyking' || t.ptype === 'mechabrutus') ? 300 : 30 + t.lvl * 6) : 40 + Math.floor(t.maxHp / 3);
+    const xp = Math.round((t.kind === 'bully' ? ((t.ptype === 'bullyking' || t.ptype === 'mechabrutus') ? 300 : 30 + t.lvl * 6) : 40 + Math.floor(t.maxHp / 3)) * 1.5 * (t.legendDragon ? 5 : 1));
+    if (t.legendDragon) { this.log(`🐉👑✨ You defeated the LEGENDARY ${t.name.replace('👑 ', '')}!`); this.fx({ kind: 'banner', text: '🐉👑 LEGENDARY VICTORY!', sub: '5× XP and rare treasure!' }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id }); this.addTrophy('legend');
+      const who = s.players.find(p => !p.companion && p.alive) || s.players[0]; for (const it of [pick(['egg_battle', 'egg_fury', 'egg_guard']), 'gem', 'gem', 'scale', Math.random() < 0.35 ? 'w_dragon' : 'elixir']) if (this.give(who, ITEMS[it].dur ? `${it}:${ITEMS[it].dur}` : it)) this.log(`🎁 ${who.name} gets ${ITEMS[it].icon} ${ITEMS[it].name}!`);
+      s.players.forEach(p => p.gold += 250); }
     this.grantXp(xp);
     const gold = Math.round((t.chief ? GOLD_PER_QUEEN : t.kind === 'bully' ? rnd(5, 12) : rnd(GOLD_PER_KILL[0], GOLD_PER_KILL[1])) * this.dif().reward);
     s.players.forEach(p => p.gold = (p.gold || 0) + gold);
@@ -1358,6 +1380,13 @@ class Engine {
       const f = this.freeNear(target.x + (e.x > target.x ? 1 : -1), target.y);
       if (cheb(f, target) <= 2) { e.x = f.x; e.y = f.y; this.log(`👻 ${e.name} teleports right next to ${target.name}!`); this.fx({ kind: 'text', id: e.id, text: '👻 Poof!', color: '#ccc' }); }
     }
+    if (D.moves && e.tribe === 'origin' && !e.illusion) { // ☀️ ORIGIN: four phases
+      if (!e.p2 && e.hp < e.maxHp * 0.75) { e.p2 = true; for (let i = 0; i < 2; i++) { const c = this.spawnDragon(pick(['sky', 'ice', 'sea', 'night']), this.freeNear(e.x + (i ? 2 : -2), e.y + (i ? 1 : -1)), false, true); c.name = 'Child of Origin'; c.illusion = true; c.hp = c.maxHp = 120; c.pow = 9; }
+        this.log('☀️ ORIGIN: "MY CHILDREN, COME!" Two dragons he created appear!'); this.fx({ kind: 'banner', text: '☀️ CHILDREN OF ORIGIN', sub: 'He calls the dragons he made!' }); }
+      if (!e.p3 && e.hp < e.maxHp * 0.5) { e.p3 = true; e.shield = 120; this.cleanse(e); this.log('🛡️ ORIGIN wraps himself in a SHIELD OF STARS (+120 shield)!'); this.fx({ kind: 'text', id: e.id, text: '🛡️ +120', color: '#fff3a0' }); }
+      if (!e.p4 && e.hp < e.maxHp * 0.25) { e.p4 = true; e.enraged = true; e.pow += 3; this.heal(e, 200); this.log('🌞💢 ORIGIN BLAZES LIKE THE SUN! He heals 200 HP and attacks THREE times a turn!'); this.fx({ kind: 'boom', id: e.id }); this.fx({ kind: 'banner', text: '🌞 FINAL FORM!', sub: 'Three attacks a turn — hold on!' }); }
+      if (Math.random() < 0.15) { const ps2 = this.alivePlayers(); this.log('⚖️ ORIGIN casts DIVINE JUDGMENT on everyone!'); ps2.forEach(p => this.hurt(p, 6 + rnd(0, 6), e)); this.fx({ kind: 'god', id: e.id }); }
+    }
     if (D.moves && e.tribe === 'magmaw' && !e.illusion) { // WARDEN MAGMAW
       if (!e.p2 && e.hp < e.maxHp * 0.5) {
         e.p2 = true; let made = 0;
@@ -1434,6 +1463,7 @@ class Engine {
     else { const o = pool.find(p => cheb(e, p) <= D.a2.range); if (o) { target = o; which = 'a2'; } }
     if (!which) { this.log(e.kind === 'dragon' ? `🐉 ${e.name} roars and circles closer...` : e.kind === 'hunter' ? `🪤 ${e.name} the ${e.title} sneaks closer with a net…` : `😈 ${e.name} chases ${target.owner !== undefined ? 'you' : target.name} down the hall...`); return; }
     this.enemyAttack(e, target, which);
+    if (e.chief && e.alive && target.alive && Math.random() < 0.3 + Math.min(0.3, this.partyLvl() * 0.025)) { const d2 = cheb(e, target), w2 = d2 <= 1 ? 'a1' : d2 <= D.a2.range ? 'a2' : null; if (w2) { this.log(`💢 ${e.name} attacks AGAIN!`); this.enemyAttack(e, target, w2); } } // bosses are super strong
   }
   enemyAttack(e, t, which) {
     const D = edef(e), A = D[which], dz = atkDice(e, which);
@@ -1450,7 +1480,7 @@ class Engine {
     if (tP && (e.kind === 'dragon' || e.kind === 'hunter') && e.lvl) dmg += Math.floor(e.lvl / 2); // higher-level dragons hit harder
     if (tP && e.kind !== 'student') dmg = Math.round(dmg * this.dif().dmg);
     if (tP && e.ptype !== 'mechabrutus' && (e.kind === 'bully' || (MAPS[this.s.map] && MAPS[this.s.map].type === 'school'))) dmg = Math.ceil(dmg * 0.6); // school is easy
-    if (e.elite && tP) dmg = Math.round(e.eliteDmg * (0.85 + Math.random() * 0.3) * this.dif().dmg) + (d20 === 20 ? 5 : 0); // ⭐ elites hit for 2/3 of your damage
+    if ((e.elite || e.legendDragon) && tP) dmg = Math.round(e.eliteDmg * (0.85 + Math.random() * 0.3) * this.dif().dmg) + (d20 === 20 ? 5 : 0); // ⭐ elites hit for 2/3 of your damage
     if (e.kind === 'dragon') this.fx({ kind: A.range > 1 ? 'breath' : 'slash', from: e.id, to: t.id, style: D.fx, aoe: A.aoe || 0 });
     else this.fx({ kind: A.range > 1 ? 'bolt' : 'slash', from: e.id, to: t.id, color: D.shirt, aoe: A.aoe || 0 });
     const rolls = [{ s: 20, v: d20 }, ...dice.map(v => ({ s: dz[1], v }))];

@@ -43,6 +43,8 @@ const THEMES = {
   frostvillage: { name: 'Frostholm Hearth',   bpm: 92,  root: 65, scale: 'mixo',     prog: [0, 3, 4, 0, 5, 3, 1, 4], lead: 'bell',     pad: 'choir',    groove: 'soft',   density: 0.5, arp: true },
   frost:      { name: 'The Frozen North',     bpm: 100, root: 52, scale: 'dorian',   prog: [0, 6, 3, 4],             lead: 'bell',     pad: 'choir',    groove: 'march',  density: 0.45, wobble: true },
   lab:        { name: "The Hunters' Lab",     bpm: 118, root: 46, scale: 'phrygdom', prog: [0, 1, 0, 6],             lead: 'square',   pad: 'sawtooth', groove: 'rock',   density: 0.5 },
+  skytemple:  { name: 'The Sky Temple',       bpm: 96,  root: 62, scale: 'lydian',   prog: [0, 4, 5, 3, 0, 1, 4, 4], lead: 'brass',    pad: 'choir',    groove: 'march',  density: 0.5, harmony: true },
+  origin:     { name: 'Origin, the First Dragon', bpm: 150, root: 50, scale: 'harm', prog: [0, 5, 6, 4, 0, 1, 5, 4], lead: 'brass',    pad: 'choir',    groove: 'boss',   density: 0.75, harmony: true, fire: true, toms: 'x..x..x.x..x.xx.' },
   laststand:  { name: 'The Last Stand',       bpm: 132, root: 50, scale: 'dorian',   prog: [0, 6, 5, 6, 0, 3, 4, 4], lead: 'square',   pad: 'sawtooth', groove: 'epic',   density: 0.65 },
   victory:    { name: 'Victory!',             bpm: 120, root: 60, scale: 'major',    prog: [0, 3, 4, 0],             lead: 'square',   pad: 'triangle', groove: 'march',  density: 0.6, arp: true },
   sad:        { name: 'Fallen',               bpm: 66,  root: 57, scale: 'minor',    prog: [0, 5, 3, 4],             lead: 'sine',     pad: 'triangle', groove: 'none',   density: 0.3 },

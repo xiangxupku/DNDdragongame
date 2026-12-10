@@ -2135,6 +2135,8 @@ function themeFor(s) {
   if (st.mecha) return 'mecha';
   if (st.final) return 'pearl';
   if (st.darkBoss) return 'darkstalker';
+  if (st.godBoss) return 'origin';
+  if ((s.enemies || []).some(e => e.alive && e.legendDragon)) return 'boss';
   if (st.allQueens) return 'laststand';
   if (st.queen || st.boss || (s.enemies || []).some(e => e.alive && e.ptype === 'bullyking')) return 'boss';
   return THEMES[M.key] ? M.key : 'menu';

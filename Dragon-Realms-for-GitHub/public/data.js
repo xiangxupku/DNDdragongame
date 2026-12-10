@@ -369,6 +369,34 @@ const TRIBES = {
   aurora:  { name: 'AuroraWing', el: 'Light', body: '#5ad1ff', belly: '#c8ffe8', wing: '#b38cff', fx: 'ice', style: 'shimmer', move: 3, ac: 14, fly: true,
            a1: { name: 'Shimmer Claws', range: 1 }, a2: { name: 'Aurora Flash', range: 4, status: 'stun', chance: 0.35, aoe: 1 },
            desc: 'Glows like the northern lights. Its flash can stun everyone near you.' },
+  // ---- 🐉👑 LEGENDARY ANCIENT DRAGONS: rare, huge, and they give amazing rewards ----
+  ancientfire: { name: 'Inferno the Ancient', el: 'Fire', body: '#7a0f0f', belly: '#ffb347', wing: '#ff3b00', fx: 'fire', style: 'hover', move: 4, ac: 16, fly: true, special: true, legendDragon: true,
+    moves: ['m1', 'm2', 'm3', 'm4'], m1: { name: 'Meteor Claws', range: 1, dice: [3, 10, 4] }, m2: { name: 'Inferno Breath', range: 4, dice: [3, 8, 2], status: 'burn', turns: [2, 3], aoe: 1 },
+    m3: { name: 'Volcano Stomp', range: 2, dice: [2, 10, 2], status: 'stun', chance: 0.35, turns: [1, 1], aoe: 1 }, m4: { name: 'Ancient Roar', range: 4, dice: [2, 6, 2], status: 'blur', turns: [2, 2], aoe: 1 },
+    a1: { name: 'Meteor Claws', range: 1, dice: [3, 10, 4] }, a2: { name: 'Inferno Breath', range: 4, status: 'burn', aoe: 1, dice: [3, 8, 2] }, desc: 'A LEGENDARY dragon older than the queens. Its fire melts mountains.' },
+  ancientice: { name: 'Glacius the Eternal', el: 'Ice', body: '#9fd4f0', belly: '#ffffff', wing: '#5ad1ff', fx: 'ice', style: 'shimmer', move: 4, ac: 17, fly: true, special: true, legendDragon: true,
+    moves: ['m1', 'm2', 'm3', 'm4'], m1: { name: 'Glacier Fangs', range: 1, dice: [3, 10, 4], status: 'bleed', chance: 0.5, turns: [2, 2] }, m2: { name: 'Absolute Zero', range: 4, dice: [3, 8, 2], status: 'freeze', chance: 0.35, turns: [1, 1], aoe: 1 },
+    m3: { name: 'Ice Prison', range: 3, dice: [2, 8, 2], status: 'root', turns: [2, 2] }, m4: { name: 'Blizzard Wings', range: 4, dice: [2, 8, 2], status: 'slow', turns: [2, 3], aoe: 1 },
+    a1: { name: 'Glacier Fangs', range: 1, dice: [3, 10, 4] }, a2: { name: 'Absolute Zero', range: 4, status: 'freeze', aoe: 1, dice: [3, 8, 2] }, desc: 'A LEGENDARY ice dragon. Everything it touches turns to ice.' },
+  ancientsea: { name: 'Tempest the Deep', el: 'Storm', body: '#0e3b6a', belly: '#5ff2d0', wing: '#2a9df4', fx: 'water', style: 'sway', move: 4, ac: 16, fly: true, special: true, legendDragon: true,
+    moves: ['m1', 'm2', 'm3', 'm4'], m1: { name: 'Riptide Bite', range: 1, dice: [3, 10, 4] }, m2: { name: 'Tsunami', range: 4, dice: [3, 8, 2], status: 'slow', turns: [2, 3], aoe: 1 },
+    m3: { name: 'Thunder Storm', range: 5, dice: [3, 8, 2], status: 'stun', chance: 0.35, turns: [1, 1] }, m4: { name: 'Whirlpool', range: 3, dice: [2, 8, 2], status: 'root', turns: [1, 2], aoe: 1 },
+    a1: { name: 'Riptide Bite', range: 1, dice: [3, 10, 4] }, a2: { name: 'Tsunami', range: 4, status: 'slow', aoe: 1, dice: [3, 8, 2] }, desc: 'A LEGENDARY sea dragon that controls storms and giant waves.' },
+  ancientnight: { name: 'Umbra the Void', el: 'Void', body: '#120a24', belly: '#7d3cff', wing: '#3a1a6a', fx: 'dark', style: 'hover', move: 4, ac: 17, fly: true, special: true, legendDragon: true, blink: true,
+    moves: ['m1', 'm2', 'm3', 'm4'], m1: { name: 'Void Claws', range: 1, dice: [3, 10, 4] }, m2: { name: 'Black Hole', range: 4, dice: [3, 8, 2], status: 'hexed', turns: [2, 3], aoe: 1 },
+    m3: { name: 'Nightmare Gaze', range: 5, dice: [2, 8, 2], status: 'blur', turns: [2, 3] }, m4: { name: 'Shadow Eclipse', range: 4, dice: [2, 10, 2], status: 'stun', chance: 0.3, turns: [1, 1], aoe: 1 },
+    a1: { name: 'Void Claws', range: 1, dice: [3, 10, 4] }, a2: { name: 'Black Hole', range: 4, status: 'hexed', aoe: 1, dice: [3, 8, 2] }, desc: 'A LEGENDARY dragon made of the night sky. It teleports through shadows.' },
+  ancientearth: { name: 'Gaia the Mountain', el: 'Earth', body: '#4a6a2a', belly: '#c8a46a', wing: '#2f6b2a', fx: 'leaf', style: 'tail', move: 3, ac: 18, special: true, legendDragon: true,
+    moves: ['m1', 'm2', 'm3', 'm4'], m1: { name: 'Boulder Tail', range: 1, dice: [4, 10, 4], status: 'stun', chance: 0.3, turns: [1, 1] }, m2: { name: 'Earthquake', range: 3, dice: [3, 8, 2], aoe: 1 },
+    m3: { name: 'Thorn Forest', range: 4, dice: [2, 8, 2], status: 'root', turns: [2, 2], aoe: 1 }, m4: { name: 'Poison Spores', range: 4, dice: [2, 8, 2], status: 'poison', turns: [2, 3], aoe: 1 },
+    a1: { name: 'Boulder Tail', range: 1, dice: [4, 10, 4] }, a2: { name: 'Earthquake', range: 3, aoe: 1, dice: [3, 8, 2] }, desc: 'A LEGENDARY dragon as big as a mountain. Trees grow on its back.' },
+  // ---- ☀️ ORIGIN, the First Dragon: the hardest boss in the game ----
+  origin: { name: 'Origin', el: 'Everything', body: '#e8a317', belly: '#fff3c4', wing: '#ff7a1a', fx: 'fire', style: 'hover', move: 4, ac: 18, fly: true, special: true, blink: true,
+    moves: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'], m1: { name: 'Creation Claws', range: 1, dice: [4, 10, 5] }, m2: { name: 'Sunfire Breath', range: 4, dice: [3, 10, 3], status: 'burn', turns: [2, 3], aoe: 1 },
+    m3: { name: 'Moonfrost Breath', range: 4, dice: [3, 10, 3], status: 'freeze', chance: 0.3, turns: [1, 1], aoe: 1 }, m4: { name: 'Star Storm', range: 6, dice: [3, 8, 3], aoe: 1 },
+    m5: { name: 'Judgment', range: 5, dice: [3, 8, 2], status: 'hexed', turns: [3, 3] }, m6: { name: 'Time Stop', range: 4, dice: [2, 8, 2], status: 'stun', chance: 0.4, turns: [1, 1] },
+    a1: { name: 'Creation Claws', range: 1, dice: [4, 10, 5] }, a2: { name: 'Sunfire Breath', range: 4, status: 'burn', aoe: 1, dice: [3, 10, 3] },
+    desc: 'The FIRST dragon, who made all the others. The gods\' final test. The hardest fight in the whole game.' },
   magmaw: { name: 'Warden Magmaw', el: 'Lava', body: '#3a1a10', belly: '#ff7b00', wing: '#c0392b', fx: 'fire', style: 'tail', move: 3, ac: 15, special: true,
            moves: ['m1', 'm2', 'm3', 'm4', 'm5'],
            m1: { name: 'Magma Claws', range: 1, dice: [3, 10, 4], status: 'burn', turns: [2, 2], chance: 0.5 },
@@ -460,6 +488,8 @@ const MAPS = [
     { name: 'The Cage Room', humans: ['hunter', 'labscientist'], start: 3, kills: 4, every: 2, exit: [13, 4], exitIcon: '🚪', cages: true },
     { name: 'The Test Arena', humans: ['hunter', 'guard', 'labscientist'], testDragons: ['sky', 'sea', 'mud'], start: 3, kills: 5, every: 2, exit: [13, 4], exitIcon: '🚪' },
     { name: 'The Control Room: PROFESSOR GRIMSBY', humans: ['guard', 'hunter'], humanBoss: 'grimsby', boss: 'Professor Grimsby' } ] },
+  { key: 'skytemple', type: 'dragon', name: 'The Sky Temple', tribe: 'sky', icon: '🏛️', epilogue: true, stages: [
+    { name: "The Gods' Trial: ORIGIN, THE FIRST DRAGON", boss: 'ORIGIN', bossTribe: 'origin', godBoss: true } ] },
 ];
 const QUEEN = { hp: 140, ac: 2, pow: 2, guardHp: 50 };
 const TOTAL_QUEENS = MAPS.filter(m => m.stages.some(s => s.queen)).length;
@@ -866,7 +896,7 @@ const QUESTS = {
 const TROPHIES = {
   sea: ['🔱', 'SeaWing Queen\'s Trident'], mud: ['🟤', 'MudWing Queen\'s Mud Crown'], sky: ['🔥', 'SkyWing Queen\'s Flame'],
   timekeeper: ['⏳', 'Golden Hourglass'], bullyking: ['🥊', 'Bully King\'s Glove'], pearl: ['🐚', "Pearl's Shell"], allqueens: ['👑', 'Crown of All Queens'],
-  darkstalker: ['🌑', "Darkstalker's Scroll"], ice: ['❄️', 'IceWing Queen\'s Snowflake'], grimsby: ['🎩', "Grimsby's Top Hat"], warden: ['⛓️', "Warden's Key"], leviathan: ['🐍', 'Leviathan Scale'], mecha: ['🤖', 'Robot Head'],
+  darkstalker: ['🌑', "Darkstalker's Scroll"], origin: ['☀️', "Origin's Sun Scale"], legend: ['🐉', 'Ancient Dragon Horn'], ice: ['❄️', 'IceWing Queen\'s Snowflake'], grimsby: ['🎩', "Grimsby's Top Hat"], warden: ['⛓️', "Warden's Key"], leviathan: ['🐍', 'Leviathan Scale'], mecha: ['🤖', 'Robot Head'],
 };
 const DECOR = {
   plant:     { icon: '🪴', name: 'Plant', price: 40, hp: 3 },
@@ -898,7 +928,11 @@ const ENDINGS = {
 };
 function endingOf(ch) { ch = ch || {}; const good = ['dark', 'prisoners', 'crown'].filter(k => (CHOICES[k].opts.find(o => o.k === ch[k]) || {}).good).length; return good >= 3 ? 'peace' : good === 0 ? 'shadow' : 'hero'; }
 // ⏱️ BOSS RUSH: every boss in a row
-const BOSS_RUSH = [['ship', 2], ['pond', 3], ['desert', 3], ['stronghold', 2], ['arena', 4], ['darkpeak', 2], ['volcano', 2], ['seakingdom', 2], ['school2', 2]];
+const BOSS_RUSH = [['ship', 2], ['pond', 3], ['desert', 3], ['stronghold', 2], ['arena', 4], ['darkpeak', 2], ['volcano', 2], ['seakingdom', 2], ['school2', 2], ['lab', 2], ['skytemple', 0]];
+// 🐉👑 Legendary Ancient Dragons: which one appears depends on the dragons around you
+const LEGEND_DRAGON_LVL = 4, LEGEND_DRAGON_CHANCE = 0.06;
+const LEGEND_BY_TRIBE = { sky: 'ancientfire', sand: 'ancientfire', ice: 'ancientice', snow: 'ancientice', crystal: 'ancientice', frostfang: 'ancientice', aurora: 'ancientice',
+  sea: 'ancientsea', night: 'ancientnight', mud: 'ancientearth', rain: 'ancientearth', leaf: 'ancientearth', silk: 'ancientearth', hive: 'ancientearth' };
 const RUSH_LVL = 10;
 const ELITE_LVL = 5, ELITE_CHANCE = 1 / 3; // ⭐ from level 5, 1 in 3 dragons is an ELITE: 1.5× your HP, hits for 2/3 of your damage
 

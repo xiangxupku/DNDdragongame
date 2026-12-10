@@ -93,6 +93,10 @@ THE JOURNEY (every new place has its own cutscene)
 ✨ DRAGON EVOLUTION (NEW!): when your pet dragon reaches level 5 it EVOLVES into an ELDER DRAGON: it gets bigger and
    glows, counts as 2 levels higher, fights every turn with a breath that hits everyone near the target, and a
    Guardian elder shields you +5 every turn.
+🐉 v3.1 — LEGENDS & THE FIRST DRAGON (NEW!): from level 4, rare LEGENDARY Ancient Dragons can appear (Inferno, Glacius,
+   Tempest, Umbra, Gaia): 3× your HP, two attacks a turn, but 5× XP, 250 gold and rare treasure. New final chapter: the
+   ☀️ Sky Temple, where you fight ORIGIN, THE FIRST DRAGON (children dragons, a star shield, a final form, Divine Judgment).
+   Dragons are stronger, bosses get MUCH stronger as you level up and often attack twice, and you get 50% more XP.
 👑 v3.0 — LEGENDARY CLASSES (NEW!): 6 secret classes you unlock by finishing the game (saved on your device):
    🐲 Dragon Knight — beat the story (starts riding Blaze, a full-grown dragon) · 🌟 Starcaller — get the Peace Ending
    · 🌑 Shadow Lord — get the Shadow Ending · 🏆 Champion — get the Hero Ending · ⏱️ Rush Master — finish the Boss Rush
