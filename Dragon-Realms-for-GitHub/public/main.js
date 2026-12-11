@@ -316,12 +316,14 @@ function renderCreate() {
 }
 function renderLook() {
   const L = draft.look;
-  const opt = (k, list) => `<div class="lookRow"><span>${{ gender: 'I am a', hair: 'Hair', hat: 'Hat' }[k]}</span>` +
+  const opt = (k, list) => `<div class="lookRow"><span>${{ gender: 'I am a', hair: 'Hair', hat: 'Hat', tex: '🎨 Texture' }[k]}</span>` +
     list.map(([v, n]) => `<button data-k="${k}" data-v="${v}" class="${L[k] === v ? 'on' : ''}">${n}</button>`).join('') + '</div>';
   const sw = (k, label) => `<div class="lookRow"><span>${label}</span>` +
     LOOK_OPTS[k].map(c => `<button data-k="${k}" data-v="${c}" class="sw ${L[k] === c ? 'on' : ''}" style="background:${c}"></button>`).join('') + '</div>';
   $('lookRows').innerHTML = opt('gender', LOOK_OPTS.gender) + sw('skin', 'Skin') + opt('hair', LOOK_OPTS.hair) + sw('hairColor', 'Hair color') +
-    sw('outfit', 'Outfit') + opt('hat', LOOK_OPTS.hat) + `<div class="lookRow"><button id="lookRandom">🎲 Random look</button> <button class="gold" id="lookDraw">🖌️ ${L.drawn ? 'Edit my drawing' : 'Draw yourself!'}</button> <button id="lookUpload" title="Use a picture from your computer as your hero">📷 Upload a skin</button></div>` +
+    sw('outfit', 'Outfit') + opt('hat', LOOK_OPTS.hat) + opt('tex', LOOK_OPTS.tex.concat(L.texImg ? [['img', '📷 My picture']] : [])) + sw('texColor', 'Texture color') +
+    `<div class="lookRow"><span>📷 Texture</span><button id="lookTexUp" title="Use a picture as a pattern on your clothes and pet dragon">📷 Upload a texture</button>${L.texImg ? ' <button id="lookTexDel">❌ Remove picture</button>' : ''}</div>` +
+    `<div class="lookRow"><button id="lookRandom">🎲 Random look</button> <button class="gold" id="lookDraw">🖌️ ${L.drawn ? 'Edit my drawing' : 'Draw yourself!'}</button> <button id="lookUpload" title="Use a picture from your computer as your hero">📷 Upload a skin</button></div>` +
     (L.drawn ? '<div class="lookRow muted">🎨 You are using YOUR OWN DRAWING. (Hair, hat and colors are only used if you go back to the normal look.)</div>' : '');
   $('lookRows').querySelectorAll('button[data-k]').forEach(b => b.onclick = () => {
     if (b.dataset.k === 'gender' && L.gender !== b.dataset.v) { const d = defaultLook(b.dataset.v); L.hair = d.hair; }
@@ -329,8 +331,10 @@ function renderLook() {
   });
   $('lookDraw').onclick = () => openDraw();
   $('lookUpload').onclick = () => uploadSkin();
+  $('lookTexUp').onclick = () => uploadTex();
+  if ($('lookTexDel')) $('lookTexDel').onclick = () => { delete L.texImg; if (L.tex === 'img') L.tex = 'none'; renderLook(); };
   $('lookRandom').onclick = () => { const r = a => { const o = a[Math.floor(Math.random() * a.length)]; return Array.isArray(o) ? o[0] : o; };
-    for (const k in LOOK_OPTS) L[k] = r(LOOK_OPTS[k]); if (Math.random() < 0.5) L.hat = 'none'; renderLook(); };
+    for (const k in LOOK_OPTS) L[k] = r(LOOK_OPTS[k]); if (Math.random() < 0.5) L.hat = 'none'; if (Math.random() < 0.5) L.tex = 'none'; renderLook(); };
   drawLookPreview();
 }
 // ---------------- 🖌️ DRAW YOURSELF (24x32 pixel art) ----------------
@@ -549,9 +553,9 @@ function arenaMsg(t) { $('arenaStatus').textContent = t; }
 const RANKS = [[0, '🥉 Bronze'], [100, '🥈 Silver'], [250, '🥇 Gold'], [500, '💎 Diamond'], [1000, '🐉 Dragon Lord']];
 function rankOf(tr) { let r = RANKS[0][1]; for (const [n, name] of RANKS) if ((tr || 0) >= n) r = name; return r; }
 let lchatLines = [], arenaTop = [];
-function renderLchat() { const box = $('lchatLog'); box.innerHTML = lchatLines.map(l => l.sys ? `<div class="sys">${esc(l.text)}</div>` : `<div><b>${esc(l.name)}:</b> ${esc(l.text)}</div>`).join(''); box.scrollTop = box.scrollHeight; }
+function renderLchat() { const box = $('lchatLog'); box.innerHTML = lchatLines.map(l => l.sys ? `<div class="sys">${esc(l.text)}</div>` : `<div>${chatNameHtml(l.name, l.st)}${chatTextHtml(l.text, l.st)}</div>`).join(''); box.scrollTop = box.scrollHeight; }
 function renderBoard() { $('arenaBoard').innerHTML = arenaTop.length ? arenaTop.map((b, i) => `<div><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${esc(b.name)}</span><span>${rankOf(b.trophies).split(' ')[0]} ${b.trophies} 🏆 <span class="muted">${b.wins}W/${b.losses}L</span></span></div>`).join('') : '<span class="muted">No duels yet — be the first champion!</span>'; }
-$('lchatSend').onclick = () => { const t = $('lchatIn').value.trim(); if (!t) return; wsSend({ t: 'lchat', text: t }); $('lchatIn').value = ''; };
+$('lchatSend').onclick = () => { const t = $('lchatIn').value.trim(); if (!t) return; wsSend({ t: 'lchat', text: t, st: chatStyle }); $('lchatIn').value = ''; };
 $('lchatIn').onkeydown = e => { if (e.key === 'Enter') $('lchatSend').onclick(); };
 function drawLookOn(cv, look) {
   const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);
@@ -631,7 +635,7 @@ function onNet(m) {
       engine.load(m.state || S); engine.log('👑 The host left — you are the new host.'); engine.resume(); engine.changed();
       break;
     case 'error': $('netStatus').textContent = '❌ ' + m.msg; closeNet(); break;
-    case 'chat': chatLine(`💬 ${esc(m.name)}: ${esc(m.text)}`); break;
+    case 'chat': chatLine(`💬 ${chatNameHtml(m.name, m.st)}${chatTextHtml(m.text, m.st)}`); break;
   }
 }
 function onEngineChange(s) { S = s; if (mode === 'online') wsSend({ t: 'state', state: s }); onState(); }
@@ -650,7 +654,7 @@ function renderLobby() {
 }
 let chatLines = [];
 function chatLine(h) { chatLines.push(h); if (chatLines.length > 20) chatLines.shift(); renderLog(); }
-$('chatSend').onclick = () => { const t = $('chatIn').value.trim(); if (!t) return; wsSend({ t: 'chat', name: spectating ? '👀 Spectator' : (myHero()?.name || '?'), text: t }); $('chatIn').value = ''; };
+$('chatSend').onclick = () => { const t = $('chatIn').value.trim(); if (!t) return; wsSend({ t: 'chat', name: spectating ? '👀 Spectator' : (myHero()?.name || '?'), text: t, st: chatStyle }); $('chatIn').value = ''; };
 $('chatIn').onkeydown = e => { if (e.key === 'Enter') $('chatSend').onclick(); };
 
 function goMenu() {

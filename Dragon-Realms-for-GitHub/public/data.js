@@ -800,11 +800,13 @@ const LOOK_OPTS = {
   hairColor: ['#1b1b1b', '#5a3825', '#a0522d', '#e8c45c', '#f2f2f2', '#d9433b', '#3b7dd8', '#e05fb4', '#4caf50', '#8e44ad'],
   hair: [['short', 'Short'], ['spiky', 'Spiky'], ['curly', 'Curly'], ['long', 'Long'], ['ponytail', 'Ponytail'], ['pigtails', 'Pigtails'], ['bun', 'Bun'], ['mohawk', 'Mohawk'], ['bald', 'Bald']],
   outfit: ['#c0392b', '#e67e22', '#f1c40f', '#27ae60', '#16a085', '#2980b9', '#8e44ad', '#e84393', '#34495e', '#ecf0f1', '#6d4c41', '#111111'],
+  tex: [['none', 'None'], ['stripes', '〰️ Stripes'], ['spots', '🔵 Spots'], ['scales', '🐉 Scales'], ['stars', '⭐ Stars'], ['flames', '🔥 Flames'], ['checker', '🏁 Checker'], ['zigzag', '⚡ Zigzag'], ['camo', '🌿 Camo'], ['metal', '🛡️ Metal'], ['glow', '✨ Glow'], ['rainbow', '🌈 Rainbow'], ['galaxy', '🌌 Galaxy']],
+  texColor: ['#ffd700', '#ffffff', '#111111', '#e74c3c', '#ff7a1a', '#2ecc71', '#3498db', '#7df9ff', '#9b59b6', '#ff6bd6'],
   hat: [['none', 'None'], ['wizard', '🧙 Wizard hat'], ['helmet', '⛑️ Helmet'], ['hood', 'Hood'], ['cap', '🧢 Cap'], ['crown', '👑 Crown'], ['bow', '🎀 Bow'], ['horns', '😈 Horns'], ['cat', '🐱 Cat ears']],
 };
 function defaultLook(gender) {
-  return gender === 'girl' ? { gender: 'girl', skin: '#f1c27d', hairColor: '#5a3825', hair: 'ponytail', outfit: '#e84393', hat: 'none' }
-    : { gender: 'boy', skin: '#f1c27d', hairColor: '#1b1b1b', hair: 'short', outfit: '#2980b9', hat: 'none' };
+  return gender === 'girl' ? { gender: 'girl', skin: '#f1c27d', hairColor: '#5a3825', hair: 'ponytail', outfit: '#e84393', hat: 'none', tex: 'none', texColor: '#ffd700' }
+    : { gender: 'boy', skin: '#f1c27d', hairColor: '#1b1b1b', hair: 'short', outfit: '#2980b9', hat: 'none', tex: 'none', texColor: '#ffd700' };
 }
 function cleanLook(l) {
   const d = defaultLook(l && l.gender === 'girl' ? 'girl' : 'boy'), out = { ...d };
@@ -812,10 +814,13 @@ function cleanLook(l) {
   const ok = (k, v) => LOOK_OPTS[k].some(o => (Array.isArray(o) ? o[0] : o) === v);
   for (const k in d) if (ok(k, l[k])) out[k] = l[k];
   if (validDrawn(l.drawn)) out.drawn = l.drawn;
+  if (validTex(l.texImg)) { out.texImg = l.texImg; if (l.tex === 'img') out.tex = 'img'; }
   return out;
 }
 // 🎨 a hero you drew yourself: a tiny 24x32 PNG picture
 const DRAW_W = 24, DRAW_H = 32;
+// 🎨 an uploaded texture: a tiny 32x32 PNG pattern
+function validTex(d) { return typeof d === 'string' && d.length < 9000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d); }
 function validDrawn(d) { return typeof d === 'string' && d.length < 12000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d);
 }
 

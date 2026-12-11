@@ -1,6 +1,7 @@
 // ============ 📜 UPDATES LIST · 🌐 LANGUAGE · 📱 PHONE/PC MODE · 💬 CHAT · 📷 SKIN UPLOAD ============
 // ---------------- 📜 every update we added ----------------
 const UPDATES = [
+  { v: '3.2', name: 'Custom Textures', items: ['🎨 Hero textures: stripes, spots, dragon scales, stars, flames, checker, zigzag, camo, metal, glow, rainbow and galaxy, in any color', '📷 Upload your own picture as a texture', '🐲 Your pet dragon (and the dragon you ride) wears your texture too!', '🗺️ World textures: make the floor and walls Lava, Crystal, Candy, Night, Neon, Gold, Jungle or Snow', '💬 Chat style: pick your name color, font and a badge like 🐉 or 👑'] },
   { v: '3.1', name: 'Legends & the First Dragon', items: ['🐉👑 5 LEGENDARY Ancient Dragons can appear from level 4: Inferno the Ancient, Glacius the Eternal, Tempest the Deep, Umbra the Void and Gaia the Mountain — 3× your HP, they attack twice a turn, and give 5× XP + rare treasure',
     '☀️ NEW FINAL CHAPTER: the Sky Temple — fight ORIGIN, THE FIRST DRAGON, the hardest boss in the game (4 phases!)', '💪 All dragons are stronger, and bosses get MUCH stronger as you level up (and often attack twice)', '✨ You get 50% more XP from every fight'] },
   { v: '3.0', name: 'Legendary Classes', items: ['👑 6 secret LEGENDARY classes you unlock by finishing the game:', '🐲 Dragon Knight (beat the story) — starts riding a full-grown dragon!', '🌟 Starcaller (Peace Ending) — the best healer, throws falling stars',
@@ -75,7 +76,7 @@ function applyDevice(v) { document.body.classList.toggle('forcePhone', v === 'ph
 // ---------------- 💬 CHAT on the main screen (everyone online) ----------------
 let wws = null, wLines = [];
 function chatName() { return (heroes[0] && heroes[0].name) || (load('dnd_last_hero') || {}).name || 'Player'; }
-function renderWChat() { const log = $('wLog'); if (!log) return; log.innerHTML = wLines.map(l => l.sys ? `<div class="sys">${esc(l.text)}</div>` : `<div><b style="color:var(--gold)">${esc(l.name)}:</b> ${esc(l.text)}</div>`).join(''); log.scrollTop = 1e6; }
+function renderWChat() { const log = $('wLog'); if (!log) return; log.innerHTML = wLines.map(l => l.sys ? `<div class="sys">${esc(l.text)}</div>` : `<div>${chatNameHtml(l.name, l.st)}${chatTextHtml(l.text, l.st)}</div>`).join(''); log.scrollTop = 1e6; }
 function openChat() {
   const box = $('popup');
   box.innerHTML = `<div class="card wide"><h2>💬 Chat</h2><p class="muted">Talk with everyone who is playing right now. Be kind! 🛡️ Never share your real name, school, address or passwords.</p>
@@ -83,7 +84,7 @@ function openChat() {
     <p><button id="popOk">Close</button></p></div>`;
   box.style.display = 'flex'; $('popOk').onclick = () => { box.style.display = 'none'; };
   const send = () => { const t = $('wIn').value.trim(); if (!t) return; if (!wws || wws.readyState !== 1) { wLines.push({ sys: 1, text: 'Not connected to the server.' }); return renderWChat(); }
-    wws.send(JSON.stringify({ t: 'wchat', name: chatName(), text: t })); $('wIn').value = ''; };
+    wws.send(JSON.stringify({ t: 'wchat', name: chatName(), text: t, st: chatStyle })); $('wIn').value = ''; };
   $('wSend').onclick = send; $('wIn').onkeydown = e => { if (e.key === 'Enter') send(); };
   if (!location.protocol.startsWith('http')) { wLines = [{ sys: 1, text: 'Chat works when you play on the website or through the server (start-server.bat).' }]; return renderWChat(); }
   if (wws && wws.readyState <= 1) return renderWChat();
@@ -97,6 +98,51 @@ function openChat() {
   wws.onclose = () => { wLines.push({ sys: 1, text: 'Disconnected.' }); renderWChat(); };
 }
 $('tChat').onclick = openChat; $('btnChatMenu').onclick = openChat;
+
+// ---------------- 🎨 CUSTOM TEXTURES: world look + chat text style + uploaded hero texture ----------------
+const WORLD_TEXES = [['normal', '🗺️ Normal'], ['lava', '🌋 Lava'], ['crystal', '💎 Crystal'], ['candy', '🍭 Candy'], ['night', '🌙 Night'], ['neon', '🟪 Neon'], ['gold', '🪙 Gold'], ['jungle', '🌴 Jungle'], ['snow', '❄️ Snow']];
+window.WORLD_TEX = localStorage.getItem('dnd_worldtex') || 'normal';
+const CHAT_COLORS = ['#ffd166', '#ffffff', '#ff6b6b', '#ff9f43', '#2ecc71', '#48dbfb', '#7d8cff', '#c56cf0', '#ff6bd6', '#7df9ff'];
+const CHAT_FONTS = [['Normal', 'inherit'], ['Storybook', "Georgia, 'Times New Roman', serif"], ['Comic', "'Comic Sans MS', 'Chalkboard SE', cursive"], ['Typewriter', "'Courier New', monospace"], ['Fancy', "'Brush Script MT', 'Segoe Script', cursive"], ['BIG & LOUD', "Impact, 'Arial Black', sans-serif"]];
+const CHAT_BADGES = ['', '🐉', '🔥', '❄️', '⭐', '👑', '⚔️', '🛡️', '🌊', '🌙', '💎', '🍕', '🐱', '😎', '🌈'];
+function cStyle(st) { st = st || {}; const n = (v, a) => Math.max(0, Math.min(a.length - 1, v | 0)); return { c: n(st.c, CHAT_COLORS), f: n(st.f, CHAT_FONTS), b: n(st.b, CHAT_BADGES) }; }
+let chatStyle = cStyle(load('dnd_chatstyle'));
+function chatNameHtml(name, st) { st = cStyle(st); const b = CHAT_BADGES[st.b]; return `<b style="color:${CHAT_COLORS[st.c]};font-family:${CHAT_FONTS[st.f][1]}">${b ? b + ' ' : ''}${esc(name)}:</b> `; }
+function chatTextHtml(text, st) { st = cStyle(st); return `<span style="font-family:${CHAT_FONTS[st.f][1]}">${esc(text)}</span>`; }
+function openTextures() {
+  const box = $('popup');
+  const draw = () => {
+    const st = chatStyle;
+    box.innerHTML = `<div class="card wide texBox"><h2>🎨 Textures</h2>
+      <h3>🗺️ World texture</h3><p class="muted">Changes how the floor and walls look on YOUR screen.</p>
+      <div class="lookRow">${WORLD_TEXES.map(([k, n]) => `<button data-w="${k}" class="${window.WORLD_TEX === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <h3>💬 Chat text style</h3><p class="muted">Everyone sees your style in chat.</p>
+      <div class="lookRow"><span>Color</span>${CHAT_COLORS.map((c, i) => `<button data-c="${i}" class="sw ${st.c === i ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>
+      <div class="lookRow"><span>Font</span>${CHAT_FONTS.map(([n, f], i) => `<button data-f="${i}" class="${st.f === i ? 'on' : ''}" style="font-family:${f}">${n}</button>`).join('')}</div>
+      <div class="lookRow"><span>Badge</span>${CHAT_BADGES.map((b, i) => `<button data-b="${i}" class="${st.b === i ? 'on' : ''}">${b || 'None'}</button>`).join('')}</div>
+      <div class="chatLog" style="height:auto;padding:8px">${chatNameHtml(chatName(), st)}${chatTextHtml('Hi! This is how my messages look 🐲', st)}</div>
+      <h3>🧍 Hero &amp; dragon texture</h3><p class="muted">Make or edit a hero, then pick a <b>🎨 Texture</b> (stripes, scales, flames, galaxy…) or <b>📷 Upload a texture</b>. Your pet dragon wears it too!</p>
+      <p><button class="gold" id="popOk">Done</button></p></div>`;
+    box.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { window.WORLD_TEX = b.dataset.w; localStorage.setItem('dnd_worldtex', b.dataset.w); draw(); });
+    for (const k of ['c', 'f', 'b']) box.querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { chatStyle = cStyle({ ...chatStyle, [k]: +b.dataset[k] }); localStorage.setItem('dnd_chatstyle', JSON.stringify(chatStyle)); draw(); });
+    $('popOk').onclick = () => { box.style.display = 'none'; };
+  };
+  draw(); box.style.display = 'flex';
+}
+for (const id of ['tTex', 'btnTexMenu', 'btnTex']) if ($(id)) $(id).onclick = openTextures;
+// 📷 upload a picture → a tiny 32x32 pattern for your clothes and pet dragon
+function uploadTex() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 8 * 1024 * 1024) return popup('That picture is too big (max 8 MB).');
+    const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => {
+      let url = null; for (const n of [32, 24, 16]) { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
+        const sc = Math.max(n / im.width, n / im.height), w = im.width * sc, h = im.height * sc; g.drawImage(im, (n - w) / 2, (n - h) / 2, w, h);
+        const u = c.toDataURL('image/png'); if (validTex(u)) { url = u; break; } }
+      if (!url) return popup('Sorry, that picture didn\'t work. Try another one!');
+      draft.look.texImg = url; draft.look.tex = 'img'; renderLook(); popup('📷 Your picture is now a texture on your clothes (and your pet dragon)!'); };
+      im.onerror = () => popup('Sorry, that file is not a picture.'); im.src = rd.result; }; rd.readAsDataURL(f); };
+  inp.click();
+}
 
 // ---------------- 📷 UPLOAD A SKIN (your own picture becomes your hero) ----------------
 function uploadSkin() {

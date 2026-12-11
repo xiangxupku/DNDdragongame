@@ -160,7 +160,7 @@ class Renderer {
     this.view = { z, ox, oy };
     g.setTransform(z, 0, 0, z, sx - ox * z, sy - oy * z);
     const key = MAPS[s.map].skin || MAPS[s.map].key;
-    this.drawMap(g, s, key, t); this.drawHighlights(g, s, t);
+    this.drawMap(g, s, key, t); this.worldTex(g, s, t); this.drawHighlights(g, s, t);
     // traps
     for (const tr of s.traps) { const a = 0.18 + 0.12 * Math.sin(t * 5 + tr.x); g.fillStyle = `rgba(255,90,0,${a})`; g.beginPath(); g.arc(tr.x * TS + 32, tr.y * TS + 32, 16, 0, 7); g.fill();
       g.strokeStyle = `rgba(255,200,0,${a + 0.1})`; g.lineWidth = 2; g.stroke(); }
@@ -203,7 +203,7 @@ class Renderer {
       const small = key === 'arena' ? 0.68 : 1, sink = o.pl && s.tiles[e.y] && s.tiles[e.y][e.x] === 6 ? 12 + Math.sin(t * 2) * 2 : 0;
       g.save(); g.translate(x, y + sink); if (small !== 1) g.scale(small, small);
       if (o.pl && e.riding && e.pet && e.alive) { // riding your dragon!
-        g.save(); g.translate(0, 10); g.scale(0.95, 0.95); this.drawDragon(g, { id: e.id + 'mount', tribe: e.pet.tribe, status: {}, alive: true, hp: 1, maxHp: 1, name: '', petMini: true }, 0, 0, t); g.restore();
+        g.save(); g.translate(0, 10); g.scale(0.95, 0.95); this.drawDragonTex(g, { id: e.id + 'mount', tribe: e.pet.tribe, status: {}, alive: true, hp: 1, maxHp: 1, name: '', petMini: true }, t, e.look); g.restore();
         g.save(); g.translate(0, -24); this.drawPlayer(g, e, 0, 0, t); g.restore();
       } else if (o.pl) { this.drawPet(g, e, 0, 0, t); this.drawPlayer(g, e, 0, 0, t); if (e.companion && e.alive) { g.font = '14px sans-serif'; g.textAlign = 'center'; g.fillText('🤝', 22, -40); } }
       else if (o.npc || e.kind !== 'dragon') this.drawPerson(g, e, 0, 0, t, !!o.npc);
@@ -632,7 +632,7 @@ class Renderer {
     if (evo) { py -= 8; g.fillStyle = `rgba(255,215,0,${0.18 + 0.1 * Math.sin(t * 4)})`; g.beginPath(); g.arc(px, py, 30, 0, 7); g.fill();
       if (Math.random() < 0.15) this.parts.push({ x: px + (Math.random() - .5) * 40, y: py, vx: 0, vy: -0.8, life: 30, max: 30, color: '#fff6a0', size: 2, type: 'spark' }); }
     g.save(); g.translate(px, py); g.rotate(rot); g.scale(sc, sc);
-    this.drawDragon(g, { id: p.id + 'pet', tribe: p.pet.tribe, status: {}, alive: true, hp: 1, maxHp: 1, name: '', petMini: true }, 0, 0, t);
+    this.drawDragonTex(g, { id: p.id + 'pet', tribe: p.pet.tribe, status: {}, alive: true, hp: 1, maxHp: 1, name: '', petMini: true }, t, p.look);
     g.restore();
     g.font = 'bold 10px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffd166'; g.fillText(`${evo ? '✨Elder ' : ''}${p.pet.name} Lv${p.pet.lvl}`, px, py - (evo ? 30 : 20));
   }
@@ -698,9 +698,10 @@ class Renderer {
     else { g.fillRect(-9 + walk, 20, 8, 3); g.fillRect(1 - walk, 20, 8, 3); }
     // body
     g.fillStyle = oc; g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = 2;
-    if (girl) { g.beginPath(); g.moveTo(-9, -10); g.lineTo(9, -10); g.lineTo(15, 15); g.lineTo(-15, 15); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = dark; g.fillRect(-10, 1, 20, 3); }
-    else { this.rr(g, -12, -10, 24, 22, 6); g.fill(); g.stroke(); g.fillStyle = dark; g.fillRect(-12, 6, 24, 3); }
+    const bodyPath = () => { if (girl) { g.beginPath(); g.moveTo(-9, -10); g.lineTo(9, -10); g.lineTo(15, 15); g.lineTo(-15, 15); g.closePath(); } else this.rr(g, -12, -10, 24, 22, 6); };
+    bodyPath(); g.fill();
+    if (!fl && L.tex && L.tex !== 'none') { g.save(); bodyPath(); g.clip(); this.texPat(g, L, -16, -12, 32, 28, 1, performance.now() / 1000); g.restore(); } // 🎨 texture
+    bodyPath(); g.stroke(); g.fillStyle = dark; if (girl) g.fillRect(-10, 1, 20, 3); else g.fillRect(-12, 6, 24, 3);
     // arms
     g.fillStyle = W(L.skin); blob(-13, 4, 3.5); blob(13, 4, 3.5);
     // head
@@ -727,6 +728,88 @@ class Renderer {
     if (hat === 'bow') { g.fillStyle = W('#ff4d8d'); g.beginPath(); g.moveTo(6, -30); g.lineTo(0, -35); g.lineTo(0, -25); g.closePath(); g.moveTo(6, -30); g.lineTo(12, -35); g.lineTo(12, -25); g.closePath(); g.fill(); blob(6, -30, 2.2); }
     if (hat === 'horns') { g.fillStyle = W('#7a1f1f'); g.beginPath(); g.moveTo(-8, -27); g.lineTo(-12, -38); g.lineTo(-3, -29); g.moveTo(8, -27); g.lineTo(12, -38); g.lineTo(3, -29); g.fill(); }
     if (hat === 'cat') { g.fillStyle = hc; g.beginPath(); g.moveTo(-10, -25); g.lineTo(-8, -37); g.lineTo(-2, -29); g.moveTo(10, -25); g.lineTo(8, -37); g.lineTo(2, -29); g.fill(); g.fillStyle = W('#ffb3c6'); g.beginPath(); g.moveTo(-8, -27); g.lineTo(-7.5, -33); g.lineTo(-4, -28.5); g.moveTo(8, -27); g.lineTo(7.5, -33); g.lineTo(4, -28.5); g.fill(); }
+  }
+  // 🎨 custom textures (hero clothes, pet dragons): drawn inside the box X,Y,W,H; u = pattern size
+  texPat(g, L, X, Y, W, H, u, t) {
+    const c = L.texColor || '#ffd700', k = L.tex, dk = this.shade(c, 0.55);
+    const star = (x, y, r) => { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 0.3, y - r * 0.3); g.lineTo(x + r, y); g.lineTo(x + r * 0.3, y + r * 0.3); g.lineTo(x, y + r); g.lineTo(x - r * 0.3, y + r * 0.3); g.lineTo(x - r, y); g.lineTo(x - r * 0.3, y - r * 0.3); g.closePath(); g.fill(); };
+    const spots = n => { const out = []; for (let i = 0; i < n; i++) out.push([X + ((i * 37 + 11) % 100) / 100 * W, Y + ((i * 61 + 23) % 100) / 100 * H, i]); return out; };
+    const many = Math.max(4, Math.round(W * H / (60 * u * u)));
+    g.save(); g.lineCap = 'round';
+    if (k === 'img') { const im = L.texImg && this.drawnImg(L.texImg);
+      if (im && im.complete && im.naturalWidth) { g.imageSmoothingEnabled = false; const p = g.createPattern(im, 'repeat');
+        if (p.setTransform) p.setTransform(new DOMMatrix().translate(X, Y).scale(u * 0.75, u * 0.75)); g.globalAlpha *= 0.95; g.fillStyle = p; g.fillRect(X, Y, W, H); } }
+    if (k === 'stripes') { g.strokeStyle = c; g.lineWidth = 2.6 * u; g.beginPath(); for (let i = -H; i < W + H; i += 7 * u) { g.moveTo(X + i, Y); g.lineTo(X + i - H, Y + H); } g.stroke(); }
+    if (k === 'spots') { g.fillStyle = c; for (const [x, y, i] of spots(many)) { g.beginPath(); g.arc(x, y, (1.8 + i % 3) * u, 0, 7); g.fill(); } }
+    if (k === 'scales') { g.fillStyle = dk; g.globalAlpha *= 0.35; g.fillRect(X, Y, W, H); g.globalAlpha /= 0.35; g.strokeStyle = c; g.lineWidth = 1.3 * u;
+      for (let r = 0, y = Y; y < Y + H + 6 * u; y += 5 * u, r++) for (let x = X - 8 * u + (r % 2) * 4 * u; x < X + W + 8 * u; x += 8 * u) { g.beginPath(); g.arc(x, y, 4 * u, 0.15, Math.PI - 0.15); g.stroke(); } }
+    if (k === 'stars') { g.fillStyle = c; for (const [x, y, i] of spots(many)) { g.globalAlpha = 0.55 + 0.45 * Math.sin(t * 3 + i); star(x, y, (2.2 + i % 2) * u); } }
+    if (k === 'flames') { for (let x = X - 2 * u, i = 0; x < X + W + 4 * u; x += 6 * u, i++) { const h = (9 + 5 * Math.sin(t * 9 + i * 1.7)) * u;
+        g.fillStyle = c; g.beginPath(); g.moveTo(x - 4 * u, Y + H); g.quadraticCurveTo(x - 3 * u, Y + H - h * 0.6, x, Y + H - h); g.quadraticCurveTo(x + 3 * u, Y + H - h * 0.6, x + 4 * u, Y + H); g.fill();
+        g.fillStyle = '#fff3a0'; g.beginPath(); g.moveTo(x - 2 * u, Y + H); g.quadraticCurveTo(x, Y + H - h * 0.7, x + 2 * u, Y + H); g.fill(); } }
+    if (k === 'checker') { g.fillStyle = c; g.globalAlpha *= 0.8; const q = 5 * u; for (let y = 0; y * q < H; y++) for (let x = 0; x * q < W; x++) if ((x + y) % 2) g.fillRect(X + x * q, Y + y * q, q, q); }
+    if (k === 'zigzag') { g.strokeStyle = c; g.lineWidth = 2 * u; for (let y = Y + 3 * u; y < Y + H; y += 7 * u) { g.beginPath(); for (let x = X, i = 0; x <= X + W + 4 * u; x += 4 * u, i++) g.lineTo(x, y + (i % 2 ? 2.5 : -2.5) * u); g.stroke(); } }
+    if (k === 'camo') { g.globalAlpha *= 0.85; for (const [x, y, i] of spots(many + 3)) { g.fillStyle = i % 2 ? c : dk; g.beginPath(); g.ellipse(x, y, (4 + i % 3) * u, (2.5 + i % 2) * u, i, 0, 7); g.fill(); } }
+    if (k === 'metal') { const gr = g.createLinearGradient(X, Y, X + W, Y + H); gr.addColorStop(0, '#f4f6f8'); gr.addColorStop(0.35, '#8d99a6'); gr.addColorStop(0.6, '#e3e8ec'); gr.addColorStop(1, '#5c6a78');
+      g.globalAlpha *= 0.85; g.fillStyle = gr; g.fillRect(X, Y, W, H); const sx = X + ((t * 40 * u) % (W * 2)) - W / 2; g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.moveTo(sx, Y); g.lineTo(sx + 5 * u, Y); g.lineTo(sx - H * 0.5 + 5 * u, Y + H); g.lineTo(sx - H * 0.5, Y + H); g.fill();
+      g.fillStyle = c; for (const [x, y] of spots(Math.max(3, many / 3 | 0))) { g.beginPath(); g.arc(x, y, 1.3 * u, 0, 7); g.fill(); } }
+    if (k === 'glow') { const p = 0.5 + 0.5 * Math.sin(t * 4), gr = g.createRadialGradient(X + W / 2, Y + H / 2, 1, X + W / 2, Y + H / 2, Math.max(W, H) * 0.7);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha *= 0.45 + 0.4 * p; g.fillStyle = gr; g.fillRect(X, Y, W, H);
+      g.globalAlpha = 1; g.fillStyle = '#fff'; for (const [x, y, i] of spots(Math.max(3, many / 3 | 0))) if (Math.sin(t * 5 + i * 2) > 0.3) star(x, y, 1.6 * u); }
+    if (k === 'rainbow') { const q = 5 * u; g.globalAlpha *= 0.8; for (let i = 0; i * q < W + H; i++) { g.fillStyle = `hsl(${(i * 40 + t * 90) % 360},85%,60%)`; g.beginPath(); g.moveTo(X + i * q, Y); g.lineTo(X + i * q + q, Y); g.lineTo(X + i * q + q - H, Y + H); g.lineTo(X + i * q - H, Y + H); g.fill(); } }
+    if (k === 'galaxy') { g.globalAlpha *= 0.9; g.fillStyle = '#14062e'; g.fillRect(X, Y, W, H); const gr = g.createRadialGradient(X + W * 0.35, Y + H * 0.4, 1, X + W * 0.35, Y + H * 0.4, Math.max(W, H) * 0.6);
+      gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(X, Y, W, H); g.fillStyle = '#fff';
+      for (const [x, y, i] of spots(many * 2)) { g.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + i)); g.fillRect(x, y, (i % 4 ? 0.9 : 1.8) * u, (i % 4 ? 0.9 : 1.8) * u); } }
+    g.restore();
+  }
+  // a pet dragon wearing its hero's texture (painted on an off-screen canvas so it stays inside the dragon)
+  drawDragonTex(g, fake, t, L) {
+    if (!L || !L.tex || L.tex === 'none') return this.drawDragon(g, fake, 0, 0, t);
+    const c = this.texCv || (this.texCv = document.createElement('canvas')); c.width = 280; c.height = 240; const o = c.getContext('2d');
+    o.translate(140, 150); this.drawDragon(o, fake, 0, 0, t);
+    o.globalCompositeOperation = 'source-atop'; o.globalAlpha = 0.6; this.texPat(o, L, -140, -150, 280, 175, 2.4, t);
+    g.drawImage(c, -140, -150);
+  }
+  // 🎨 world texture (picked in 🎨 Textures) laid over the floor and walls
+  worldTex(g, s, t) {
+    const k = window.WORLD_TEX; if (!k || k === 'normal' || !s.tiles) return;
+    g.save();
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      const tt = s.tiles[y][x], X = x * TS, Y = y * TS, r = ((x * 73856093) ^ (y * 19349663)) >>> 0, wall = tt === 1 || tt === 2 || tt === 4, liq = tt === 3, w = Math.sin(t * 2 + x * 0.7 + y * 1.3);
+      const fill = c => { g.fillStyle = c; g.fillRect(X, Y, TS, TS); };
+      if (k === 'lava') {
+        if (liq) fill(`rgba(255,${90 + 40 * w | 0},0,${0.55 + 0.15 * w})`);
+        else if (wall) { fill('rgba(110,15,0,0.5)'); g.fillStyle = `rgba(255,120,0,${0.4 + 0.25 * w})`; g.fillRect(X, Y + TS - 5, TS, 5); }
+        else { fill('rgba(30,8,0,0.42)'); g.strokeStyle = `rgba(255,${110 + 60 * w | 0},0,${0.55 + 0.3 * w})`; g.lineWidth = 2; g.beginPath(); g.moveTo(X + r % 64, Y); g.lineTo(X + 32 + (r >> 5) % 20 - 10, Y + 32); g.lineTo(X + (r >> 9) % 64, Y + TS); g.stroke(); }
+      } else if (k === 'crystal') {
+        if (liq) fill('rgba(170,230,255,0.5)');
+        else if (wall) { fill('rgba(120,70,230,0.45)'); g.fillStyle = 'rgba(220,190,255,0.55)'; g.beginPath(); g.moveTo(X + 18, Y + TS); g.lineTo(X + 32, Y + 8); g.lineTo(X + 46, Y + TS); g.fill(); }
+        else { fill('rgba(120,200,255,0.22)'); if (r % 4 === 0) { g.fillStyle = `rgba(255,255,255,${0.5 + 0.5 * w})`; const sx = X + 10 + r % 44, sy = Y + 10 + (r >> 6) % 44; g.beginPath(); g.moveTo(sx, sy - 5); g.lineTo(sx + 1.5, sy); g.lineTo(sx, sy + 5); g.lineTo(sx - 1.5, sy); g.fill(); g.fillRect(sx - 5, sy - 0.75, 10, 1.5); } }
+      } else if (k === 'candy') {
+        if (liq) fill('rgba(255,140,200,0.5)');
+        else if (wall) { fill('rgba(255,80,140,0.5)'); g.save(); g.beginPath(); g.rect(X, Y, TS, TS); g.clip(); g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 6; g.beginPath(); for (let i = -TS; i < TS * 2; i += 18) { g.moveTo(X + i, Y); g.lineTo(X + i + TS, Y + TS); } g.stroke(); g.restore(); }
+        else { fill((x + y) % 2 ? 'rgba(255,182,213,0.4)' : 'rgba(255,255,255,0.3)'); for (let i = 0; i < 3; i++) { g.fillStyle = ['#ff4d8d', '#4dd2ff', '#ffe14d', '#7dff8a'][(r >> (i * 3)) % 4]; g.fillRect(X + (r >> (i * 4)) % 56 + 4, Y + (r >> (i * 5 + 2)) % 56 + 4, 6, 2.5); } }
+      } else if (k === 'night') {
+        fill(wall ? 'rgba(0,0,20,0.6)' : liq ? 'rgba(20,40,120,0.45)' : 'rgba(10,15,55,0.5)');
+        if (!wall && !liq && r % 5 === 0) { g.fillStyle = `rgba(255,255,220,${0.35 + 0.45 * Math.abs(w)})`; g.fillRect(X + r % 60, Y + (r >> 6) % 60, 2, 2); }
+      } else if (k === 'neon') {
+        if (liq) fill(`rgba(0,255,200,${0.3 + 0.1 * w})`);
+        else if (wall) { fill('rgba(40,0,50,0.55)'); g.strokeStyle = `rgba(255,0,220,${0.6 + 0.3 * w})`; g.lineWidth = 2; g.strokeRect(X + 3, Y + 3, TS - 6, TS - 6); }
+        else { fill('rgba(5,0,25,0.55)'); g.strokeStyle = `rgba(0,255,255,${0.35 + 0.2 * Math.sin(t * 3 + x + y)})`; g.lineWidth = 1.5; g.strokeRect(X + 1, Y + 1, TS - 2, TS - 2); }
+      } else if (k === 'gold') {
+        fill(wall ? 'rgba(170,120,0,0.45)' : liq ? 'rgba(255,215,0,0.45)' : 'rgba(255,200,40,0.26)');
+        const band = (((x + y) - t * 3) % 16 + 16) % 16; if (band < 1.5) fill('rgba(255,250,200,0.3)');
+        if (wall) { g.strokeStyle = 'rgba(255,240,150,0.6)'; g.lineWidth = 2; g.strokeRect(X + 2, Y + 2, TS - 4, TS - 4); }
+      } else if (k === 'jungle') {
+        if (liq) fill('rgba(30,120,90,0.45)');
+        else if (wall) { fill('rgba(20,80,20,0.5)'); g.strokeStyle = 'rgba(90,200,70,0.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(X + r % 50 + 7, Y); g.quadraticCurveTo(X + 32 + 12 * w, Y + 32, X + (r >> 6) % 50 + 7, Y + TS); g.stroke(); }
+        else { fill('rgba(40,140,40,0.28)'); if (r % 3 === 0) { g.fillStyle = 'rgba(30,110,30,0.75)'; g.beginPath(); g.ellipse(X + 12 + r % 40, Y + 12 + (r >> 6) % 40, 7, 3, (r % 6) * 0.5, 0, 7); g.fill(); } }
+      } else if (k === 'snow') {
+        fill(wall ? 'rgba(200,225,255,0.5)' : liq ? 'rgba(160,210,255,0.5)' : 'rgba(255,255,255,0.4)');
+        if (!wall && !liq && r % 3 === 0) { g.fillStyle = 'rgba(170,200,240,0.6)'; g.beginPath(); g.arc(X + r % 56 + 4, Y + (r >> 6) % 56 + 4, 3, 0, 7); g.fill(); }
+      }
+    }
+    g.restore();
   }
   rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 

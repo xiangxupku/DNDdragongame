@@ -75,6 +75,7 @@ function sameSrv(c) { return [...arena].filter(x => x.srv === c.srv); }
 function serverCounts() { const n = Array(SERVERS).fill(0); for (const x of everyone) n[(x.srv || 1) - 1]++; for (const x of everyone) send(x, { t: 'servers', counts: n }); }
 let nextCid = 1;
 const wchatHist = []; // 💬 world chat (main menu)
+const cst = st => { st = st && typeof st === 'object' ? st : {}; const n = v => Math.max(0, Math.min(30, v | 0)); return { c: n(st.c), f: n(st.f), b: n(st.b) }; }; // 🎨 chat text style (numbers only)
 const BAD_WORDS = ['stupid', 'idiot', 'dumb', 'shut up', 'hate you', 'kill yourself', 'loser'];
 
 server.on('upgrade', (req, sock) => {
@@ -178,7 +179,7 @@ function onMsg(c, m) {
       if (!arena.has(c)) return;
       const text = String(m.text || '').slice(0, 200).trim(); if (!text) return;
       const now = Date.now(); if (c.lastChat && now - c.lastChat < 700) return; c.lastChat = now;
-      for (const o of sameSrv(c)) send(o, { t: 'lchat', name: c.hero.name, text });
+      for (const o of sameSrv(c)) send(o, { t: 'lchat', name: c.hero.name, text, st: cst(m.st) });
       break;
     }
     case 'leaveTeam': if (c.partner) { const p = c.partner; breakTeam(c); send(p, { t: 'lchat', sys: true, text: `💔 ${c.hero.name} left your team.` }); arenaList(c.srv); } break;
@@ -237,13 +238,13 @@ function onMsg(c, m) {
       const now = Date.now(); if (now - (c.lastW || 0) < 1500) { send(c, { t: 'wchatErr', why: 'Slow down! Wait a second between messages.' }); break; } c.lastW = now;
       let text = String(m.text || '').replace(/[<>]/g, '').trim().slice(0, 200); if (!text) break;
       for (const w of BAD_WORDS) text = text.replace(new RegExp(w, 'gi'), '***');
-      const msg = { name: String(m.name || 'Player').replace(/[<>]/g, '').slice(0, 16), text, time: now };
+      const msg = { name: String(m.name || 'Player').replace(/[<>]/g, '').slice(0, 16), text, time: now, st: cst(m.st) };
       wchatHist.push(msg); if (wchatHist.length > 40) wchatHist.shift();
       for (const x of everyone) if (x.wchat) send(x, { t: 'wchat', ...msg });
       break;
     }
     case 'chat':
-      if (room) for (const o of room.clients) send(o, { t: 'chat', name: String(m.name || '?').slice(0, 20), text: String(m.text || '').slice(0, 200) });
+      if (room) for (const o of room.clients) send(o, { t: 'chat', name: String(m.name || '?').slice(0, 20), text: String(m.text || '').slice(0, 200), st: cst(m.st) });
       break;
   }
 }
