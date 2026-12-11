@@ -759,9 +759,9 @@ class Engine {
       if (e.leveled || !e.alive || e.kind !== 'dragon') continue;
       e.leveled = true; e.lvl = L + rnd(1, 2) + (e.chief ? 1 : 0); // always a little stronger than you!
       // 💪 dragons get stronger every level; bosses get MUCH stronger the higher your level is
-      const ng = this.s.ngp || 0, bossMul = e.chief && !this.s.arena ? 1 + Math.min(0.5, L * 0.05) : 1, lvlMul = e.fixedHp ? 1 : 1 + (e.lvl - 1) * (e.chief ? 0.08 : 0.12);
+      const ng = this.s.ngp || 0, bossMul = e.chief && !this.s.arena ? 1.2 + Math.min(0.8, L * 0.07) : 1, lvlMul = e.fixedHp ? 1 : 1 + (e.lvl - 1) * (e.chief ? 0.08 : 0.12);
       const mul = lvlMul * (1 + ng * 0.25) * bossMul; e.maxHp = Math.round(e.maxHp * mul); e.hp = Math.round(e.hp * mul);
-      e.pow = Math.max(e.pow, 3 + Math.floor(e.lvl * 0.6) + (e.chief ? 2 + Math.floor(L / 3) : 0)) + ng; if (e.chief && !this.s.arena && L >= 4) e.ac += 2;
+      e.pow = Math.max(e.pow, 3 + Math.floor(e.lvl * 0.6) + (e.chief ? 3 + Math.floor(L / 3) : 0)) + ng; if (e.chief && !this.s.arena && L >= 4) e.ac += 2;
       const heroes = this.alivePlayers().filter(p => !p.companion), s = this.s;
       if (L >= LEGEND_DRAGON_LVL && !e.chief && !e.illusion && !e.collar && !s.arena && !s.pvp && !s.rush && heroes.length && !s.enemies.some(x => x.alive && x.legendDragon) && Math.random() < LEGEND_DRAGON_CHANCE) { // 🐉👑 LEGENDARY dragon
         e.tribe = LEGEND_BY_TRIBE[e.tribe] || 'ancientfire'; const T = TRIBES[e.tribe]; e.legendDragon = true; e.name = '👑 ' + T.name; e.lvl += 3; e.ac = T.ac;
@@ -1246,8 +1246,20 @@ class Engine {
     return t.hp - before;
   }
   cleanse(t) { for (const k of Object.keys(t.status)) if (STATUS[k].bad) delete t.status[k]; }
+  // 💪 BOSS FURY: every boss heals a little each turn, goes into RAGE at half HP and blasts nearby heroes every 3rd turn
+  bossFury(e, ps) {
+    const s = this.s; if (!e.chief || !e.alive || s.arena || s.pvp || s.diff === 'story' || !e.hostile && e.hostile !== undefined) return;
+    e.furyT = (e.furyT || 0) + 1;
+    if (e.hp < e.maxHp && !e.status.burn && !e.status.poison) { const h = Math.min(8, Math.max(2, Math.round(e.maxHp * 0.012))); this.heal(e, h); this.fx({ kind: 'text', id: e.id, text: `💚 +${h}`, color: '#7f7' }); }
+    if (!e.rage && e.hp < e.maxHp * 0.5) { e.rage = true; e.pow += 2; e.ac += 1; this.cleanse(e);
+      this.log(`💢 ${e.name} goes into a BOSS RAGE! Stronger hits, better armor, and it attacks TWICE every turn!`); this.fx({ kind: 'boom', id: e.id }); this.fx({ kind: 'banner', text: '💢 BOSS RAGE!', sub: `${e.name} is furious — two attacks a turn!` }); }
+    if (e.furyT % 3 === 0) { const near = ps.filter(p => p.alive && cheb(e, p) <= 3);
+      if (near.length) { this.log(`💥 ${e.name} unleashes a FURY SHOCKWAVE!`); this.fx({ kind: 'boom', id: e.id }); this.fx({ kind: 'text', id: e.id, text: '💥 FURY!', color: '#ff5a3c' });
+        for (const p of near) this.hurt(p, Math.max(1, Math.round((e.pow + rnd(3, 8)) * this.dif().dmg)), e); } }
+  }
   addStatus(t, k, turns) {
     if (k === 'random') k = pick(['burn', 'freeze', 'stun', 'blur', 'poison', 'slow']);
+    if (t.chief && ['stun', 'freeze', 'root', 'sleep'].includes(k) && turns > 1) { turns = 1; this.fx({ kind: 'text', id: t.id, text: '🛡️ Boss armor!', color: '#ffd166' }); } // bosses shake off stuns fast
     t.status[k] = Math.max(t.status[k] || 0, turns);
     this.fx({ kind: 'text', id: t.id, text: STATUS[k].icon + ' ' + STATUS[k].name.split(' ')[0], color: '#ffd' });
     return k;
@@ -1290,6 +1302,7 @@ class Engine {
   // ---------- AI ----------
   ai(e) {
     const s = this.s, D = edef(e), ps = this.alivePlayers(); if (!ps.length) return;
+    this.bossFury(e, ps); if (!e.alive || !this.alivePlayers().length) return;
     // a student you hit runs away from you (they never fight heroes)
     if (e.kind === 'student' && e.scared > 0) {
       e.scared--;
@@ -1463,7 +1476,7 @@ class Engine {
     else { const o = pool.find(p => cheb(e, p) <= D.a2.range); if (o) { target = o; which = 'a2'; } }
     if (!which) { this.log(e.kind === 'dragon' ? `🐉 ${e.name} roars and circles closer...` : e.kind === 'hunter' ? `🪤 ${e.name} the ${e.title} sneaks closer with a net…` : `😈 ${e.name} chases ${target.owner !== undefined ? 'you' : target.name} down the hall...`); return; }
     this.enemyAttack(e, target, which);
-    if (e.chief && e.alive && target.alive && Math.random() < 0.3 + Math.min(0.3, this.partyLvl() * 0.025)) { const d2 = cheb(e, target), w2 = d2 <= 1 ? 'a1' : d2 <= D.a2.range ? 'a2' : null; if (w2) { this.log(`💢 ${e.name} attacks AGAIN!`); this.enemyAttack(e, target, w2); } } // bosses are super strong
+    if (e.chief && e.alive && target.alive && (e.rage || Math.random() < 0.4 + Math.min(0.3, this.partyLvl() * 0.025))) { const d2 = cheb(e, target), w2 = d2 <= 1 ? 'a1' : d2 <= D.a2.range ? 'a2' : null; if (w2) { this.log(`💢 ${e.name} attacks AGAIN!`); this.enemyAttack(e, target, w2); } } // bosses are super strong
   }
   enemyAttack(e, t, which) {
     const D = edef(e), A = D[which], dz = atkDice(e, which);

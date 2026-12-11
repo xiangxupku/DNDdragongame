@@ -92,7 +92,7 @@ class Renderer {
       case 'dmg': {
         const c = this.center(ev.id);
         this.texts.push({ x: c.x, y: c.y - 30, text: ev.amount > 0 ? '-' + ev.amount : '0', color: '#ff4d4d', t0: now, big: ev.amount >= 12 });
-        this.flash[ev.id] = now; if (ev.amount >= 10) this.shake = Math.min(14, ev.amount / 1.5); if (ev.amount >= 16) { this.flashT = now; this.rings.push({ x: c.x, y: c.y, t0: now, r: 60, color: '#fff3a0' }); }
+        this.flash[ev.id] = now; if (ev.amount > 0) { this.burst(c.x, c.y - 8, 8 + Math.min(14, ev.amount), ['#ffffff', '#fff3a0', '#ffb347']); this.rings.push({ x: c.x, y: c.y - 8, t0: now, r: 26 + Math.min(30, ev.amount * 1.5), color: '#ffffff' }); } if (ev.amount >= 10) this.shake = Math.min(14, ev.amount / 1.5); if (ev.amount >= 16) { this.flashT = now; this.rings.push({ x: c.x, y: c.y, t0: now, r: 60, color: '#fff3a0' }); }
         break;
       }
       case 'heal': { if (!ev.amount) break; const c = this.center(ev.id); for (let i = 0; i < 12; i++) this.parts.push({ x: c.x + (Math.random() - .5) * 36, y: c.y + 14, vx: 0, vy: -1 - Math.random(), life: 40, max: 40, delay: i * 1.5, color: i % 2 ? '#7dff9a' : '#d8ffe0', size: 4, type: 'spark' }); this.texts.push({ x: c.x, y: c.y - 30, text: '+' + ev.amount, color: '#5dff8a', t0: now });
@@ -199,9 +199,12 @@ class Renderer {
         g.strokeStyle = `rgba(90,220,255,${0.6 + 0.4 * Math.sin(t * 5)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(v.x, v.y + 20, 36, 13, 0, 0, 7); g.stroke();
         g.font = '18px sans-serif'; g.textAlign = 'center'; g.fillText('👀', v.x, v.y - 62 + Math.sin(t * 3) * 3);
       }
-      if (s.phase === 'battle' && cur === e.id) { g.strokeStyle = `rgba(255,215,0,${0.6 + 0.4 * Math.sin(t * 6)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(v.x, v.y + 20, 28, 10, 0, 0, 7); g.stroke(); }
+      if (s.phase === 'battle' && cur === e.id) { g.strokeStyle = `rgba(255,215,0,${0.6 + 0.4 * Math.sin(t * 6)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(v.x, v.y + 20, 28, 10, 0, 0, 7); g.stroke();
+        const ay = v.y - (o.pl ? 66 : e.kind === 'dragon' ? (e.boss ? 98 : 80) : 66) - Math.abs(Math.sin(t * 5)) * 7; g.save(); g.shadowColor = '#ffb300'; g.shadowBlur = 10; g.fillStyle = '#ffd700'; g.strokeStyle = '#5a3a00'; g.lineWidth = 2; g.beginPath(); g.moveTo(v.x - 9, ay - 10); g.lineTo(v.x + 9, ay - 10); g.lineTo(v.x, ay); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+      if (o.pl && e.alive && !e.away) { g.save(); g.globalCompositeOperation = 'lighter'; const hl = g.createRadialGradient(v.x, v.y + 10, 4, v.x, v.y + 10, 60); hl.addColorStop(0, 'rgba(255,210,140,0.16)'); hl.addColorStop(1, 'rgba(255,210,140,0)'); g.fillStyle = hl; g.beginPath(); g.arc(v.x, v.y + 10, 60, 0, 7); g.fill(); g.restore(); }
       const small = key === 'arena' ? 0.68 : 1, sink = o.pl && s.tiles[e.y] && s.tiles[e.y][e.x] === 6 ? 12 + Math.sin(t * 2) * 2 : 0;
       g.save(); g.translate(x, y + sink); if (small !== 1) g.scale(small, small);
+      if (!o.pl && !o.npc && e.chief && e.alive) this.bossAura(g, e, t, x, y);
       if (o.pl && e.riding && e.pet && e.alive) { // riding your dragon!
         g.save(); g.translate(0, 10); g.scale(0.95, 0.95); this.drawDragonTex(g, { id: e.id + 'mount', tribe: e.pet.tribe, status: {}, alive: true, hp: 1, maxHp: 1, name: '', petMini: true }, t, e.look); g.restore();
         g.save(); g.translate(0, -24); this.drawPlayer(g, e, 0, 0, t); g.restore();
@@ -222,6 +225,36 @@ class Renderer {
     this.drawParticles(g, t);
     this.ambience(g, s, key, t);
     this.drawOverlay(g, s, key, t);
+    if (s.phase === 'battle' || s.enemies.some(e => e.chief && e.alive)) this.bossBar(g, s, t);
+  }
+
+  // 👑 bosses: glowing rune circle, and a burning red aura in BOSS RAGE
+  bossAura(g, e, t, ex, ey) {
+    const pul = 0.5 + 0.5 * Math.sin(t * 4), rage = e.rage || e.enraged;
+    g.save(); g.translate(0, 22); g.scale(1, 0.36); g.rotate(t * 0.6);
+    g.strokeStyle = rage ? `rgba(255,60,40,${0.55 + 0.35 * pul})` : `rgba(190,120,255,${0.35 + 0.25 * pul})`; g.lineWidth = 3;
+    g.beginPath(); g.arc(0, 0, 50, 0, 7); g.stroke(); g.setLineDash([10, 8]); g.beginPath(); g.arc(0, 0, 42, 0, 7); g.stroke(); g.setLineDash([]);
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.beginPath(); g.moveTo(Math.cos(a) * 42, Math.sin(a) * 42); g.lineTo(Math.cos(a + 1.05) * 42, Math.sin(a + 1.05) * 42); g.stroke(); }
+    g.restore();
+    if (rage) { g.save(); g.globalCompositeOperation = 'lighter'; const r = 70 + pul * 10, gr = g.createRadialGradient(0, -10, 8, 0, -10, r);
+      gr.addColorStop(0, `rgba(255,70,30,${0.35 + 0.2 * pul})`); gr.addColorStop(1, 'rgba(255,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, -10, r, 0, 7); g.fill(); g.restore();
+      if (Math.random() < 0.5) { this.parts.push({ x: ex + (Math.random() - .5) * 70, y: ey + 10, vx: (Math.random() - .5) * 0.6, vy: -1.5 - Math.random() * 1.5, life: 35, max: 35, color: Math.random() < 0.5 ? '#ff5a1f' : '#ffcf4a', size: 3, type: 'spark' }); } }
+  }
+  // 👑 big boss health bar at the top of the battle map
+  bossBar(g, s, t) {
+    const b = s.enemies.find(e => e.chief && e.alive && e.hostile !== false); if (!b || s.pvp) return;
+    const W = COLS * TS, w = Math.min(560, W * 0.6), x = (W - w) / 2, y = 16, f = Math.max(0, b.hp / b.maxHp), rage = b.rage || b.enraged;
+    const tr = this.trail || (this.trail = {}); let lag = tr['bb' + b.id]; if (lag === undefined || lag < f) lag = f; else lag += (f - lag) * 0.03; tr['bb' + b.id] = lag;
+    g.save(); g.globalAlpha = 0.92;
+    g.fillStyle = 'rgba(10,5,5,0.78)'; this.rr(g, x - 6, y - 4, w + 12, 30, 9); g.fill(); g.strokeStyle = rage ? `rgba(255,70,40,${0.7 + 0.3 * Math.sin(t * 8)})` : '#c9973a'; g.lineWidth = 2; g.stroke();
+    if (lag > f) { g.fillStyle = '#fff1c1'; this.rr(g, x, y + 10, w * lag, 12, 5); g.fill(); }
+    if (f > 0) { const gr = g.createLinearGradient(0, y + 10, 0, y + 22); gr.addColorStop(0, rage ? '#ff7a4d' : '#e0457b'); gr.addColorStop(1, rage ? '#9e1a0a' : '#7a1238'); g.fillStyle = gr; this.rr(g, x, y + 10, Math.max(10, w * f), 12, 5); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(x + 4, y + 11, Math.max(0, w * f - 8), 2);
+      const sx = x + ((t * 120) % (w + 80)) - 40; if (sx < x + w * f - 10) { g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(Math.max(x, sx), y + 10, 10, 12); } }
+    if (b.shield > 0) { g.fillStyle = '#7fd3ff'; g.fillRect(x, y + 23, Math.min(w, w * b.shield / b.maxHp), 2); }
+    g.font = 'bold 12px Georgia, serif'; g.textAlign = 'left'; g.fillStyle = rage ? '#ffb199' : '#ffd166'; g.fillText(`${b.legendDragon ? '🐉 ' : '👑 '}${b.name}${rage ? '  💢 RAGE' : ''}`, x + 2, y + 6);
+    g.textAlign = 'right'; g.fillStyle = '#fff'; g.fillText(`${Math.max(0, b.hp)} / ${b.maxHp}`, x + w - 2, y + 6);
+    g.restore();
   }
 
   ambience(g, s, key, t) { // ✨ better graphics: weather, cave darkness and a soft vignette
@@ -258,6 +291,24 @@ class Renderer {
       g.drawImage(c, 0, 0);
     }
     if (key === 'village' && M.snow) { g.fillStyle = 'rgba(200,225,255,0.10)'; g.fillRect(0, 0, W, H); }
+    // ✨ floating light motes (embers, bubbles, fireflies or golden dust) and soft sun rays
+    if (!M.snow && s.phase !== 'lobby') {
+      const kind = ['volcano', 'desert', 'darkpeak', 'battlefield'].includes(key) ? 'ember' : ['pond', 'seakingdom'].includes(key) || key === 'ship' && s.stage > 0 ? 'bubble' : ['forest', 'village', 'school', 'school2'].includes(key) ? 'fly' : 'dust';
+      if (!this.motes || this.moteKind !== kind) { this.moteKind = kind; this.motes = Array.from({ length: 34 }, () => ({ x: Math.random() * W, y: Math.random() * H, p: Math.random() * 7, s: 0.3 + Math.random() * 0.7 })); }
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (const m of this.motes) {
+        if (kind === 'ember') { m.y -= m.s * 0.9; m.x += Math.sin(t + m.p) * 0.4; } else if (kind === 'bubble') { m.y -= m.s * 0.7; m.x += Math.sin(t * 2 + m.p) * 0.3; } else { m.x += Math.sin(t * 0.5 + m.p) * 0.35; m.y += Math.cos(t * 0.4 + m.p) * 0.3 - 0.05; }
+        if (m.y < -10) { m.y = H + 5; m.x = Math.random() * W; } if (m.y > H + 10) m.y = -5; if (m.x < -10) m.x = W + 5; if (m.x > W + 10) m.x = -5;
+        const a = 0.35 + 0.35 * Math.sin(t * 2 + m.p * 3);
+        if (kind === 'bubble') { g.strokeStyle = `rgba(200,240,255,${a})`; g.lineWidth = 1; g.beginPath(); g.arc(m.x, m.y, 2 + m.s * 3, 0, 7); g.stroke(); continue; }
+        const col = kind === 'ember' ? `255,${120 + (m.p * 20 | 0)},40` : kind === 'fly' ? '200,255,120' : '255,225,150', r = kind === 'ember' ? 2 : 2.5 + m.s * 2;
+        const gr = g.createRadialGradient(m.x, m.y, 0, m.x, m.y, r * 3); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.beginPath(); g.arc(m.x, m.y, r * 3, 0, 7); g.fill(); }
+      if (!st.cave && !['lab', 'ship', 'seakingdom'].includes(key)) { // gentle sun rays from the top-left
+        for (let i = 0; i < 4; i++) { const x0 = W * (0.1 + i * 0.22) + Math.sin(t * 0.3 + i) * 30, a = 0.035 + 0.02 * Math.sin(t * 0.7 + i * 2);
+          const gr = g.createLinearGradient(x0, 0, x0 + H * 0.5, H); gr.addColorStop(0, `rgba(255,240,200,${a})`); gr.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gr;
+          g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + 70, 0); g.lineTo(x0 + 70 + H * 0.5, H); g.lineTo(x0 + H * 0.5 - 40, H); g.closePath(); g.fill(); } }
+      g.restore();
+    }
     const vg = g.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.32)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   }
   drawMap(g, s, key, t) {
@@ -645,8 +696,11 @@ class Renderer {
     if (ui.hover) { g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 2; g.strokeRect(ui.hover.x * TS + 1, ui.hover.y * TS + 1, TS - 2, TS - 2); }
   }
   bars(g, e, x, y, w) {
-    g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(x - w / 2 - 1, y - 1, w + 2, 7);
-    const f = Math.max(0, e.hp / e.maxHp); g.fillStyle = f > 0.5 ? '#3fd16b' : f > 0.25 ? '#f1c40f' : '#e74c3c'; g.fillRect(x - w / 2, y, w * f, 5);
+    const f = Math.max(0, e.hp / e.maxHp), tr = this.trail || (this.trail = {}); let lag = tr[e.id]; if (lag === undefined || lag < f) lag = f; else lag += (f - lag) * 0.04; tr[e.id] = lag;
+    g.fillStyle = 'rgba(0,0,0,0.7)'; this.rr(g, x - w / 2 - 2, y - 2, w + 4, 9, 4); g.fill();
+    if (lag > f + 0.005) { g.fillStyle = '#fff3c4'; this.rr(g, x - w / 2, y, Math.max(5, w * lag), 5, 2.5); g.fill(); } // 💥 the part you just lost fades away
+    if (f > 0) { const gr = g.createLinearGradient(0, y, 0, y + 5); gr.addColorStop(0, f > 0.5 ? '#6dff95' : f > 0.25 ? '#ffe45c' : '#ff6a5c'); gr.addColorStop(1, f > 0.5 ? '#1f9e48' : f > 0.25 ? '#c99a0a' : '#b3261e');
+      g.fillStyle = gr; this.rr(g, x - w / 2, y, Math.max(5, w * f), 5, 2.5); g.fill(); g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(x - w / 2 + 2, y + 0.6, Math.max(0, w * f - 4), 1.2); }
     if (e.shield > 0) { g.fillStyle = '#7fd3ff'; g.fillRect(x - w / 2, y - 3, Math.min(w, w * e.shield / e.maxHp), 2); }
     const icons = Object.keys(e.status).map(k => STATUS[k].icon).join('');
     if (icons) { g.font = '13px sans-serif'; g.textAlign = 'center'; g.fillText(icons, x, y - 6); }
@@ -951,8 +1005,11 @@ class Renderer {
       g.save(); g.translate(x, y); g.scale(-0.28, 0.28); this.drawDragon(g, { id: 'emberGuide', tribe: 'sky', status: {}, alive: true, hp: 1, maxHp: 1, name: '', petMini: true }, 0, 0, t2); g.restore();
       if (Math.random() < 0.2) this.parts.push({ x, y: y + 6, vx: (Math.random() - .5) * 0.5, vy: 0.6, life: 24, max: 24, color: '#ffd27a', size: 2, type: 'spark' }); }
     for (const tx of this.texts) { const k = (now - tx.t0) / 1100; if (k > 1) { tx.done = 1; continue; }
-      g.globalAlpha = 1 - k * k; g.font = `bold ${tx.big ? 28 : tx.small ? 14 : 20}px sans-serif`; g.textAlign = 'center';
-      g.lineWidth = 4; g.strokeStyle = '#000'; g.strokeText(tx.text, tx.x, tx.y - k * 40); g.fillStyle = tx.color; g.fillText(tx.text, tx.x, tx.y - k * 40); }
+      const pop = tx.small ? 1 : k < 0.1 ? 0.5 + k / 0.1 * 0.8 : k < 0.2 ? 1.3 - (k - 0.1) / 0.1 * 0.3 : 1, dx = tx.small ? 0 : (tx.dx === undefined ? (tx.dx = (Math.random() - .5) * 36) : tx.dx) * k;
+      const X = tx.x + dx, Y = tx.y - k * 46 + (tx.small ? 0 : Math.sin(Math.min(1, k * 3) * Math.PI) * -8);
+      g.globalAlpha = 1 - k * k * k; g.font = `900 ${Math.round((tx.big ? 30 : tx.small ? 14 : 22) * pop)}px ${tx.small ? 'sans-serif' : 'Georgia, serif'}`; g.textAlign = 'center'; g.lineJoin = 'round';
+      g.lineWidth = tx.small ? 4 : 6; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.strokeText(tx.text, X, Y);
+      if (!tx.small) { g.save(); g.shadowColor = tx.color; g.shadowBlur = 14; g.fillStyle = tx.color; g.fillText(tx.text, X, Y); g.restore(); } else { g.fillStyle = tx.color; g.fillText(tx.text, X, Y); } }
     this.texts = this.texts.filter(t => !t.done); g.globalAlpha = 1;
   }
   drawOverlay(g, s, key, t) {
