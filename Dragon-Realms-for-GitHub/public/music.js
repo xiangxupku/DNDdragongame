@@ -53,6 +53,23 @@ const THEMES = {
   danger:     { name: 'Danger!',              bpm: 138, root: 49, scale: 'harm',     prog: [0, 1, 0, 6],             lead: 'square',   pad: 'sawtooth', groove: 'rock',   density: 0.55 },
   epic:       { name: 'Legends',              bpm: 118, root: 55, scale: 'mixo',     prog: [0, 6, 3, 0],             lead: 'square',   pad: 'sawtooth', groove: 'epic',   density: 0.5 },
   wonder:     { name: 'Wonder',               bpm: 84,  root: 64, scale: 'lydian',   prog: [0, 1, 3, 4],             lead: 'sine',     pad: 'triangle', groove: 'soft',   density: 0.35, arp: true },
+  // 🎵 v3.4: more songs! second songs for many maps + special fight songs
+  ship2:      { name: 'Sea Spray Jig',        bpm: 132, root: 62, scale: 'mixo',     prog: [0, 6, 0, 4, 0, 6, 3, 4], lead: 'bell',     pad: 'choir',    groove: 'shanty', density: 0.65, toms: 'x.......x.......' },
+  pond2:      { name: 'Frog Choir',           bpm: 92,  root: 55, scale: 'dorian',   prog: [0, 3, 6, 3],             lead: 'triangle', pad: 'choir',    groove: 'swamp',  density: 0.45, wobble: true },
+  village2:   { name: 'Market Day',           bpm: 120, root: 65, scale: 'mixo',     prog: [0, 4, 3, 0, 6, 3, 4, 4], lead: 'bell',     pad: 'triangle', groove: 'skip',   density: 0.6, arp: true, harmony: true },
+  desert2:    { name: 'Mirage Caravan',       bpm: 104, root: 62, scale: 'harm',     prog: [0, 1, 4, 0],             lead: 'brass',    pad: 'sine',     groove: 'tribal', density: 0.55, fire: true, toms: 'x..x..x...x..x..' },
+  forest2:    { name: 'Fireflies at Dusk',    bpm: 80,  root: 62, scale: 'pent',     prog: [0, 3, 1, 4],             lead: 'bell',     pad: 'choir',    groove: 'soft',   density: 0.4, arp: true },
+  volcano2:   { name: 'Ash and Embers',       bpm: 134, root: 44, scale: 'harm',     prog: [0, 5, 1, 4],             lead: 'brass',    pad: 'sawtooth', groove: 'rock',   density: 0.6, fire: true, toms: 'x.x..x..x.x..x..' },
+  seakingdom2:{ name: 'Coral Lullaby',        bpm: 76,  root: 65, scale: 'major',    prog: [0, 5, 3, 4],             lead: 'bell',     pad: 'choir',    groove: 'soft',   density: 0.35, arp: true, wobble: true },
+  frost2:     { name: 'Aurora Lights',        bpm: 88,  root: 57, scale: 'lydian',   prog: [0, 1, 4, 3, 0, 1, 5, 4], lead: 'bell',     pad: 'choir',    groove: 'soft',   density: 0.45, arp: true },
+  stronghold2:{ name: 'Moonlit Flight',       bpm: 108, root: 50, scale: 'minor',    prog: [0, 5, 6, 3],             lead: 'triangle', pad: 'choir',    groove: 'march',  density: 0.5, harmony: true },
+  tower2:     { name: 'Wings of the Queens',  bpm: 126, root: 53, scale: 'dorian',   prog: [0, 3, 6, 4],             lead: 'brass',    pad: 'choir',    groove: 'epic',   density: 0.55, harmony: true, toms: 'x...x...x...x.x.' },
+  elite:      { name: 'Golden Challenger',    bpm: 132, root: 52, scale: 'mixo',     prog: [0, 6, 3, 4],             lead: 'brass',    pad: 'sawtooth', groove: 'epic',   density: 0.55, harmony: true, toms: 'x..x..x.x..x..x.' },
+  legend:     { name: 'Ancient Wrath',        bpm: 142, root: 45, scale: 'phrygdom', prog: [0, 1, 6, 0, 5, 1, 6, 4], lead: 'brass',    pad: 'choir',    groove: 'boss',   density: 0.65, fire: true, harmony: true, toms: 'x.x.x..xx.x.x..x' },
+  rage:       { name: 'BOSS RAGE!',           bpm: 164, root: 49, scale: 'harm',     prog: [0, 1, 0, 5, 0, 1, 6, 4], lead: 'sawtooth', pad: 'sawtooth', groove: 'boss',   density: 0.75, fire: true, harmony: true, toms: 'xxx.x.x.xxx.x.xx' },
+  hero:       { name: 'Rise of the Hero',     bpm: 116, root: 55, scale: 'major',    prog: [0, 4, 5, 3, 0, 4, 3, 4], lead: 'brass',    pad: 'choir',    groove: 'epic',   density: 0.5, harmony: true, toms: 'x...x...x...x.x.' },
+  campfire:   { name: 'Campfire Stories',     bpm: 72,  root: 60, scale: 'pent',     prog: [0, 3, 4, 3],             lead: 'triangle', pad: 'triangle', groove: 'none',   density: 0.35, arp: true, fire: true },
+  sky:        { name: 'Above the Clouds',     bpm: 100, root: 64, scale: 'lydian',   prog: [0, 1, 3, 4, 0, 1, 5, 4], lead: 'bell',     pad: 'choir',    groove: 'soft',   density: 0.45, arp: true, harmony: true },
 };
 // 🔥 instruments for each theme: brass horns, choir, bells, war drums (toms), fire crackle, power chords, harmony
 const THEME_FX = {
@@ -84,7 +101,10 @@ const THEME_FX = {
 for (const k in THEME_FX) if (THEMES[k]) Object.assign(THEMES[k], THEME_FX[k]);
 
 class Music {
-  constructor() { this.ctx = null; this.on = true; this.theme = null; this.want = 'menu'; this.timer = null; try { this.on = localStorage.getItem('dnd_music') !== 'off'; } catch (e) {} }
+  constructor() { this.ctx = null; this.on = true; this.theme = null; this.want = 'menu'; this.timer = null; this.pick = 'auto'; try { this.on = localStorage.getItem('dnd_music') !== 'off'; this.pick = localStorage.getItem('dnd_song') || 'auto'; } catch (e) {} }
+  // 🎵 song picker: 'auto' = song follows the map, 'shuffle' = random songs, or one favorite song
+  setPick(p) { this.pick = p; try { localStorage.setItem('dnd_song', p); } catch (e) {} this.lastAuto = null; this.play(this.auto || 'menu', true); }
+  randomSong(not) { const ks = Object.keys(THEMES).filter(k => k !== not); return ks[Math.floor(Math.random() * ks.length)]; }
   unlock() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -99,7 +119,10 @@ class Music {
     if (this.want && this.theme !== this.want) this.start(this.want);
   }
   setOn(v) { this.on = v; try { localStorage.setItem('dnd_music', v ? 'on' : 'off'); } catch (e) {} if (this.master) this.master.gain.setTargetAtTime(v ? 0.16 : 0, this.ctx.currentTime, 0.1); }
-  play(key) { if (!THEMES[key]) key = 'menu'; this.want = key; if (this.ctx && this.theme !== key) this.start(key); }
+  play(key, force) { if (!THEMES[key]) key = 'menu'; this.auto = key;
+    if (this.pick === 'shuffle') { if (force || this.lastAuto !== key || !this.want) { this.lastAuto = key; key = this.randomSong(this.want); } else key = this.want; }
+    else if (this.pick !== 'auto' && THEMES[this.pick]) key = this.pick;
+    this.want = key; if (this.ctx && this.theme !== key) this.start(key); }
   start(key) {
     const T = THEMES[key]; this.theme = key; this.T = T; this.sc = SCALES[T.scale]; this.step = 0;
     this.nextTime = this.ctx.currentTime + 0.08; this.melody = this.compose(key);
@@ -127,6 +150,7 @@ class Music {
   freq(deg, oct) { const n = this.sc.length, o = Math.floor(deg / n), i = ((deg % n) + n) % n; return 440 * Math.pow(2, (this.T.root + 12 * (o + oct) + this.sc[i] - 69) / 12); }
   tick() {
     if (!this.ctx || !this.T) return;
+    if (this.pick === 'shuffle' && this.step >= 16 * 48) { this.want = this.randomSong(this.theme); this.start(this.want); if (typeof renderMusicBtns === 'function') renderMusicBtns(); } // 🔀 next song
     while (this.nextTime < this.ctx.currentTime + 0.15) { this.schedule(this.step, this.nextTime); this.step++; this.nextTime += 60 / this.T.bpm / 4; }
   }
   schedule(step, t) {

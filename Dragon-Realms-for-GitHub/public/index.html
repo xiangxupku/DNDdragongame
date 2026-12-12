@@ -256,6 +256,9 @@ button.big { font-size:17px; padding:10px 20px; min-width:220px; margin:4px; }
 .arenaChat { flex: 2; min-width: 240px; } .arenaBoard { flex: 1; min-width: 200px; }
 #lchatLog { height: 160px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 6px; margin: 4px 0; font-size: 13px; }
 #lchatLog .sys { color: #9fd0ff; font-style: italic; }
+.songList { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:6px; max-height:46vh; overflow-y:auto; padding:4px; margin:8px 0; }
+.songList button { text-align:left; font-size:14px; padding:7px 10px; }
+.songList button.playing { border-color:#7df9ff; box-shadow:0 0 10px rgba(125,249,255,.5); }
 #arenaBoard div { display: flex; justify-content: space-between; font-size: 13px; padding: 2px 4px; border-bottom: 1px solid rgba(255,255,255,0.08); }
 .srvPick button.on { border-color: #ffd700; background: #4a3a10; }
 #challengeBox { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; gap: 10px; }
@@ -513,7 +516,7 @@ button small, .mbtn small, .ccard .crole, .shop button .muted { font-family:var(
       <button class="tbtn" id="tHow">📖 How to Play</button>
       <button class="tbtn" id="tFeedback">💬 Feedback</button>
     </div>
-    <div class="titleFoot"><button class="musicBtn" id="tMusic">🔊</button> <button id="tUpdates">📜 Updates</button> <button id="tChat">💬 Chat</button> <button id="tTex">🎨 Textures</button>
+    <div class="titleFoot"><button class="musicBtn" id="tMusic">🔊</button> <button id="tUpdates">📜 Updates</button> <button id="tChat">💬 Chat</button> <button id="tTex">🎨 Textures</button> <button id="tSongs">🎵 Songs</button>
       <select id="langPick" title="Language for the menus"><option value="en">🌐 English</option><option value="zh">🌐 中文</option><option value="es">🌐 Español</option></select>
       <select id="devicePick" title="How do you play?"><option value="auto">🔄 Auto</option><option value="phone">📱 Phone</option><option value="pc">💻 Computer</option></select>
       <div style="margin-top:6px">Press <b>M</b> for music · <b>N</b> for sounds · <b>F</b> for full screen</div></div>
@@ -576,6 +579,7 @@ button small, .mbtn small, .ccard .crole, .shop button .muted { font-family:var(
       <button id="btnUpdatesMenu">📜 Updates</button>
       <button id="btnChatMenu">💬 Chat</button>
       <button id="btnTexMenu">🎨 Textures</button>
+      <button id="btnSongsMenu">🎵 Songs</button>
       <button class="fsBtn" title="Full screen (F key)">⛶ Full screen</button>
       <button class="musicBtn" title="Music on/off (M key)">🔊 Music</button>
       <button class="sfxBtn" title="Sound effects on/off (N key)">🔔 Sounds</button>
@@ -671,7 +675,7 @@ button small, .mbtn small, .ccard .crole, .shop button .muted { font-family:var(
   <div id="topbar">
     <div><b id="stageTitle"></b> <span class="muted" id="roundInfo"></span></div>
     <div id="turnInfo"></div>
-    <div><span class="muted" id="roomInfo"></span> <button class="fsBtn" title="Full screen (F key)">⛶ Full screen</button> <button class="musicBtn" title="Music on/off (M key)">🔊</button> <button class="sfxBtn" title="Sound effects on/off (N key)">🔔</button> <button id="btnTex" title="Textures">🎨</button> <button id="btnSave" style="display:none" title="Save your account">💾 Save</button> <button id="btnQuit">☰ Menu</button></div>
+    <div><span class="muted" id="roomInfo"></span> <button class="fsBtn" title="Full screen (F key)">⛶ Full screen</button> <button class="musicBtn" title="Music on/off (M key)">🔊</button> <button class="sfxBtn" title="Sound effects on/off (N key)">🔔</button> <button id="btnTex" title="Textures">🎨</button> <button id="btnSongs" title="Songs">🎵</button> <button id="btnSave" style="display:none" title="Save your account">💾 Save</button> <button id="btnQuit">☰ Menu</button></div>
   </div>
   <div id="gameWrap">
     <div id="leftCol">

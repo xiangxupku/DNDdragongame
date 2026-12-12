@@ -2140,9 +2140,12 @@ function themeFor(s) {
   if (st.final) return 'pearl';
   if (st.darkBoss) return 'darkstalker';
   if (st.godBoss) return 'origin';
-  if ((s.enemies || []).some(e => e.alive && e.legendDragon)) return 'boss';
+  if ((s.enemies || []).some(e => e.alive && e.legendDragon)) return 'legend';
   if (st.allQueens) return 'laststand';
-  if (st.queen || st.boss || (s.enemies || []).some(e => e.alive && e.ptype === 'bullyking')) return 'boss';
+  if (st.queen || st.boss || (s.enemies || []).some(e => e.alive && e.ptype === 'bullyking')) return (s.enemies || []).some(e => e.alive && e.chief && e.rage) ? 'rage' : 'boss';
+  if (s.phase === 'battle' && (s.enemies || []).some(e => e.alive && e.elite)) return 'elite';
+  if (M.key === 'skytemple' || M.key === 'school2') return THEMES[M.key] ? M.key : 'sky';
+  if (THEMES[M.key + '2'] && s.stage % 2 === 1) return M.key + '2'; // 🎵 every other stage has a second song
   return THEMES[M.key] ? M.key : 'menu';
 }
 function toggleMusic() { music.unlock(); music.setOn(!music.on); renderMusicBtns(); }

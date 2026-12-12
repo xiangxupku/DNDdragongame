@@ -1,6 +1,7 @@
 // ============ 📜 UPDATES LIST · 🌐 LANGUAGE · 📱 PHONE/PC MODE · 💬 CHAT · 📷 SKIN UPLOAD ============
 // ---------------- 📜 every update we added ----------------
 const UPDATES = [
+  { v: '3.4', name: 'More Songs', items: ['🎵 16 NEW SONGS: Sea Spray Jig, Frog Choir, Market Day, Mirage Caravan, Fireflies at Dusk, Ash and Embers, Coral Lullaby, Aurora Lights, Moonlit Flight, Wings of the Queens, Golden Challenger, Ancient Wrath, BOSS RAGE!, Rise of the Hero, Campfire Stories and Above the Clouds', '🗺️ Many maps now have a second song that plays on every other stage', '⭐ Elite dragons, 🐉 Legendary dragons and 💢 raging bosses have their own fight songs', '🎵 NEW Songs menu: pick your favorite song, or 🔀 Shuffle all of them'] },
   { v: '3.3', name: 'Boss Fury & Cool Graphics', items: ['✨ Cooler graphics: big boss health bar, glowing boss rune circles, bouncing turn arrow, punchy damage numbers, hit sparks, health bars that show what you just lost, floating embers / fireflies / bubbles and sun rays', '💪 Every boss has much more HP and hits harder', '💢 BOSS RAGE: at half HP a boss gets stronger, tougher and attacks TWICE every turn', '💥 FURY SHOCKWAVE: every 3rd turn a boss blasts all heroes near it', '💚 Bosses heal a little every turn — burn or poison them to stop it!', '🛡️ Boss armor: stun, freeze and roots only last 1 turn on bosses', '📖 Story difficulty stays easy'] },
   { v: '3.2', name: 'Custom Textures', items: ['🎨 Hero textures: stripes, spots, dragon scales, stars, flames, checker, zigzag, camo, metal, glow, rainbow and galaxy, in any color', '📷 Upload your own picture as a texture', '🐲 Your pet dragon (and the dragon you ride) wears your texture too!', '🗺️ World textures: make the floor and walls Lava, Crystal, Candy, Night, Neon, Gold, Jungle or Snow', '💬 Chat style: pick your name color, font and a badge like 🐉 or 👑'] },
   { v: '3.1', name: 'Legends & the First Dragon', items: ['🐉👑 5 LEGENDARY Ancient Dragons can appear from level 4: Inferno the Ancient, Glacius the Eternal, Tempest the Deep, Umbra the Void and Gaia the Mountain — 3× your HP, they attack twice a turn, and give 5× XP + rare treasure',
@@ -131,6 +132,25 @@ function openTextures() {
   draw(); box.style.display = 'flex';
 }
 for (const id of ['tTex', 'btnTexMenu', 'btnTex']) if ($(id)) $(id).onclick = openTextures;
+
+// ---------------- 🎵 SONGS: pick your favorite song, shuffle, or let the map choose ----------------
+function openSongs() {
+  try { music.unlock(); } catch (e) {}
+  const box = $('popup');
+  const draw = () => {
+    const keys = Object.keys(THEMES), cur = music.want;
+    box.innerHTML = `<div class="card wide"><h2>🎵 Songs</h2><p class="muted">${keys.length} songs, all made by the game itself! Now playing: <b>${esc(THEMES[cur] ? THEMES[cur].name : '')}</b></p>
+      <div class="lookRow"><button data-p="auto" class="${music.pick === 'auto' ? 'on' : ''}">🗺️ Auto (each map has its song)</button> <button data-p="shuffle" class="${music.pick === 'shuffle' ? 'on' : ''}">🔀 Shuffle</button> <button id="songMute">${music.on ? '🔇 Mute' : '🔊 Unmute'}</button></div>
+      <div class="songList">${keys.map(k => `<button data-p="${k}" class="${music.pick === k ? 'on' : cur === k ? 'playing' : ''}">${cur === k ? '▶️ ' : '🎵 '}${esc(THEMES[k].name)}</button>`).join('')}</div>
+      <p class="muted">Tap a song to keep playing it everywhere. Tap 🗺️ Auto to go back to normal.</p>
+      <p><button class="gold" id="popOk">Done</button></p></div>`;
+    box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { music.unlock(); music.setPick(b.dataset.p); renderMusicBtns(); draw(); });
+    $('songMute').onclick = () => { toggleMusic(); draw(); };
+    $('popOk').onclick = () => { box.style.display = 'none'; };
+  };
+  draw(); box.style.display = 'flex';
+}
+for (const id of ['tSongs', 'btnSongsMenu', 'btnSongs']) if ($(id)) $(id).onclick = openSongs;
 // 📷 upload a picture → a tiny 32x32 pattern for your clothes and pet dragon
 function uploadTex() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
