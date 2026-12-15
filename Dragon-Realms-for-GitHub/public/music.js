@@ -99,6 +99,11 @@ const THEME_FX = {
   epic:        { fire: true, lead: 'brass', pad: 'choir', harmony: true },
 };
 for (const k in THEME_FX) if (THEMES[k]) Object.assign(THEMES[k], THEME_FX[k]);
+// 💎 Story 2: every world has its own song
+if (typeof CRYSTAL_WORLDS !== 'undefined') CRYSTAL_WORLDS.forEach((w, i) => { const m = w.music; THEMES[w.key] = { prog: [[0, 5, 3, 4], [0, 3, 4, 0, 5, 3, 1, 4], [0, 6, 3, 4], [0, 1, 4, 3]][i % 4], density: 0.5, ...m }; });
+THEMES.crystalcore = { name: 'The Crystal Core', bpm: 104, root: 59, scale: 'lydian', prog: [0, 1, 4, 3], lead: 'bell', pad: 'choir', groove: 'soft', density: 0.45, arp: true };
+THEMES.crystalvex = { name: 'CRYSTAL VEX', bpm: 152, root: 47, scale: 'harm', prog: [0, 1, 5, 4, 0, 6, 5, 4], lead: 'brass', pad: 'choir', groove: 'boss', density: 0.7, fire: true, harmony: true, toms: 'x.x.x..xx.x.x..x' };
+THEMES.shattered = { name: 'The Shattered Crystal', bpm: 96, root: 57, scale: 'harm', prog: [0, 5, 6, 4], lead: 'bell', pad: 'choir', groove: 'epic', density: 0.45, harmony: true };
 
 class Music {
   constructor() { this.ctx = null; this.on = true; this.theme = null; this.want = 'menu'; this.timer = null; this.pick = 'auto'; try { this.on = localStorage.getItem('dnd_music') !== 'off'; this.pick = localStorage.getItem('dnd_song') || 'auto'; } catch (e) {} }

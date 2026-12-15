@@ -423,6 +423,102 @@ const ARENA_TRIBES = Object.keys(TRIBES).filter(k => !TRIBES[k].special);
 // Each dragon map has ONE home tribe: dragons only appear where they come from.
 // start = enemies at the start, kills = defeats needed before the exit opens,
 // every = a new enemy appears every N rounds (anywhere), exit = tile you must walk to.
+// ================= 💎 STORY 2: THE SHATTERED CRYSTAL — 15 worlds, 15 shards =================
+// look = how the world is drawn · sky = background colors · floor = 2 floor colors · deco = things standing in the world
+const CRYSTAL_WORLDS = [
+  { key: 'heaven', name: 'Heaven', icon: '😇', look: 'heaven', sky: ['#bfe6ff', '#fff4d6'], floor: ['#fffdf2', '#f4ecd0'], line: '#e8c55a', talkBg: 'sunset', area: 'The Golden Gates', shard: 'Shard of Light',
+    tribe: { name: 'AngelWing', el: 'Holy', body: '#fff6d6', belly: '#ffe39a', wing: '#ffffff', fx: 'ice', style: 'hover', a1: 'Halo Slash', a2: ['Holy Beam', 'blur'], desc: 'Shining white dragons with golden halos.' },
+    guard: { name: 'Seraphina, Angel of the Gates', body: '#ffffff', wing: '#ffd700', moves: ['Wing of Light', 'Heaven\'s Fire', 'Blinding Halo', 'Choir of Thunder'], st: ['burn', 'blur'] },
+    deco: ['☁️', '🏛️', '🕊️', '⛲'], music: { bpm: 84, root: 64, scale: 'lydian', lead: 'bell', pad: 'choir', groove: 'soft', name: 'Halls of Heaven' },
+    talk: [['narrator', 'happy', 'Soft clouds, golden gates and singing light… you are in HEAVEN!'], ['ember', 'scared', 'The first shard fell here. Its wild power made the angel dragons forget who their friends are!'], ['hero', 'normal', 'Then let\'s get it back and calm them down.']] },
+  { key: 'candy', name: 'The Candy Kingdom', icon: '🍭', look: 'candy', sky: ['#ffd1ec', '#c9f1ff'], floor: ['#ffe3f1', '#fff7fb'], line: '#ff7eb9', talkBg: 'village', area: 'Lollipop Lane', shard: 'Sugar Shard',
+    tribe: { name: 'SugarWing', el: 'Sugar', body: '#ff7eb9', belly: '#fff0f6', wing: '#7de2ff', fx: 'water', style: 'wobble', a1: 'Gumdrop Bite', a2: ['Sticky Syrup', 'slow'], desc: 'Candy dragons. Sweet… but sticky!' },
+    guard: { name: 'King Gobstopper', body: '#e84393', wing: '#fdcb6e', moves: ['Jawbreaker Chomp', 'Syrup Flood', 'Rock Candy Rain', 'Sugar Crash'], st: ['slow', 'stun'] },
+    deco: ['🍭', '🧁', '🍬', '🍩'], music: { bpm: 128, root: 67, scale: 'major', lead: 'bell', pad: 'triangle', groove: 'pop', name: 'Sugar Rush', arp: true },
+    talk: [['narrator', 'happy', 'Gumdrop hills and a river of chocolate milk. It smells AMAZING here.'], ['ember', 'angry', 'Don\'t eat the floor! The shard made King Gobstopper greedy — he wants ALL the sugar!']] },
+  { key: 'mushroom', name: 'The Glowing Mushroom Forest', icon: '🍄', look: 'mush', sky: ['#1b0f33', '#3d1f5c'], floor: ['#3b2d55', '#33274b'], line: '#9bffb0', talkBg: 'forest', area: 'Spore Hollow', shard: 'Spore Shard',
+    tribe: { name: 'SporeWing', el: 'Spore', body: '#7b4bb5', belly: '#c9f7a5', wing: '#ff6fae', fx: 'leaf', style: 'sway', a1: 'Cap Smash', a2: ['Sleepy Spores', 'poison'], desc: 'Glowing mushroom dragons that puff poison spores.' },
+    guard: { name: 'Old Mother Morel', body: '#5e2a8a', wing: '#7dff9a', moves: ['Root Grab', 'Spore Cloud', 'Glow Blast', 'Fungus Quake'], st: ['root', 'poison'] },
+    deco: ['🍄', '🌿', '🪵', '✨'], music: { bpm: 88, root: 62, scale: 'dorian', lead: 'sine', pad: 'choir', groove: 'soft', name: 'Glowing Spores', wobble: true },
+    talk: [['narrator', 'scared', 'Giant mushrooms glow blue and pink in the dark. Tiny lights float everywhere.'], ['ember', 'normal', 'Hold your breath near the spores! The third shard is deep inside Spore Hollow.']] },
+  { key: 'dino', name: 'Dino Jungle', icon: '🦖', look: 'dino', sky: ['#7fd36b', '#2f6b2a'], floor: ['#5d9b3a', '#558f35'], line: '#2f5a1e', talkBg: 'forest', area: 'The Fern Swamp', shard: 'Fossil Shard',
+    tribe: { name: 'RaptorWing', el: 'Wild', body: '#5c8a2e', belly: '#d9c27a', wing: '#b5502b', fx: 'leaf', style: 'tail', a1: 'Raptor Claws', a2: ['Tail Whip', 'bleed'], desc: 'Dragons that are half dinosaur. FAST.' },
+    guard: { name: 'Rexadon the Thunder Lizard', body: '#3d6b1f', wing: '#c0392b', moves: ['T-Rex Chomp', 'Earth Stomp', 'Roar of Ages', 'Tail Hammer'], st: ['stun', 'bleed'] },
+    deco: ['🌴', '🥚', '🌋', '🦴'], music: { bpm: 112, root: 57, scale: 'mixo', lead: 'brass', pad: 'sawtooth', groove: 'tribal', name: 'Stomp of the Giants', toms: 'x..x..x...x..x..' },
+    talk: [['narrator', 'scared', 'STOMP. STOMP. The ground shakes. Something HUGE is walking nearby…'], ['ember', 'happy', 'Dinosaurs AND dragons?! This world is so cool! …and so dangerous.']] },
+  { key: 'blocky', name: 'Blockworld', icon: '🧱', look: 'block', sky: ['#8ec5ff', '#cfe8ff'], floor: ['#6fbf3f', '#65b33a'], line: '#7a5230', talkBg: 'village', area: 'The Square Hills', shard: 'Cube Shard',
+    tribe: { name: 'BlockWing', el: 'Pixel', body: '#5fae3c', belly: '#8b5a2b', wing: '#8a8a8a', fx: 'mud', style: 'tail', a1: 'Block Bash', a2: ['Pixel Blast', 'stun'], desc: 'Square dragons made of little blocks.' },
+    guard: { name: 'The Cube King', body: '#3b7dd8', wing: '#f1c40f', moves: ['Big Block Slam', 'TNT Toss', 'Pixel Storm', 'Build a Wall'], st: ['stun', 'burn'] },
+    deco: ['🧱', '🌳', '📦', '⛏️'], music: { bpm: 130, root: 60, scale: 'major', lead: 'square', pad: 'square', groove: 'pop', name: '8-Bit Adventure', arp: true },
+    talk: [['narrator', 'normal', 'Everything here is made of SQUARES. Square trees, square clouds… even a square sun!'], ['hero', 'happy', 'Even MY hands look kind of square right now.'], ['ember', 'happy', 'The Cube Shard is at the top of the Square Hills. Let\'s build our way there!']] },
+  { key: 'mirror', name: 'The Mirror World', icon: '🪞', look: 'mirror', sky: ['#cfd6ff', '#f4f0ff'], floor: ['#dfe6f2', '#cfd8e8'], line: '#9fb4ff', talkBg: 'tower', area: 'The Hall of Reflections', shard: 'Mirror Shard',
+    tribe: { name: 'MirrorWing', el: 'Mirror', body: '#c9d6e8', belly: '#ffffff', wing: '#9fb4ff', fx: 'ice', style: 'shimmer', a1: 'Glass Claws', a2: ['Reflection Ray', 'blur'], desc: 'Dragons made of mirrors. They copy your moves!' },
+    guard: { name: 'The Looking-Glass Queen', body: '#a29bfe', wing: '#ffffff', moves: ['Shatter Claw', 'Mirror Beam', 'Copy Cat', 'Glass Storm'], st: ['blur', 'bleed'] },
+    deco: ['🪞', '💠', '🔮', '🕯️'], music: { bpm: 96, root: 59, scale: 'harm', lead: 'bell', pad: 'choir', groove: 'soft', name: 'Through the Looking Glass' },
+    talk: [['narrator', 'scared', 'You see a thousand copies of yourself in the mirrors… and one of them WINKS at you.'], ['ember', 'scared', 'In this world, everything is backwards. Trust your heart, not your eyes!']] },
+  { key: 'robot', name: 'Robot City', icon: '🤖', look: 'robot', sky: ['#0a0f24', '#1b2a4a'], floor: ['#252b3a', '#1f2533'], line: '#00e5ff', talkBg: 'lab', area: 'Neon Street', shard: 'Circuit Shard',
+    tribe: { name: 'MechWing', el: 'Metal', body: '#7f8c8d', belly: '#f1c40f', wing: '#34495e', fx: 'fire', style: 'hover', a1: 'Laser Claws', a2: ['Shock Cannon', 'stun'], desc: 'Robot dragons with laser eyes.' },
+    guard: { name: 'OMEGA-9, the Steel Dragon', body: '#5d6d7e', wing: '#e74c3c', moves: ['Drill Claw', 'Mega Laser', 'Rocket Barrage', 'System Overload'], st: ['stun', 'burn'] },
+    deco: ['🤖', '📡', '🛰️', '⚙️'], music: { bpm: 140, root: 50, scale: 'minor', lead: 'square', pad: 'sawtooth', groove: 'rock', name: 'Circuit Breaker' },
+    talk: [['narrator', 'normal', 'Neon signs buzz. Flying cars zoom past. Every dragon here is made of METAL.'], ['ember', 'angry', 'The Circuit Shard is powering OMEGA-9, the biggest robot ever built. We have to unplug it!']] },
+  { key: 'ghost', name: 'Ghost Town', icon: '👻', look: 'ghost', sky: ['#2a2d3a', '#4a4f63'], floor: ['#5a5e6b', '#535764'], line: '#9fb0d0', talkBg: 'night', area: 'The Foggy Graveyard', shard: 'Spirit Shard',
+    tribe: { name: 'PhantomWing', el: 'Spirit', body: '#b9c3d6', belly: '#eef3ff', wing: '#7a86a8', fx: 'dark', style: 'fade', a1: 'Ghost Grab', a2: ['Spooky Wail', 'hexed'], desc: 'See-through ghost dragons. BOO!' },
+    guard: { name: 'Lady Wisp, the Ghost Queen', body: '#dfe6ff', wing: '#6c5ce7', moves: ['Chilling Touch', 'Haunted Howl', 'Vanish', 'Soul Storm'], st: ['freeze', 'hexed'] },
+    deco: ['🪦', '🕸️', '🎃', '🏚️'], music: { bpm: 92, root: 55, scale: 'harm', lead: 'triangle', pad: 'choir', groove: 'swamp', name: 'Ghost Town Waltz' },
+    talk: [['narrator', 'scared', 'Fog. Creaky doors. A bell rings… but nobody is there.'], ['hero', 'scared', 'I am NOT scared. Nope. Not at all.'], ['ember', 'happy', 'Hehe. Stay close to me — my fire keeps the ghosts away!']] },
+  { key: 'storm', name: 'The Storm Realm', icon: '⚡', look: 'storm', sky: ['#141b3a', '#2c3e70'], floor: ['#4b5a7a', '#435170'], line: '#ffe066', talkBg: 'storm', area: 'Thunder Peak', shard: 'Thunder Shard',
+    tribe: { name: 'ThunderWing', el: 'Lightning', body: '#2c3e70', belly: '#ffe066', wing: '#6c8cff', fx: 'water', style: 'flutter', a1: 'Spark Bite', a2: ['Lightning Bolt', 'stun'], desc: 'Dragons that ride the storm clouds.' },
+    guard: { name: 'Tempestra the Thunder Queen', body: '#1e2a5a', wing: '#ffd32a', moves: ['Thunder Claw', 'Chain Lightning', 'Hurricane', 'Sky Crash'], st: ['stun', 'slow'] },
+    deco: ['🌩️', '🌪️', '🪨', '⚡'], music: { bpm: 138, root: 50, scale: 'minor', lead: 'brass', pad: 'sawtooth', groove: 'epic', name: 'Eye of the Storm', fire: true },
+    talk: [['narrator', 'scared', 'CRACK! Lightning hits the ground right next to you. The wind is screaming.'], ['ember', 'angry', 'Tempestra has the Thunder Shard. She is making the biggest storm in history!']] },
+  { key: 'gemcave', name: 'The Crystal Caves', icon: '💎', look: 'caves', sky: ['#081628', '#12304a'], floor: ['#1d3a52', '#19334a'], line: '#7df9ff', talkBg: 'cave', area: 'The Singing Tunnels', shard: 'Gem Shard',
+    tribe: { name: 'GemWing', el: 'Gem', body: '#3fd0c9', belly: '#e0fffd', wing: '#b06bff', fx: 'ice', style: 'shimmer', a1: 'Diamond Bite', a2: ['Gem Spray', 'bleed'], desc: 'Dragons with gem scales that sparkle.' },
+    guard: { name: 'Prismatica', body: '#00cec9', wing: '#fd79a8', moves: ['Prism Claw', 'Rainbow Laser', 'Crystal Prison', 'Gem Avalanche'], st: ['freeze', 'blur'] },
+    deco: ['💎', '🔷', '🪨', '✨'], music: { bpm: 100, root: 64, scale: 'lydian', lead: 'bell', pad: 'choir', groove: 'soft', name: 'Echoing Gems', arp: true },
+    talk: [['narrator', 'happy', 'The walls are covered in glowing gems. When you walk, the crystals SING.'], ['ember', 'normal', 'The Gem Shard is hiding with all the other crystals. Prismatica guards it.']] },
+  { key: 'clock', name: 'The Clockwork World', icon: '⏰', look: 'clock', sky: ['#3a2a14', '#6b4a22'], floor: ['#a8823e', '#9c7838'], line: '#ffd27a', talkBg: 'desert', area: 'The Gear Bridge', shard: 'Time Shard',
+    tribe: { name: 'GearWing', el: 'Time', body: '#b8860b', belly: '#f5deb3', wing: '#8b5a2b', fx: 'fire', style: 'tail', a1: 'Cog Claws', a2: ['Time Slow', 'slow'], desc: 'Clockwork dragons that tick when they breathe.' },
+    guard: { name: 'Tick-Tock the Clockmaster', body: '#8e6b1f', wing: '#d4ac0d', moves: ['Gear Grind', 'Rewind', 'Pendulum Swing', 'Time Freeze'], st: ['slow', 'stun'] },
+    deco: ['⚙️', '⏳', '🕰️', '🔩'], music: { bpm: 116, root: 57, scale: 'mixo', lead: 'brass', pad: 'triangle', groove: 'march', name: 'Gears of Time', toms: 'x...x...x...x.x.' },
+    talk: [['narrator', 'normal', 'TICK. TOCK. Giant gears turn in the sky. The whole world is a huge clock.'], ['ember', 'scared', 'The Time Shard is making time go weird! If we wait too long… we might get OLD!']] },
+  { key: 'dream', name: 'The Dream World', icon: '🌈', look: 'dream', sky: ['#ffc8f0', '#c8d8ff'], floor: ['#f4e1ff', '#e9d6ff'], line: '#ff9ff3', talkBg: 'sunset', area: 'The Floating Pillows', shard: 'Dream Shard',
+    tribe: { name: 'DreamWing', el: 'Dream', body: '#c49bff', belly: '#fff', wing: '#ff9ff3', fx: 'water', style: 'rainbow', a1: 'Pillow Smack', a2: ['Lullaby', 'stun'], desc: 'Rainbow dragons from your dreams.' },
+    guard: { name: 'The Nightmare King', body: '#2d1b4e', wing: '#e84393', moves: ['Bad Dream', 'Shadow Pounce', 'Never-Wake', 'Fear Storm'], st: ['hexed', 'stun'] },
+    deco: ['🌈', '⭐', '🧸', '🎈'], music: { bpm: 72, root: 65, scale: 'lydian', lead: 'sine', pad: 'choir', groove: 'soft', name: 'Sweet Dreams', wobble: true, arp: true },
+    talk: [['narrator', 'happy', 'Pillows float in a pink sky. Teddy bears wave at you. Is this… a dream?'], ['ember', 'scared', 'It IS a dream — but the Nightmare King stole the Dream Shard and is turning every dream into a nightmare!']] },
+  { key: 'moon', name: 'The Moon', icon: '🌙', look: 'moon', sky: ['#05060f', '#151a30'], floor: ['#b9b9c4', '#adadb9'], line: '#7f8fb8', talkBg: 'night', area: 'The Crater Fields', shard: 'Moon Shard',
+    tribe: { name: 'MoonWing', el: 'Moon', body: '#d6d6e0', belly: '#fffbe6', wing: '#8aa0c8', fx: 'ice', style: 'hover', a1: 'Crater Claw', a2: ['Moonbeam', 'freeze'], desc: 'Silver dragons that float in low gravity.' },
+    guard: { name: 'Luna Prime, the Moon Dragon', body: '#f5f6fa', wing: '#74b9ff', moves: ['Lunar Slash', 'Full Moon Blast', 'Gravity Crush', 'Star Fall'], st: ['freeze', 'slow'] },
+    deco: ['🪐', '🌑', '🛸', '⭐'], music: { bpm: 90, root: 60, scale: 'minor', lead: 'bell', pad: 'choir', groove: 'soft', name: 'Moonwalk' },
+    talk: [['narrator', 'happy', 'You jump… and float SO high! You are on the MOON. Earth is a tiny blue ball in the sky.'], ['ember', 'normal', 'Only two more shards after this one. Luna Prime is waiting in the Crater Fields.']] },
+  { key: 'underworld', name: 'Hell, the Fiery Underworld', icon: '😈', look: 'hell', sky: ['#1a0303', '#4a0b05'], floor: ['#4a1a12', '#42160f'], line: '#ff5a1f', talkBg: 'volcano', area: 'The Burning River', shard: 'Inferno Shard',
+    tribe: { name: 'DemonWing', el: 'Hellfire', body: '#5a0f0f', belly: '#ff5a1f', wing: '#1a0505', fx: 'fire', style: 'tail', a1: 'Horn Ram', a2: ['Hellfire', 'burn'], desc: 'Horned dragons from the fiery underworld.' },
+    guard: { name: 'Infernus, Lord of the Underworld', body: '#2b0000', wing: '#ff3b00', moves: ['Demon Claws', 'River of Fire', 'Chains of Doom', 'Meteor Rain'], st: ['burn', 'root'] },
+    deco: ['🔥', '💀', '⛓️', '🌋'], music: { bpm: 146, root: 45, scale: 'phrygdom', lead: 'brass', pad: 'sawtooth', groove: 'rock', name: 'Flames Below', fire: true, toms: 'x.x..x..x.x..x..' },
+    talk: [['narrator', 'scared', 'Rivers of fire. Black rocks. Chains hanging from the ceiling. This is HELL — the fiery underworld.'], ['ember', 'angry', 'Infernus wants to keep the Inferno Shard forever. Watch out for the lava — it burns!']] },
+  { key: 'theend', name: 'The End', icon: '🌌', look: 'end', sky: ['#05000d', '#1b0a33'], floor: ['#3d3556', '#372f4f'], line: '#b388ff', talkBg: 'night', area: 'The Floating Islands', shard: 'Last Shard',
+    tribe: { name: 'VoidWing', el: 'Void', body: '#1b0f2e', belly: '#b388ff', wing: '#000000', fx: 'dark', style: 'fade', a1: 'Void Bite', a2: ['Void Rift', 'hexed'], desc: 'Dark dragons from the edge of everything.' },
+    guard: { name: 'Nullus, Dragon at the End of Everything', body: '#120024', wing: '#a55eea', moves: ['Null Claw', 'Black Hole', 'Erase', 'End of Days'], st: ['hexed', 'stun'] },
+    deco: ['🌌', '🗿', '🌑', '💜'], music: { bpm: 108, root: 47, scale: 'harm', lead: 'brass', pad: 'choir', groove: 'epic', name: 'The Edge of Everything', harmony: true },
+    talk: [['narrator', 'scared', 'Small islands float in a dark purple nothing. One wrong step and you fall into the VOID.'], ['ember', 'scared', 'This is The End — the very edge of all worlds. The last shard is here… and so is Nullus.']] },
+];
+const CW = {}; CRYSTAL_WORLDS.forEach((w, i) => { w.i = i; CW[w.key] = w; });
+CRYSTAL_WORLDS.forEach((w, i) => { // make each world's dragon tribe and its Shard Guardian
+  const T = w.tribe, stat = T.a2[1];
+  TRIBES[w.key] = { name: T.name, el: T.el, body: T.body, belly: T.belly, wing: T.wing, fx: T.fx, style: T.style, move: 3 + (i % 2), ac: 12 + Math.floor(i / 4), fly: true,
+    a1: { name: T.a1, range: 1 }, a2: { name: T.a2[0], range: 3 + (i % 2), status: stat, chance: 0.4 }, desc: T.desc };
+  const G = w.guard, d = (a, b, c) => [a, b + Math.floor(i / 2), c + Math.floor(i / 4)];
+  TRIBES[w.key + 'G'] = { name: G.name, el: T.el, body: G.body, belly: T.belly, wing: G.wing, fx: T.fx, style: T.style, move: 4, ac: 14 + Math.floor(i / 3), fly: true, special: true,
+    moves: ['m1', 'm2', 'm3', 'm4'], m1: { name: G.moves[0], range: 1, dice: d(2, 8, 2) }, m2: { name: G.moves[1], range: 4, dice: d(2, 6, 1), status: G.st[0], turns: [1, 2], chance: 0.5, aoe: 1 },
+    m3: { name: G.moves[2], range: 5, dice: d(2, 6, 1), status: G.st[1], turns: [1, 2], chance: 0.4 }, m4: { name: G.moves[3], range: 3, dice: d(2, 8, 1), aoe: 1 },
+    a1: { name: G.moves[0], range: 1, dice: d(2, 8, 2) }, a2: { name: G.moves[1], range: 4, dice: d(2, 6, 1), status: G.st[0], aoe: 1 }, desc: `The Shard Guardian of ${w.name}. It holds the ${w.shard}!` };
+});
+TRIBES.crystalvex = { name: 'CRYSTAL VEX', el: 'Crystal', body: '#7df9ff', belly: '#ffffff', wing: '#b06bff', fx: 'ice', style: 'shimmer', move: 4, ac: 17, fly: true, special: true, blink: true,
+  moves: ['m1', 'm2', 'm3', 'm4', 'm5'], m1: { name: 'Crystal Claws', range: 1, dice: [4, 10, 4] }, m2: { name: 'Shard Storm', range: 5, dice: [3, 8, 3], aoe: 1, status: 'bleed', turns: [2, 2] },
+  m3: { name: 'Prism Beam', range: 6, dice: [3, 10, 2], status: 'blur', turns: [2, 2] }, m4: { name: 'Fifteen Worlds Crash', range: 4, dice: [3, 8, 3], aoe: 1, status: 'stun', chance: 0.3, turns: [1, 1] },
+  m5: { name: 'Crystal Prison', range: 4, dice: [2, 8, 2], status: 'freeze', chance: 0.4, turns: [1, 1] },
+  a1: { name: 'Crystal Claws', range: 1, dice: [4, 10, 4] }, a2: { name: 'Shard Storm', range: 5, aoe: 1, dice: [3, 8, 3] },
+  desc: 'Dr. Vex fused with the Star Crystal and became a giant crystal dragon. The final boss of Story 2.' };
 const MAPS = [
   { key: 'ship', type: 'dragon', name: 'The Storm Galleon', tribe: 'sea', icon: '🚢', stages: [
     { name: 'Deck 1 — Lower Hold', start: 1, kills: 2, every: 3, exit: [11, 4], exitIcon: '🪜' },
@@ -491,6 +587,14 @@ const MAPS = [
   { key: 'skytemple', type: 'dragon', name: 'The Sky Temple', tribe: 'sky', icon: '🏛️', epilogue: true, stages: [
     { name: "The Gods' Trial: ORIGIN, THE FIRST DRAGON", boss: 'ORIGIN', bossTribe: 'origin', godBoss: true } ] },
 ];
+// 💎 Story 2 maps: each world has a fight stage and a Shard Guardian, then the Crystal Core
+CRYSTAL_WORLDS.forEach((w, i) => MAPS.push({ key: w.key, type: 'dragon', name: w.name, tribe: w.key, icon: w.icon, epilogue: true, story2: true, stages: [
+  { name: w.area, tribes: [w.key], start: 2, kills: 3 + Math.floor(i / 5), every: 2, exit: [13, 4], exitIcon: '✨' },
+  { name: `Shard Guardian: ${w.guard.name.toUpperCase()}`, boss: w.guard.name, bossTribe: w.key + 'G', shard: i + 1, tribes: [w.key], start: 1, every: 3 } ] }));
+MAPS.push({ key: 'crystalcore', type: 'dragon', name: 'The Crystal Core', tribe: 'gemcave', icon: '💠', epilogue: true, story2: true, stages: [
+  { name: 'The Crystal Core: CRYSTAL VEX', boss: 'CRYSTAL VEX', bossTribe: 'crystalvex', crystalBoss: true } ] });
+CW.crystalcore = { key: 'crystalcore', i: 15, look: 'core', sky: ['#05101f', '#1a0f3a'], floor: ['#2a3f5f', '#243756'], line: '#7df9ff', deco: ['💠', '💎', '🔷'] };
+const S2_START = MAPS.findIndex(m => m.story2), TOTAL_SHARDS = CRYSTAL_WORLDS.length;
 const QUEEN = { hp: 140, ac: 2, pow: 2, guardHp: 50 };
 const TOTAL_QUEENS = MAPS.filter(m => m.stages.some(s => s.queen)).length;
 const SCHOOL_DAYS = 5;
@@ -901,7 +1005,7 @@ const QUESTS = {
 const TROPHIES = {
   sea: ['🔱', 'SeaWing Queen\'s Trident'], mud: ['🟤', 'MudWing Queen\'s Mud Crown'], sky: ['🔥', 'SkyWing Queen\'s Flame'],
   timekeeper: ['⏳', 'Golden Hourglass'], bullyking: ['🥊', 'Bully King\'s Glove'], pearl: ['🐚', "Pearl's Shell"], allqueens: ['👑', 'Crown of All Queens'],
-  darkstalker: ['🌑', "Darkstalker's Scroll"], origin: ['☀️', "Origin's Sun Scale"], legend: ['🐉', 'Ancient Dragon Horn'], ice: ['❄️', 'IceWing Queen\'s Snowflake'], grimsby: ['🎩', "Grimsby's Top Hat"], warden: ['⛓️', "Warden's Key"], leviathan: ['🐍', 'Leviathan Scale'], mecha: ['🤖', 'Robot Head'],
+  darkstalker: ['🌑', "Darkstalker's Scroll"], crystal: ['💠', 'The Star Crystal (Story 2)'], origin: ['☀️', "Origin's Sun Scale"], legend: ['🐉', 'Ancient Dragon Horn'], ice: ['❄️', 'IceWing Queen\'s Snowflake'], grimsby: ['🎩', "Grimsby's Top Hat"], warden: ['⛓️', "Warden's Key"], leviathan: ['🐍', 'Leviathan Scale'], mecha: ['🤖', 'Robot Head'],
 };
 const DECOR = {
   plant:     { icon: '🪴', name: 'Plant', price: 40, hp: 3 },

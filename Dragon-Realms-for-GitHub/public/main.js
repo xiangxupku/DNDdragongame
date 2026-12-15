@@ -37,14 +37,16 @@ function showMenu() {
     return `<div class="hs"><canvas class="heroCv" width="70" height="80"></canvas><div><b style="font-size:18px">${esc(h.name)}</b><br><span class="muted">${C.name} — ${C.desc}</span><br>
       <span class="muted">SPD ${h.stats.spd} · STR ${h.stats.str} · ENG ${h.stats.eng} · LCK ${h.stats.lck} · RES ${h.stats.res}</span></div></div>`;
   }).join('') + (heroes.length > 1 ? '<div class="muted">Online play uses only your first hero.</div>' : '');
-  $('journey').innerHTML = MAPS.map(m => `<div class="stop"><b>${m.icon}</b>${m.name.replace('The ', '')}${m.type === 'school' ? ` (${SCHOOL_DAYS} days)` : m.stages.some(s => s.queen) ? ' 👑' : m.stages.some(s => s.boss) ? ' ⏳' : ''}</div>`).join('<span>➜</span>');
+  $('journey').innerHTML = MAPS.filter(m => !m.story2).map(m => `<div class="stop"><b>${m.icon}</b>${m.name.replace('The ', '')}${m.type === 'school' ? ` (${SCHOOL_DAYS} days)` : m.stages.some(s => s.queen) ? ' 👑' : m.stages.some(s => s.boss) ? ' ⏳' : ''}</div>`).join('<span>➜</span>');
   document.querySelectorAll('.heroCv').forEach((cv, i) => { const g = cv.getContext('2d'), h = heroes[i]; g.scale(1.25, 1.25);
     renderer.drawPlayer(g, { id: 'menu' + i, name: '', cls: h.cls, look: cleanLook(h.look), alive: true, status: {}, x: 0, y: 0 }, 26, 38, 0, true); });
   renderDiff(); renderSaves(); music.play('menu');
   $('btnAddHero').disabled = heroes.length >= 4;
   show('menu');
 }
-$('btnSingle').onclick = () => { mode = 'single'; startLocal(); };
+let wantStory2 = false;
+$('btnSingle').onclick = () => { mode = 'single'; wantStory2 = false; startLocal(); };
+if ($('btnStory2')) $('btnStory2').onclick = () => { mode = 'single'; wantStory2 = true; startLocal(); }; // 💎 Story 2
 
 // ---------------- 🏠 TITLE SCREEN ----------------
 function showTitle() { show('title'); renderMusicBtns && renderMusicBtns(); try { music.play('menu'); } catch (e) {} }
@@ -449,6 +451,7 @@ function startLocal() {
   engine.init(mode, mode === 'arena' ? arenaCfg : mode === 'pvp' ? pvpCfg() : null); engine.s.diff = curDiff();
   if (mode === 'pvp') engine.s.pvp = true;
   if (mode === 'rush') engine.s.rush = {};
+  if (mode === 'single' && wantStory2) engine.s.story2 = true;
   heroes.forEach(h => engine.addPlayer('local', h));
   show('game'); engine.start();
 }
@@ -739,7 +742,7 @@ function renderSide() {
   const s = S, map = MAPS[s.map];
   $('stageTitle').textContent = s.arena ? '🏟️ Dragon Arena' : `${map.icon} ${map.name} — ${s.stageName}`;
   const goal = goalText(s);
-  $('roundInfo').textContent = (s.phase === 'battle' ? `· Round ${s.round} ` : '') + (s.ngp ? `· 🔥 NG+${s.ngp} ` : '') + (s.rush && s.rush.t0 ? `· ⏱️ Boss ${s.rush.i + 1}/${BOSS_RUSH.length} · ${s.rush.rounds + (s.phase === 'battle' ? s.round : 0)} rounds ` : s.arena ? '' : `· 👑 ${(s.queens || []).length}/${TOTAL_QUEENS} `) + (s.day ? `· 📅 Day ${Math.min(s.day, SCHOOL_DAYS)}/${SCHOOL_DAYS} ` : '') + (goal ? '· ' + goal : '');
+  $('roundInfo').textContent = (s.phase === 'battle' ? `· Round ${s.round} ` : '') + (s.ngp ? `· 🔥 NG+${s.ngp} ` : '') + (s.rush && s.rush.t0 ? `· ⏱️ Boss ${s.rush.i + 1}/${BOSS_RUSH.length} · ${s.rush.rounds + (s.phase === 'battle' ? s.round : 0)} rounds ` : s.arena ? '' : s.story2 ? `· 💎 ${s.shards || 0}/${TOTAL_SHARDS} ` : `· 👑 ${(s.queens || []).length}/${TOTAL_QUEENS} `) + (s.day ? `· 📅 Day ${Math.min(s.day, SCHOOL_DAYS)}/${SCHOOL_DAYS} ` : '') + (goal ? '· ' + goal : '');
   const D = DIFFICULTY[s.diff] || DIFFICULTY.normal;
   $('roomInfo').textContent = `${D.icon} ${D.name} · ` + (watch.on ? '🎬 Watching' : s.pvp ? '🤺 PvP · ' + (mode === 'online' ? `Room ${roomCode}` : 'one device') : mode === 'online' ? `Room ${roomCode}${isHost ? ' (host)' : ''}${spectating ? ' · 👀 SPECTATING' : ''}${specN ? ` · 👀 ${specN} watching` : ''}` : (mode === 'arena' ? 'Arena' : 'Offline'));
   const cp = curPlayer();
@@ -2124,7 +2127,7 @@ CUTSCENES.fightcredits = [
 
 
 // ---------------- MUSIC: which theme plays where ----------------
-const CS_MUSIC = { intro: 'storm', mudfall: 'pond', village_in: 'village', chef: 'wonder', village_out: 'desert', toforest: 'forest', tostronghold: 'stronghold',
+var CS_MUSIC = { intro: 'storm', mudfall: 'pond', village_in: 'village', chef: 'wonder', village_out: 'desert', toforest: 'forest', tostronghold: 'stronghold',
   timewarp: 'wonder', invasion: 'danger', chains: 'epic', pearl: 'pearl', summoned: 'laststand', fightcredits: 'danger', credits: 'credits', towerclimb: 'tower' };
 function themeFor(s) {
   if (!s || s.phase === 'lobby') return 'menu';
@@ -2140,6 +2143,7 @@ function themeFor(s) {
   if (st.final) return 'pearl';
   if (st.darkBoss) return 'darkstalker';
   if (st.godBoss) return 'origin';
+  if (st.crystalBoss) return 'crystalvex';
   if ((s.enemies || []).some(e => e.alive && e.legendDragon)) return 'legend';
   if (st.allQueens) return 'laststand';
   if (st.queen || st.boss || (s.enemies || []).some(e => e.alive && e.ptype === 'bullyking')) return (s.enemies || []).some(e => e.alive && e.chief && e.rage) ? 'rage' : 'boss';
@@ -2698,3 +2702,43 @@ function openJournal() {
   const jc = $('jHero'); if (jc && hero) { const g = jc.getContext('2d'); g.scale(1.7, 1.7); renderer.drawPlayer(g, { ...hero, id: 'jHero', x: 0, y: 0, status: {}, alive: true }, 26, 34, performance.now() / 1000, true); }
 }
 $('btnStory').onclick = openJournal;
+
+// ---------- 💎 STORY 2 cutscenes ----------
+CUTSCENES.crystal = [
+  { d: 4.5, title: 'THE STAR CRYSTAL', cap: 'Deep in a hidden lab, the hunters found the STAR CRYSTAL — the heart that holds every world together.', zoom: 0.06, draw(g, W, H, k, t) {
+    csSky(g, W, H, '#0b1424', '#1d2b40'); g.fillStyle = '#2a3644'; g.fillRect(0, 380, W, H);
+    for (let i = 0; i < 6; i++) { g.fillStyle = '#3a4656'; g.fillRect(60 + i * 160, 150, 90, 230); g.fillStyle = `rgba(0,255,150,${0.3 + 0.2 * Math.sin(t * 3 + i)})`; g.fillRect(75 + i * 160, 180, 60, 30); }
+    g.fillStyle = '#556270'; g.fillRect(W / 2 - 90, 330, 180, 60); csCrystal(g, W / 2, 270, 2.2 + Math.sin(t * 2) * 0.1, t);
+    csPerson(g, { gender: 'boy', skin: '#f1c27d', hairColor: '#e8c45c', hair: 'spiky', outfit: '#2c3e50', hat: 'none' }, W / 2 + 200, 400, 2.4, t);
+  } },
+  { d: 4, title: 'FULL POWER!', cap: 'Dr. Vex wanted to control EVERY dragon. He turned the crystal machine up to FULL POWER…', zoom: 0.1, draw(g, W, H, k, t) {
+    csSky(g, W, H, '#0b1424', '#1d2b40'); g.fillStyle = '#2a3644'; g.fillRect(0, 380, W, H); g.fillStyle = '#556270'; g.fillRect(W / 2 - 90, 330, 180, 60);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + t * 3; csBeam(g, W / 2, 270, W / 2 + Math.cos(a) * 400, 270 + Math.sin(a) * 300, ['#7df9ff', '#ffffff'], t, 6 + k * 10); }
+    csCrystal(g, W / 2 + (Math.random() - .5) * k * 14, 270, 2.2 + k, t);
+  } },
+  { d: 3.5, title: 'KA-BOOOOM!', cap: 'The crystal EXPLODED into 15 shards!', zoom: 0.12, draw(g, W, H, k, t) {
+    g.fillStyle = `rgb(${255 - k * 200},${255 - k * 200},${255 - k * 150})`; g.fillRect(0, 0, W, H);
+    if (k < 0.1) csBoom(W / 2, 270, ['#7df9ff', '#ffffff', '#b06bff'], 2);
+    for (let i = 0; i < 15; i++) { const a = i / 15 * Math.PI * 2, d = k * 420; csCrystal(g, W / 2 + Math.cos(a) * d, 270 + Math.sin(a) * d * 0.6, 0.8, t + i); }
+  } },
+  { d: 5, title: '15 SHARDS, 15 WORLDS', cap: 'The shards flew into 15 different worlds — Heaven, Hell, the Moon, The End and more. Without them, every world will crack apart!', zoom: 0.05, draw(g, W, H, k, t) {
+    csSky(g, W, H, '#14082a', '#2c1650'); csStars(g, W, H, t);
+    CRYSTAL_WORLDS.forEach((w, i) => { const x = 80 + (i % 5) * 200, y = 110 + Math.floor(i / 5) * 140; const r = 46 + Math.sin(t * 3 + i) * 4;
+      const gr = g.createRadialGradient(x, y, 4, x, y, r); gr.addColorStop(0, w.sky[1]); gr.addColorStop(1, w.sky[0]); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.strokeStyle = '#7df9ff'; g.lineWidth = 3; g.stroke(); g.font = '34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w.icon, x, y); g.textBaseline = 'alphabetic';
+      if (k > i / 15) csCrystal(g, x + 34, y - 34, 0.45, t + i); });
+  } },
+];
+CUTSCENES.crystalend = [
+  { d: 5, title: 'THE STAR CRYSTAL IS WHOLE', cap: 'All 15 shards are home. The Star Crystal shines warm and gentle again.', zoom: 0.06, draw(g, W, H, k, t) {
+    csSky(g, W, H, '#ffd9a0', '#ff9f68'); csClouds(g, W, t, 90, 'rgba(255,255,255,0.8)');
+    const gr = g.createRadialGradient(W / 2, 250, 10, W / 2, 250, 260); gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    csCrystal(g, W / 2, 250, 3 + Math.sin(t * 2) * 0.2, t); csPerson(g, csHero().look, W / 2 - 160, 460, 2.6, t); csDragon(g, 'sky', W / 2 + 180, 430, 0.9, t, { flip: true, glow: '#ffd27a' });
+  } },
+  { d: 5, title: 'EVERY WORLD IS SAVED', cap: 'Heaven sings, the Candy Kingdom throws a party, and even The End looks a little brighter. Thank you, hero!', zoom: 0.04, draw(g, W, H, k, t) {
+    csSky(g, W, H, '#0e1a3a', '#3a2a6a'); csStars(g, W, H, t);
+    CRYSTAL_WORLDS.forEach((w, i) => { const a = i / 15 * Math.PI * 2 + t * 0.3, x = W / 2 + Math.cos(a) * 330, y = 270 + Math.sin(a) * 180; g.font = '40px sans-serif'; g.textAlign = 'center'; g.fillText(w.icon, x, y); });
+    csCrystal(g, W / 2, 270, 2.4, t);
+  } },
+];
+Object.assign(CS_MUSIC, { crystal: 'shattered', crystalend: 'credits' });

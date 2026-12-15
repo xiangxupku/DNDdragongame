@@ -52,6 +52,17 @@ function buildTiles(key, stage, extra) {
   for (let y = 0; y < ROWS; y++) { t.push(Array(COLS).fill(0)); d.push(Array(COLS).fill(null)); }
   const ob = (x, y, n) => { if (t[y] && t[y][x] !== undefined) { t[y][x] = 1; d[y][x] = n; } };
   const set = (x, y, v, n) => { t[y][x] = v; d[y][x] = n || null; };
+  if (typeof CW !== 'undefined' && CW[key]) { // 💎 Story 2 worlds
+    const w = CW[key], i = w.i, dc = w.deco, L = w.look;
+    const spots = [[4, 2], [4, 6], [7, 1], [7, 7], [9, 3], [10, 6], [6, 3], [11, 2], [5, 5], [8, 5], [11, 7], [3, 1], [12, 1]];
+    const n = 5 + ((i + stage) % 3);
+    for (let k = 0; k < n; k++) { const [x, y] = spots[(k * 5 + i + stage * 3) % spots.length]; ob(x, y, 'w:' + dc[(k + i) % dc.length]); }
+    if (L === 'end' || L === 'heaven' || L === 'storm') for (let x = 3; x < COLS; x++) for (const y of [0, 8]) if ((x + i + stage) % 3) set(x, y, 3); // gaps: void / clouds
+    if (L === 'end') [[6, 2], [9, 7], [5, 7], [10, 1], [8, 3]].forEach(([x, y]) => set(x, y, 3));
+    if (L === 'hell') [[5, 3], [8, 5], [10, 2], [6, 6], [9, 7]].forEach(([x, y]) => set(x, y, 7)); // lava pools
+    if (L === 'core') { ob(7, 2, 'w:💎'); ob(7, 6, 'w:💎'); ob(4, 4, 'w:🔷'); }
+    return { t, d };
+  }
   if (key === 'ship') {
     // a FULL ship: stern on the left, pointed bow on the right, sea all around
     const span = [[3, 5], [2, 6], [1, 7], [1, 7], [1, 7], [1, 7], [1, 7], [1, 7], [1, 7], [1, 7], [1, 7], [2, 6], [3, 5], [4, 4]];
@@ -500,8 +511,9 @@ class Engine {
   start() {
     const s = this.s; if (!s.players.length) return;
     if (s.rush) { s.rush = { i: 0, t0: Date.now(), rounds: 0, retries: 0 }; s.players.forEach(p => this.rushPrep(p)); this.log('⏱️ BOSS RUSH! Beat every boss in a row — as fast as you can!'); this.fx({ kind: 'cutscene', id: 'rushstart' }); return this.rushStage(); }
-    s.map = s.arena ? s.arena.map : 0; s.stage = 0;
-    if (!s.arena) this.fx({ kind: 'cutscene', id: 'intro' });
+    s.map = s.arena ? s.arena.map : s.story2 ? S2_START : 0; s.stage = 0; if (s.story2) s.shards = 0;
+    if (!s.arena) this.fx({ kind: 'cutscene', id: s.story2 ? 'crystal' : 'intro' });
+    if (s.story2 && !s.arena) this.storyTalk('crystal:0');
     this.buildStage();
   }
   stageDef() {
@@ -544,7 +556,7 @@ class Engine {
     const hp = chief ? QUEEN.hp : rnd(50, 100);
     const e = { id: 'e' + (s.nid++), kind: 'dragon', tribe, name: boss ? st.boss : TRIBES[tribe].name + (queen ? ' Queen' : ''), boss: chief, queen, chief,
       hostile: true, hp, maxHp: hp, x: at.x, y: at.y, status: {}, shield: 0, alive: true,
-      pow: (s.arena ? 1 : Math.min(8, s.map + s.stage)) + (chief ? QUEEN.pow : 0), ac: TRIBES[tribe].ac + (chief ? QUEEN.ac : 0) };
+      pow: (s.arena ? 1 : Math.min(8, (s.story2 ? Math.floor((s.map - S2_START) / 2) : s.map) + s.stage)) + (chief ? QUEEN.pow : 0), ac: TRIBES[tribe].ac + (chief ? QUEEN.ac : 0) };
     s.enemies.push(e);
     this.fx({ kind: 'spawn', id: e.id, tribe });
     if (!quiet) this.log(`🐉 A wild ${e.name} swoops in from ${['the clouds', 'nowhere', 'behind you', 'the shadows'][rnd(0, 3)]}!`);
@@ -630,6 +642,15 @@ class Engine {
     if (st.darkBoss) {
       const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 420 + (n - 1) * 100; d.pow = 10; d.ac = 16; d.summoned = true; }
       if (!s.rush) this.fx({ kind: 'cutscene', id: 'darkboss' });
+    }
+    if (st.shard) { // 💎 a Shard Guardian
+      const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 100 + st.shard * 6 + (n - 1) * 45; d.pow = 4 + Math.floor(st.shard / 3); d.summoned = true; }
+      this.log(`💎 ${st.boss} holds the ${CW[M.key].shard}! Defeat it to take the shard back. (${s.shards || 0}/${TOTAL_SHARDS} shards)`);
+      this.fx({ kind: 'banner', text: `💎 ${st.boss}`, sub: `Guardian of the ${CW[M.key].shard}` });
+    }
+    if (st.crystalBoss) {
+      const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 700 + (n - 1) * 220; d.fixedHp = true; d.pow = 12; d.ac = 17; d.summoned = true; }
+      this.log('💠 Dr. Vex grabs the Star Crystal and FUSES with it… he turns into CRYSTAL VEX, a giant crystal dragon!');
     }
     if (st.godBoss) {
       const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 650 + (n - 1) * 220; d.fixedHp = true; d.pow = 13; d.ac = 18; d.summoned = true; }
@@ -874,6 +895,13 @@ class Engine {
       const tk = st.allQueens ? 'allqueens' : q && q.queen ? q.tribe : st.final ? 'pearl' : st.darkBoss ? 'darkstalker' : st.warden ? 'warden' : st.seaBoss ? 'leviathan' : q && st.boss && MAPS[s.map].key === 'stronghold' ? 'timekeeper' : null;
       if (tk) this.addTrophy(tk);
     }
+    if (st.shard && !s.rush) { // 💎 got a shard!
+      s.shards = Math.max(s.shards || 0, st.shard); const w = CW[MAPS[s.map].key];
+      this.log(`💎✨ You got the ${w.shard}! (${s.shards}/${TOTAL_SHARDS} shards) ${w.name} is safe again — its dragons calm down and fly home.`);
+      this.fx({ kind: 'banner', text: `💎 ${w.shard}!`, sub: `Shards: ${s.shards} / ${TOTAL_SHARDS}` });
+      s.players.forEach(p => { if (!p.companion) p.gold = (p.gold || 0) + 60 + st.shard * 10; }); this.log(`💰 Everyone gets ${60 + st.shard * 10} gold!`);
+    }
+    if (st.crystalBoss && !s.rush) { this.addTrophy('crystal'); this.storyTalk('crystalcore:after'); }
     if (st.allQueens) {
       this.log('👑💥 You defeated ALL THE QUEENS at once! The dragons bow down. The war between dragons and humans is OVER!');
       this.fx({ kind: 'banner', text: '🕊️ The war is over!', sub: 'You beat every queen at once!' });
@@ -919,7 +947,7 @@ class Engine {
       if (!s.rush) this.fx({ kind: 'cutscene', id: 'mechafall' });
     } else if (q && !s.arena && s.rush) {
       this.fx({ kind: 'banner', text: `⏱️ ${q.name} defeated!`, sub: `Boss ${s.rush.i + 1} of ${BOSS_RUSH.length}` });
-    } else if (q && !s.arena) {
+    } else if (q && !s.arena && !s.story2) {
       if (!s.rush) { s.emberGone = true; this.storyTalk('stronghold:after'); }
       this.log(`⏳ The ${q.name} falls! The Time Vault glows… a portal opens and pulls you into the FUTURE!`);
       this.fx({ kind: 'banner', text: '⏳ The time portal opens!', sub: 'You are pulled into the future…' });
@@ -969,8 +997,13 @@ class Engine {
     }
     s.stage++;
     if (s.stage >= M.stages.length) { s.map++; s.stage = 0; }
-    if (s.map >= MAPS.length) {
-      s.map = MAPS.length - 1; s.stage = MAPS[s.map].stages.length - 1; this.restoreGear(); this.returnGear();
+    if (s.story2 && s.map >= MAPS.length) { // 💎 the end of Story 2
+      s.map = MAPS.length - 1; s.stage = 0;
+      this.fx({ kind: 'cutscene', id: 'crystalend' }); this.fx({ kind: 'cutscene', id: 'credits' });
+      return this.win('🏆💠 You beat STORY 2! All 15 shards are home, the Star Crystal is whole again, and all 15 worlds are saved!');
+    }
+    if (!s.story2 && (s.map >= MAPS.length || MAPS[s.map].story2)) {
+      s.map = S2_START - 1; s.stage = MAPS[s.map].stages.length - 1; this.restoreGear(); this.returnGear();
       s.ending = endingOf(s.choices); const E = ENDINGS[s.ending];
       this.storyTalk('ending'); this.fx({ kind: 'cutscene', id: 'ending' }); this.fx({ kind: 'cutscene', id: 'credits' });
       return this.win(`🏆 You beat the WHOLE game — ${E.icon} ${E.name}! ${E.text}`);
@@ -1393,6 +1426,12 @@ class Engine {
       const f = this.freeNear(target.x + (e.x > target.x ? 1 : -1), target.y);
       if (cheb(f, target) <= 2) { e.x = f.x; e.y = f.y; this.log(`👻 ${e.name} teleports right next to ${target.name}!`); this.fx({ kind: 'text', id: e.id, text: '👻 Poof!', color: '#ccc' }); }
     }
+    if (D.moves && e.tribe === 'crystalvex' && !e.illusion) { // 💠 CRYSTAL VEX: three phases
+      if (!e.p2 && e.hp < e.maxHp * 0.7) { e.p2 = true; for (let i = 0; i < 2; i++) { const w = pick(CRYSTAL_WORLDS), c = this.spawnDragon(w.key, this.freeNear(e.x + (i ? 2 : -2), e.y + (i ? 1 : -1)), false, true); c.name = 'Shard Echo ' + TRIBES[w.key].name; c.illusion = true; c.hp = c.maxHp = 110; c.pow = 8; }
+        this.log('💠 CRYSTAL VEX: "The worlds belong to ME!" Two dragons from the shard worlds appear!'); this.fx({ kind: 'banner', text: '💠 SHARD ECHOES', sub: 'Dragons from the 15 worlds!' }); }
+      if (!e.p3 && e.hp < e.maxHp * 0.45) { e.p3 = true; e.shield = 100; this.cleanse(e); this.log('💎 CRYSTAL VEX grows a CRYSTAL ARMOR (+100 shield)!'); this.fx({ kind: 'text', id: e.id, text: '💎 +100', color: '#7df9ff' }); }
+      if (!e.p4 && e.hp < e.maxHp * 0.2) { e.p4 = true; e.enraged = true; e.pow += 3; this.heal(e, 150); this.log('💥💠 The crystal CRACKS — CRYSTAL VEX goes wild! He heals 150 HP and attacks THREE times a turn!'); this.fx({ kind: 'boom', id: e.id }); this.fx({ kind: 'banner', text: '💥 CRACKED CRYSTAL!', sub: 'Three attacks a turn — finish him!' }); }
+    }
     if (D.moves && e.tribe === 'origin' && !e.illusion) { // ☀️ ORIGIN: four phases
       if (!e.p2 && e.hp < e.maxHp * 0.75) { e.p2 = true; for (let i = 0; i < 2; i++) { const c = this.spawnDragon(pick(['sky', 'ice', 'sea', 'night']), this.freeNear(e.x + (i ? 2 : -2), e.y + (i ? 1 : -1)), false, true); c.name = 'Child of Origin'; c.illusion = true; c.hp = c.maxHp = 120; c.pow = 9; }
         this.log('☀️ ORIGIN: "MY CHILDREN, COME!" Two dragons he created appear!'); this.fx({ kind: 'banner', text: '☀️ CHILDREN OF ORIGIN', sub: 'He calls the dragons he made!' }); }
@@ -1579,7 +1618,7 @@ class Engine {
         if (a.harder && !s.rush && !s.arena && !s.pvp) { const order = Object.keys(DIFFICULTY), i = order.indexOf(s.diff || 'normal'); s.diff = order[Math.min(order.length - 1, Math.max(i + 1, order.indexOf('normal')))]; s.ngp = (s.ngp || 0) + 1;
           this.log(`🔥 NEW GAME+ ${s.ngp}! You keep your levels, gear and dragons — but everything is ${DIFFICULTY[s.diff].name.toUpperCase()} and ${s.ngp * 25}% stronger!`); }
         if (s.rush) { s.rush = { i: 0, t0: Date.now(), rounds: 0, retries: 0 }; s.players.forEach(p => { p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; }); return this.rushStage(); }
-        if (!s.arena) { this.returnGear(); s.choices = {}; s.ending = null; s.seen = {}; s.emberGone = false; this.restoreGear(); s.map = 0; s.stage = 0; s.queens = []; s.day = null; } s.players.forEach(p => { p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; }); this.buildStage(); } return;
+        if (!s.arena) { this.returnGear(); s.choices = {}; s.ending = null; s.seen = {}; s.emberGone = false; this.restoreGear(); s.map = s.story2 ? S2_START : 0; s.stage = 0; s.shards = 0; s.queens = []; s.day = null; } s.players.forEach(p => { p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; }); this.buildStage(); } return;
       case 'alloc': {
         if (s.phase !== 'levelup') return;
         const p = this.mine(sender, a.pid); if (!p || p.points <= 0) return;

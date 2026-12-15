@@ -173,6 +173,29 @@ const TALKS = {
 // Ember is gone from the Time Vault until she comes back at the Last Stand
 function emberAway(s) { if (!s || s.arena || s.pvp) return true; const k = MAPS[s.map] && MAPS[s.map].key; return k === 'school' || k === 'arena' || k === 'tower' || (k === 'stronghold' && s.emberGone); }
 // 📖 the story journal: one chapter per map
+// ================= 💎 STORY 2 talks =================
+SPEAKERS.vex = { name: 'Dr. Vex', icon: '🥽', look: { gender: 'boy', skin: '#f1c27d', hairColor: '#e8c45c', hair: 'spiky', outfit: '#2c3e50', hat: 'none' } };
+TALKS['crystal:0'] = { bg: 'lab', lines: [
+  ['ember', 'scared', 'Did you feel that?! The whole sky just SHOOK!'],
+  ['narrator', 'normal', 'A new hunter leader, Dr. Vex, found the STAR CRYSTAL — the heart that holds every world together.'],
+  ['vex', 'angry', 'With this crystal, I will control EVERY dragon in EVERY world! Turn it on — FULL POWER!'],
+  ['narrator', 'scared', 'KA-BOOOOM! The crystal EXPLODED into 15 shards. They flew through the sky into 15 different worlds!'],
+  ['ember', 'sad', 'Without the crystal, all the worlds will slowly crack apart… and the shards are making the dragons there go wild.'],
+  ['hero', 'angry', 'Then we\'ll find every single shard. All 15. Let\'s go!'],
+  ['ember', 'happy', 'The shards opened magic portals. First stop… HEAVEN!']] };
+TALKS['crystalcore:0'] = { bg: 'cave', lines: [
+  ['narrator', 'happy', 'The 15 shards fly together and click into place. The Star Crystal is WHOLE again!'],
+  ['vex', 'happy', 'Thank you SO much for collecting them all for me, little hero.'],
+  ['hero', 'scared', 'Dr. Vex?! Where did YOU come from?!'],
+  ['vex', 'angry', 'Now the crystal is MINE! Watch me become the most powerful dragon of all!'],
+  ['ember', 'angry', 'He fused with the crystal! This is it — the final battle of Story 2!']] };
+TALKS['crystalcore:after'] = { bg: 'sunset', lines: [
+  ['narrator', 'normal', 'CRYSTAL VEX shatters… and Dr. Vex falls out, tiny and dizzy. The Star Crystal floats into your hands, glowing warm and gentle.'],
+  ['vex', 'sad', 'I… I just wanted to be strong. I\'m sorry.'],
+  ['hero', 'normal', 'Being strong means protecting people. Not controlling them.'],
+  ['ember', 'happy', 'All 15 worlds are healing! Heaven, the Candy Kingdom, the Moon, even The End… everyone is safe!'],
+  ['ember', 'happy', 'You did it AGAIN, hero. You are the greatest hero of every world!']] };
+CRYSTAL_WORLDS.forEach(w => { TALKS[w.key + ':0'] = { bg: w.talkBg, lines: w.talk }; });
 const CHAPTER_TEXT = {
   ship: 'You woke up on a dragon ship in a storm. Ember, a tiny spirit dragon, became your guide. You beat the SeaWing Queen and made peace.',
   pond: 'The ship crashed into a muddy swamp. The MudWing Queen tested your honor — and agreed to peace.',
@@ -193,3 +216,6 @@ const CHAPTER_TEXT = {
   lab: 'You found the Dragon Hunters\' Lab, beat Professor Grimsby and set hundreds of dragons free.',
   skytemple: 'The gods lifted you to the Sky Temple, where you faced Origin, the First Dragon — and proved you were worthy. Then Ember said goodbye and became a star.',
 };
+
+CRYSTAL_WORLDS.forEach(w => { CHAPTER_TEXT[w.key] = `Story 2 · World ${w.i + 1} of 15: get the ${w.shard} back from ${w.guard.name}.`; });
+CHAPTER_TEXT.crystalcore = 'Story 2 · The final battle against CRYSTAL VEX.';
