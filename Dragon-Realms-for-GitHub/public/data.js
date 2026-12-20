@@ -423,7 +423,7 @@ const ARENA_TRIBES = Object.keys(TRIBES).filter(k => !TRIBES[k].special);
 // Each dragon map has ONE home tribe: dragons only appear where they come from.
 // start = enemies at the start, kills = defeats needed before the exit opens,
 // every = a new enemy appears every N rounds (anywhere), exit = tile you must walk to.
-// ================= 💎 STORY 2: THE SHATTERED CRYSTAL — 15 worlds, 15 shards =================
+// ================= 💎 STORY 2: THE SHATTERED CRYSTAL — 20 worlds, 20 shards =================
 // look = how the world is drawn · sky = background colors · floor = 2 floor colors · deco = things standing in the world
 const CRYSTAL_WORLDS = [
   { key: 'heaven', name: 'Heaven', icon: '😇', look: 'heaven', sky: ['#bfe6ff', '#fff4d6'], floor: ['#fffdf2', '#f4ecd0'], line: '#e8c55a', talkBg: 'sunset', area: 'The Golden Gates', shard: 'Shard of Light',
@@ -502,8 +502,37 @@ const CRYSTAL_WORLDS = [
     deco: ['🌌', '🗿', '🌑', '💜'], music: { bpm: 108, root: 47, scale: 'harm', lead: 'brass', pad: 'choir', groove: 'epic', name: 'The Edge of Everything', harmony: true },
     talk: [['narrator', 'scared', 'Small islands float in a dark purple nothing. One wrong step and you fall into the VOID.'], ['ember', 'scared', 'This is The End — the very edge of all worlds. The last shard is here… and so is Nullus.']] },
 ];
+// 🌍 v4.1: 5 more unique worlds, slotted into the journey (now 20 worlds, 20 shards)
+[
+  ['mushroom', { key: 'tiny', name: "The Giant's Garden", icon: '🐞', look: 'tiny', sky: ['#9be7ff', '#e6fff0'], floor: ['#7cc04f', '#74b648'], line: '#3f7a24', talkBg: 'forest', area: 'The Strawberry Patch', shard: 'Garden Shard',
+    tribe: { name: 'BeetleWing', el: 'Bug', body: '#2e8b57', belly: '#ffd166', wing: '#9be564', fx: 'sting', style: 'buzz', a1: 'Pincer Pinch', a2: ['Stinger Dart', 'poison'], desc: 'Bug dragons — tiny to a giant, HUGE to you!' },
+    guard: { name: 'Queen Buzzworth, the Giant Wasp', body: '#f1c40f', wing: '#2d3436', moves: ['Giant Sting', 'Pollen Storm', 'Wing Gust', 'Swarm Call'], st: ['poison', 'slow'] },
+    deco: ['🌻', '🌷', '🍓', '🐛'], music: { bpm: 120, root: 69, scale: 'mixo', lead: 'bell', pad: 'triangle', groove: 'skip', name: "Bug's-Eye View", arp: true },
+    talk: [['narrator', 'scared', 'POOF! You shrank to the size of an ANT! A strawberry here is as big as a house.'], ['hero', 'scared', 'Is that a ladybug? It is as big as a CAR!'], ['ember', 'happy', 'Everything is giant here — even the bugs. The Garden Shard is stuck inside a sunflower!']] }],
+  ['blocky', { key: 'paint', name: 'The Paint World', icon: '🎨', look: 'paint', sky: ['#fff6e0', '#ffe0f0'], floor: ['#fffaf0', '#fbf3e4'], line: '#333333', talkBg: 'village', area: 'Crayon Hills', shard: 'Paint Shard',
+    tribe: { name: 'InkWing', el: 'Paint', body: '#3742fa', belly: '#ffd32a', wing: '#ff4757', fx: 'water', style: 'wobble', a1: 'Brush Swipe', a2: ['Paint Splash', 'blur'], desc: 'Dragons drawn in crayon. They splash paint in your eyes!' },
+    guard: { name: 'Scribblor the Doodle Dragon', body: '#ff6b81', wing: '#1e90ff', moves: ['Crayon Slash', 'Rainbow Spill', 'Eraser Wipe', 'Ink Flood'], st: ['blur', 'slow'] },
+    deco: ['🖍️', '🎨', '🖌️', '✏️'], music: { bpm: 104, root: 62, scale: 'major', lead: 'triangle', pad: 'triangle', groove: 'skip', name: 'Crayon Adventure', arp: true },
+    talk: [['narrator', 'happy', 'Everything looks like a kid\'s drawing — wobbly trees, a smiley sun… and YOU are drawn in crayon!'], ['hero', 'scared', 'Hey! My arm is a scribble!'], ['ember', 'angry', 'Scribblor is using the Paint Shard to ERASE things. Don\'t let him erase us!']] }],
+  ['robot', { key: 'circus', name: 'The Circus of Chaos', icon: '🎪', look: 'circus', sky: ['#2b0f3a', '#5a1f5c'], floor: ['#f5e6c8', '#efdcb8'], line: '#ffd32a', talkBg: 'arena', area: 'The Big Top', shard: 'Circus Shard',
+    tribe: { name: 'JesterWing', el: 'Trick', body: '#e84393', belly: '#ffeaa7', wing: '#0984e3', fx: 'fire', style: 'flutter', a1: 'Juggle Bonk', a2: ['Confetti Cannon', 'stun'], desc: 'Clown dragons full of tricks and confetti.' },
+    guard: { name: 'Ringmaster Rumble', body: '#c0392b', wing: '#f1c40f', moves: ['Whip Crack', 'Human Cannonball', 'Lion Roar', 'Grand Finale'], st: ['stun', 'hexed'] },
+    deco: ['🎪', '🎈', '🤡', '🎠'], music: { bpm: 136, root: 58, scale: 'harm', lead: 'square', pad: 'triangle', groove: 'pop', name: 'Circus of Chaos', arp: true },
+    talk: [['narrator', 'normal', 'Drums! Balloons! A giant tent full of flashing lights… and every dragon here is a CLOWN!'], ['ember', 'scared', 'I don\'t like clowns. The Ringmaster wants the Circus Shard for the craziest show ever!']] }],
+  ['storm', { key: 'slime', name: 'The Slime World', icon: '🟢', look: 'slime', sky: ['#0f3d2e', '#1e7a55'], floor: ['#7bed9f', '#70e095'], line: '#2ed573', talkBg: 'swamp', area: 'The Goo Lagoon', shard: 'Slime Shard',
+    tribe: { name: 'JellyWing', el: 'Slime', body: '#2ed573', belly: '#c8ffd4', wing: '#1e90ff', fx: 'acid', style: 'wobble', a1: 'Gloop Slap', a2: ['Slime Spit', 'slow'], desc: 'Wobbly jelly dragons. They are SO sticky.' },
+    guard: { name: 'King Goo the Giant Blob', body: '#20bf6b', wing: '#a3cb38', moves: ['Belly Bounce', 'Acid Wave', 'Sticky Trap', 'Split Apart'], st: ['melt', 'root'] },
+    deco: ['🟢', '💚', '🧪', '🍵'], music: { bpm: 98, root: 55, scale: 'dorian', lead: 'sine', pad: 'triangle', groove: 'swamp', name: 'Bouncy Goo', wobble: true },
+    talk: [['narrator', 'happy', 'SPLOOSH! The ground is made of jelly. Every step goes BOING!'], ['ember', 'angry', 'Ew, my claws are sticky! King Goo SWALLOWED the Slime Shard. We have to make him spit it out!']] }],
+  ['clock', { key: 'tomb', name: "The Pharaoh's Tomb", icon: '🏺', look: 'tomb', sky: ['#1a1208', '#3d2a12'], floor: ['#c9a46b', '#bf9a61'], line: '#6b4a22', talkBg: 'desert', area: 'The Hall of Traps', shard: 'Tomb Shard',
+    tribe: { name: 'MummyWing', el: 'Curse', body: '#e3d5b8', belly: '#b8a57a', wing: '#6d5a3a', fx: 'dark', style: 'sway', a1: 'Bandage Lash', a2: ['Ancient Curse', 'hexed'], desc: 'Mummy dragons wrapped in old bandages.' },
+    guard: { name: 'Pharaoh Ankhara, the Sun-King Dragon', body: '#d4ac0d', wing: '#0652dd', moves: ['Scarab Swarm', 'Sandstorm', 'Sun-Disk Beam', 'Tomb Trap'], st: ['poison', 'blur'] },
+    deco: ['🏺', '⚱️', '🪲', '🕯️'], music: { bpm: 100, root: 62, scale: 'phrygdom', lead: 'brass', pad: 'choir', groove: 'tribal', name: 'Sands of the Pharaoh', toms: 'x..x..x...x..x..' },
+    talk: [['narrator', 'scared', 'Torches flicker on walls covered in old pictures. Somewhere in the dark, something is moving…'], ['ember', 'normal', 'An ancient tomb! Pharaoh Ankhara hid the Tomb Shard in her golden coffin. Watch out for traps!']] }],
+].forEach(([after, w]) => CRYSTAL_WORLDS.splice(CRYSTAL_WORLDS.findIndex(x => x.key === after) + 1, 0, w));
 const CW = {}; CRYSTAL_WORLDS.forEach((w, i) => { w.i = i; CW[w.key] = w; });
-CRYSTAL_WORLDS.forEach((w, i) => { // make each world's dragon tribe and its Shard Guardian
+CRYSTAL_WORLDS.forEach((w, i0) => { // make each world's dragon tribe and its Shard Guardian
+  const i = Math.round(i0 * 14 / (CRYSTAL_WORLDS.length - 1)); // difficulty grows from world 1 to the last world
   const T = w.tribe, stat = T.a2[1];
   TRIBES[w.key] = { name: T.name, el: T.el, body: T.body, belly: T.belly, wing: T.wing, fx: T.fx, style: T.style, move: 3 + (i % 2), ac: 12 + Math.floor(i / 4), fly: true,
     a1: { name: T.a1, range: 1 }, a2: { name: T.a2[0], range: 3 + (i % 2), status: stat, chance: 0.4 }, desc: T.desc };

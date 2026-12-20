@@ -2716,28 +2716,28 @@ CUTSCENES.crystal = [
     for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + t * 3; csBeam(g, W / 2, 270, W / 2 + Math.cos(a) * 400, 270 + Math.sin(a) * 300, ['#7df9ff', '#ffffff'], t, 6 + k * 10); }
     csCrystal(g, W / 2 + (Math.random() - .5) * k * 14, 270, 2.2 + k, t);
   } },
-  { d: 3.5, title: 'KA-BOOOOM!', cap: 'The crystal EXPLODED into 15 shards!', zoom: 0.12, draw(g, W, H, k, t) {
+  { d: 3.5, title: 'KA-BOOOOM!', cap: 'The crystal EXPLODED into 20 shards!', zoom: 0.12, draw(g, W, H, k, t) {
     g.fillStyle = `rgb(${255 - k * 200},${255 - k * 200},${255 - k * 150})`; g.fillRect(0, 0, W, H);
     if (k < 0.1) csBoom(W / 2, 270, ['#7df9ff', '#ffffff', '#b06bff'], 2);
-    for (let i = 0; i < 15; i++) { const a = i / 15 * Math.PI * 2, d = k * 420; csCrystal(g, W / 2 + Math.cos(a) * d, 270 + Math.sin(a) * d * 0.6, 0.8, t + i); }
+    for (let i = 0; i < TOTAL_SHARDS; i++) { const a = i / TOTAL_SHARDS * Math.PI * 2, d = k * 420; csCrystal(g, W / 2 + Math.cos(a) * d, 270 + Math.sin(a) * d * 0.6, 0.8, t + i); }
   } },
-  { d: 5, title: '15 SHARDS, 15 WORLDS', cap: 'The shards flew into 15 different worlds — Heaven, Hell, the Moon, The End and more. Without them, every world will crack apart!', zoom: 0.05, draw(g, W, H, k, t) {
+  { d: 5, title: '20 SHARDS, 20 WORLDS', cap: 'The shards flew into 20 different worlds — Heaven, Hell, a Circus, the Moon, The End and more. Without them, every world will crack apart!', zoom: 0.05, draw(g, W, H, k, t) {
     csSky(g, W, H, '#14082a', '#2c1650'); csStars(g, W, H, t);
-    CRYSTAL_WORLDS.forEach((w, i) => { const x = 80 + (i % 5) * 200, y = 110 + Math.floor(i / 5) * 140; const r = 46 + Math.sin(t * 3 + i) * 4;
+    CRYSTAL_WORLDS.forEach((w, i) => { const x = 80 + (i % 5) * 200, y = 112 + Math.floor(i / 5) * 92; const r = 36 + Math.sin(t * 3 + i) * 3;
       const gr = g.createRadialGradient(x, y, 4, x, y, r); gr.addColorStop(0, w.sky[1]); gr.addColorStop(1, w.sky[0]); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
       g.strokeStyle = '#7df9ff'; g.lineWidth = 3; g.stroke(); g.font = '34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w.icon, x, y); g.textBaseline = 'alphabetic';
-      if (k > i / 15) csCrystal(g, x + 34, y - 34, 0.45, t + i); });
+      if (k > i / TOTAL_SHARDS) csCrystal(g, x + 34, y - 34, 0.45, t + i); });
   } },
 ];
 CUTSCENES.crystalend = [
-  { d: 5, title: 'THE STAR CRYSTAL IS WHOLE', cap: 'All 15 shards are home. The Star Crystal shines warm and gentle again.', zoom: 0.06, draw(g, W, H, k, t) {
+  { d: 5, title: 'THE STAR CRYSTAL IS WHOLE', cap: 'All 20 shards are home. The Star Crystal shines warm and gentle again.', zoom: 0.06, draw(g, W, H, k, t) {
     csSky(g, W, H, '#ffd9a0', '#ff9f68'); csClouds(g, W, t, 90, 'rgba(255,255,255,0.8)');
     const gr = g.createRadialGradient(W / 2, 250, 10, W / 2, 250, 260); gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     csCrystal(g, W / 2, 250, 3 + Math.sin(t * 2) * 0.2, t); csPerson(g, csHero().look, W / 2 - 160, 460, 2.6, t); csDragon(g, 'sky', W / 2 + 180, 430, 0.9, t, { flip: true, glow: '#ffd27a' });
   } },
   { d: 5, title: 'EVERY WORLD IS SAVED', cap: 'Heaven sings, the Candy Kingdom throws a party, and even The End looks a little brighter. Thank you, hero!', zoom: 0.04, draw(g, W, H, k, t) {
     csSky(g, W, H, '#0e1a3a', '#3a2a6a'); csStars(g, W, H, t);
-    CRYSTAL_WORLDS.forEach((w, i) => { const a = i / 15 * Math.PI * 2 + t * 0.3, x = W / 2 + Math.cos(a) * 330, y = 270 + Math.sin(a) * 180; g.font = '40px sans-serif'; g.textAlign = 'center'; g.fillText(w.icon, x, y); });
+    CRYSTAL_WORLDS.forEach((w, i) => { const a = i / TOTAL_SHARDS * Math.PI * 2 + t * 0.3, x = W / 2 + Math.cos(a) * 330, y = 270 + Math.sin(a) * 180; g.font = '40px sans-serif'; g.textAlign = 'center'; g.fillText(w.icon, x, y); });
     csCrystal(g, W / 2, 270, 2.4, t);
   } },
 ];
