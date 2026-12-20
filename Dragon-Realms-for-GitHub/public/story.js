@@ -184,6 +184,11 @@ TALKS['crystal:0'] = { bg: 'lab', lines: [
   ['hero', 'angry', 'Then we\'ll find every single shard. All 25. Let\'s go!'],
   ['ember', 'happy', 'The shards opened magic portals. First stop… HEAVEN!']] };
 TALKS['crystalcore:0'] = { bg: 'cave', lines: [
+  ['narrator', 'normal', 'A giant gate made of crystal blocks the way to the Crystal Core.'],
+  ['ember', 'scared', 'Uh oh. Look who\'s guarding it…'],
+  ['narrator', 'scared', 'Ruby, Sapphire, Emerald, Topaz and Obsidian. ALL FIVE Crystal Generals, back for revenge — at the SAME TIME!'],
+  ['hero', 'angry', 'We beat every one of you once. We can do it again. ALL AT ONCE!']] };
+TALKS['crystalcore:1'] = { bg: 'cave', lines: [
   ['narrator', 'happy', 'The 25 shards fly together and click into place. The Star Crystal is WHOLE again!'],
   ['vex', 'happy', 'Thank you SO much for collecting them all for me, little hero.'],
   ['hero', 'scared', 'Dr. Vex?! AGAIN?! We smashed all three of your machines!'],
@@ -200,6 +205,13 @@ const VEX_TALK = [null,
   [['narrator', 'scared', 'CLANK… CLANK… CLANK. A giant metal dragon stomps out of the jungle!'], ['vex', 'angry', 'Surprise! It\'s me, Dr. Vex! Hand over those shards, or my VEX-MECH will squash you!'], ['ember', 'angry', 'He survived the explosion?! Smash that robot!']],
   [['vex', 'happy', 'Ladies and gentlemen… the main event! My new VEX-MECH Mk II: THE CRYSTAL HYDRA!'], ['hero', 'scared', 'It has THREE heads now?!'], ['ember', 'normal', 'Three heads, three times the smashing. Let\'s go!']],
   [['narrator', 'scared', 'The clocks all stop. Everything goes dark…'], ['vex', 'angry', 'I used my stolen shard power to become SHADOW VEX! This time, you lose!'], ['ember', 'scared', 'He\'s using a little bit of the crystal\'s power… be careful, hero!'], ['hero', 'angry', 'Not a chance. Those shards belong to the worlds!']]];
+const GEN_TALK = [null,
+  [['narrator', 'scared', 'A red crystal portal cracks open in the mushrooms. A dragon made of RUBY steps out!'], ['vex', 'angry', '(on a hologram) Meet General Ruby, the first of my 5 CRYSTAL GENERALS! Get those shards!'], ['ember', 'angry', 'Five?! Okay. One at a time. Let\'s go!']],
+  [['narrator', 'normal', 'The sea freezes solid. A blue crystal dragon skates across the ice toward you.'], ['ember', 'scared', 'General Sapphire! She froze the whole pirate bay!'], ['hero', 'angry', 'Then let\'s melt her plans.']],
+  [['narrator', 'scared', 'Green poison fog fills Ghost Town. Even the ghosts are hiding!'], ['ember', 'normal', 'General Emerald, number three. Don\'t breathe the fog!']],
+  [['narrator', 'scared', 'ZZZAP! Lightning bounces across the slime. A yellow crystal dragon crackles with power.'], ['ember', 'happy', 'General Topaz! Only one more general after this one!']],
+  [['narrator', 'scared', 'The Moon goes dark. A black crystal dragon rises out of a crater…'], ['vex', 'happy', '(on a hologram) General Obsidian is my STRONGEST general. Goodbye, little hero!'], ['hero', 'angry', 'That\'s what you said about the other four.']]];
+Object.keys(GEN_FIGHTS).forEach(k => { const M = MAPS.find(m => m.key === k); const si = M.stages.findIndex(x => x.genBoss); TALKS[k + ':' + si] = { bg: CW[k].talkBg, lines: GEN_TALK[GEN_FIGHTS[k]] }; });
 Object.keys(VEX_FIGHTS).forEach(k => { const M = MAPS.find(m => m.key === k); const si = M.stages.findIndex(x => x.vexBoss); TALKS[k + ':' + si] = { bg: CW[k].talkBg, lines: VEX_TALK[VEX_FIGHTS[k]] }; });
 const CHAPTER_TEXT = {
   ship: 'You woke up on a dragon ship in a storm. Ember, a tiny spirit dragon, became your guide. You beat the SeaWing Queen and made peace.',

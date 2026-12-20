@@ -723,6 +723,7 @@ function goalText(s) {
     return s.exitOpen ? `🎯 Walk to the ${st.bed ? 'bed 🛏️' : 'stairs 🪜'}!` : `🎯 Pass the tests 🚪 (${passed}/${s.doors.length})`;
   }
   if (st.allQueens) return '🎯 Defeat ALL the queens!';
+  if (st.allGenerals) return '🎯 Defeat ALL 5 Crystal Generals!';
   if (st.prisoner) return `🎯 Defeat the prisoner ${TRIBES[st.prisoner].name} (fight ${s.stage + 1} of 4)`;
   if (st.final) return '🎯 Defeat PEARL, the arena champion!';
   if (st.queen) return '🎯 Defeat the Queen!';
@@ -2143,7 +2144,7 @@ function themeFor(s) {
   if (st.final) return 'pearl';
   if (st.darkBoss) return 'darkstalker';
   if (st.godBoss) return 'origin';
-  if (st.crystalBoss || st.vexBoss) return 'crystalvex';
+  if (st.crystalBoss || st.vexBoss || st.genBoss || st.allGenerals) return 'crystalvex';
   if ((s.enemies || []).some(e => e.alive && e.legendDragon)) return 'legend';
   if (st.allQueens) return 'laststand';
   if (st.queen || st.boss || (s.enemies || []).some(e => e.alive && e.ptype === 'bullyking')) return (s.enemies || []).some(e => e.alive && e.chief && e.rage) ? 'rage' : 'boss';

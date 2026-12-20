@@ -614,6 +614,19 @@ VEX_BOSSES.forEach((V, k) => { if (!V) return; const d = (a, b, c) => [a, b + k 
     moves: ['m1', 'm2', 'm3', 'm4'], m1: { name: V.moves[0], range: 1, dice: d(3, 8, 2) }, m2: { name: V.moves[1], range: 5, dice: d(2, 8, 2), aoe: 1 },
     m3: { name: V.moves[2], range: 4, dice: d(2, 6, 2), status: V.st[0], turns: [1, 2], chance: 0.45 }, m4: { name: V.moves[3], range: 3, dice: d(3, 8, 2), status: V.st[1], turns: [1, 2], chance: 0.35, aoe: 1 },
     a1: { name: V.moves[0], range: 1, dice: d(3, 8, 2) }, a2: { name: V.moves[1], range: 5, aoe: 1, dice: d(2, 8, 2) }, desc: 'Dr. Vex in one of his crystal battle machines!' }; });
+// 💎 Dr. Vex's 5 Crystal Generals: each ambushes you once, then all 5 guard the Crystal Gate
+const GEN_FIGHTS = { mushroom: 1, pirate: 2, ghost: 3, slime: 4, moon: 5 };
+const CRYSTAL_GENERALS = [null,
+  { name: 'General Ruby, the Fire Crystal', icon: '❤️', body: '#e0115f', belly: '#ffb3c6', wing: '#8b0000', fx: 'fire', style: 'shimmer', moves: ['Ruby Claws', 'Magma Gem', 'Fire Prism', 'Ruby Rain'], st: ['burn', 'stun'] },
+  { name: 'General Sapphire, the Frost Crystal', icon: '💙', body: '#0f52ba', belly: '#bde0ff', wing: '#00bfff', fx: 'ice', style: 'shimmer', moves: ['Sapphire Fang', 'Frost Gem', 'Tidal Prism', 'Blizzard Shards'], st: ['freeze', 'slow'] },
+  { name: 'General Emerald, the Poison Crystal', icon: '💚', body: '#009b77', belly: '#b9f6ca', wing: '#1b5e20', fx: 'acid', style: 'shimmer', moves: ['Emerald Lash', 'Poison Gem', 'Thorn Prism', 'Jungle Shards'], st: ['poison', 'root'] },
+  { name: 'General Topaz, the Thunder Crystal', icon: '💛', body: '#ffc87c', belly: '#fff3c4', wing: '#ff8f00', fx: 'sting', style: 'shimmer', moves: ['Topaz Strike', 'Spark Gem', 'Thunder Prism', 'Storm Shards'], st: ['stun', 'blur'] },
+  { name: 'General Obsidian, the Shadow Crystal', icon: '🖤', body: '#1c1c24', belly: '#6a5acd', wing: '#3a0ca3', fx: 'dark', style: 'shimmer', moves: ['Obsidian Blade', 'Shadow Gem', 'Void Prism', 'Night Shards'], st: ['hexed', 'bleed'] }];
+CRYSTAL_GENERALS.forEach((V, k) => { if (!V) return; const d = (a, b, c) => [a, b + k, c + k];
+  TRIBES['gen' + k] = { name: V.name, el: 'Crystal', body: V.body, belly: V.belly, wing: V.wing, fx: V.fx, style: V.style, move: 4, ac: 14 + Math.ceil(k / 2), fly: true, special: true, blink: k === 5,
+    moves: ['m1', 'm2', 'm3', 'm4'], m1: { name: V.moves[0], range: 1, dice: d(3, 8, 2) }, m2: { name: V.moves[1], range: 4, dice: d(2, 8, 1), status: V.st[0], turns: [1, 2], chance: 0.45 },
+    m3: { name: V.moves[2], range: 5, dice: d(2, 8, 2), aoe: 1 }, m4: { name: V.moves[3], range: 3, dice: d(2, 8, 2), status: V.st[1], turns: [1, 1], chance: 0.35, aoe: 1 },
+    a1: { name: V.moves[0], range: 1, dice: d(3, 8, 2) }, a2: { name: V.moves[1], range: 4, dice: d(2, 8, 1), status: V.st[0] }, desc: 'One of Dr. Vex\'s 5 Crystal Generals, powered by a stolen bit of the Star Crystal.' }; });
 TRIBES.crystalvex = { name: 'CRYSTAL VEX', el: 'Crystal', body: '#7df9ff', belly: '#ffffff', wing: '#b06bff', fx: 'ice', style: 'shimmer', move: 4, ac: 17, fly: true, special: true, blink: true,
   moves: ['m1', 'm2', 'm3', 'm4', 'm5'], m1: { name: 'Crystal Claws', range: 1, dice: [4, 10, 4] }, m2: { name: 'Shard Storm', range: 5, dice: [3, 8, 3], aoe: 1, status: 'bleed', turns: [2, 2] },
   m3: { name: 'Prism Beam', range: 6, dice: [3, 10, 2], status: 'blur', turns: [2, 2] }, m4: { name: 'Fifteen Worlds Crash', range: 4, dice: [3, 8, 3], aoe: 1, status: 'stun', chance: 0.3, turns: [1, 1] },
@@ -693,8 +706,10 @@ CRYSTAL_WORLDS.forEach((w, i) => MAPS.push({ key: w.key, type: 'dragon', name: w
   { name: w.area, tribes: [w.key], start: 2, kills: 3 + Math.floor(i / 5), every: 2, exit: [13, 4], exitIcon: '✨' },
   { name: `Mini-Boss: ${S2_MINI[w.key].name.toUpperCase()}`, boss: S2_MINI[w.key].name, bossTribe: w.key + 'M', miniBoss: i + 1, tribes: [w.key], start: 1, every: 3 },
   { name: `Shard Guardian: ${w.guard.name.toUpperCase()}`, boss: w.guard.name, bossTribe: w.key + 'G', shard: i + 1, tribes: [w.key], start: 1, every: 3 },
+  ...(GEN_FIGHTS[w.key] ? [{ name: `AMBUSH! ${CRYSTAL_GENERALS[GEN_FIGHTS[w.key]].name.toUpperCase()}`, boss: CRYSTAL_GENERALS[GEN_FIGHTS[w.key]].name, bossTribe: 'gen' + GEN_FIGHTS[w.key], genBoss: GEN_FIGHTS[w.key], tribes: [w.key], start: 1, every: 3 }] : []),
   ...(VEX_FIGHTS[w.key] ? [{ name: `AMBUSH! DR. VEX in ${VEX_BOSSES[VEX_FIGHTS[w.key]].name.toUpperCase()}`, boss: VEX_BOSSES[VEX_FIGHTS[w.key]].name, bossTribe: 'vex' + VEX_FIGHTS[w.key], vexBoss: VEX_FIGHTS[w.key], tribes: [w.key], start: 1, every: 3 }] : []) ] }));
 MAPS.push({ key: 'crystalcore', type: 'dragon', name: 'The Crystal Core', tribe: 'gemcave', icon: '💠', epilogue: true, story2: true, stages: [
+  { name: 'The Crystal Gate: ALL 5 CRYSTAL GENERALS', allGenerals: true },
   { name: 'The Crystal Core: CRYSTAL VEX', boss: 'CRYSTAL VEX', bossTribe: 'crystalvex', crystalBoss: true } ] });
 CW.crystalcore = { key: 'crystalcore', i: 15, look: 'core', sky: ['#05101f', '#1a0f3a'], floor: ['#2a3f5f', '#243756'], line: '#7df9ff', deco: ['💠', '💎', '🔷'] };
 const S2_START = MAPS.findIndex(m => m.story2), TOTAL_SHARDS = CRYSTAL_WORLDS.length;
