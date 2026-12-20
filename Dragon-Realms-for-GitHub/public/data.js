@@ -530,6 +530,35 @@ const CRYSTAL_WORLDS = [
     deco: ['🏺', '⚱️', '🪲', '🕯️'], music: { bpm: 100, root: 62, scale: 'phrygdom', lead: 'brass', pad: 'choir', groove: 'tribal', name: 'Sands of the Pharaoh', toms: 'x..x..x...x..x..' },
     talk: [['narrator', 'scared', 'Torches flicker on walls covered in old pictures. Somewhere in the dark, something is moving…'], ['ember', 'normal', 'An ancient tomb! Pharaoh Ankhara hid the Tomb Shard in her golden coffin. Watch out for traps!']] }],
 ].forEach(([after, w]) => CRYSTAL_WORLDS.splice(CRYSTAL_WORLDS.findIndex(x => x.key === after) + 1, 0, w));
+// ⚔️ Story 2 mini-bosses: every world has one before its Shard Guardian
+const S2_MINI = {
+  heaven: { name: 'Sir Halo, the Golden Knight', body: '#ffe9a8', wing: '#fff8e0', moves: ['Holy Lance', 'Halo Toss', 'Feather Storm'], st: ['blur', 'stun'] },
+  candy: { name: 'Captain Lollipop', body: '#ff6fb5', wing: '#7ee0ff', moves: ['Lolly Smack', 'Caramel Glue', 'Sour Spray'], st: ['slow', 'poison'] },
+  mushroom: { name: 'Toadstool Tom', body: '#d9483b', wing: '#fff0d8', moves: ['Cap Bonk', 'Sleepy Spores', 'Glow Burst'], st: ['slow', 'blur'] },
+  tiny: { name: 'Sergeant Stag Beetle', body: '#3a2a1a', wing: '#8a6a3a', moves: ['Pincer Crunch', 'Dirt Toss', 'Beetle Charge'], st: ['blur', 'stun'] },
+  dino: { name: 'Tri-Horn the Stampeder', body: '#6b8f3a', wing: '#c9a46b', moves: ['Horn Ram', 'Stampede', 'Tail Club'], st: ['stun', 'bleed'] },
+  blocky: { name: 'The Creeping Cube', body: '#4caf50', wing: '#2e7d32', moves: ['Block Punch', 'Cube Boom', 'Pixel Trap'], st: ['stun', 'root'] },
+  paint: { name: 'Smudge the Eraser', body: '#ff9eb5', wing: '#ffffff', moves: ['Rub Out', 'Ink Splash', 'Scribble Storm'], st: ['blur', 'slow'] },
+  mirror: { name: 'Reflecto the Copycat', body: '#cfe8ff', wing: '#a0c4ff', moves: ['Glass Claw', 'Copy Beam', 'Shatter Burst'], st: ['hexed', 'bleed'] },
+  robot: { name: 'Drill-Bot 3000', body: '#9aa5b1', wing: '#ffb300', moves: ['Drill Punch', 'Oil Spill', 'Rocket Fist'], st: ['slow', 'stun'] },
+  circus: { name: 'Bobo the Juggling Clown', body: '#ff3b3b', wing: '#ffe14a', moves: ['Pie Throw', 'Juggling Pins', 'Honk Horn'], st: ['blur', 'stun'] },
+  ghost: { name: 'Sir Boo the Headless', body: '#cdd9e5', wing: '#7d8fa3', moves: ['Ghost Sword', 'Spooky Wail', 'Chain Rattle'], st: ['hexed', 'slow'] },
+  storm: { name: 'Gusty the Wind Wyrm', body: '#8fb8de', wing: '#e0f0ff', moves: ['Wind Bite', 'Tornado Spin', 'Hail Shower'], st: ['slow', 'freeze'] },
+  slime: { name: 'Gloop and Glop', body: '#7dff6b', wing: '#3ccf2a', moves: ['Slime Slap', 'Sticky Goo', 'Split Splash'], st: ['slow', 'poison'] },
+  gemcave: { name: 'Quartz the Rock Golem', body: '#b39ddb', wing: '#e1d5ff', moves: ['Boulder Fist', 'Crystal Spikes', 'Cave Rumble'], st: ['bleed', 'stun'] },
+  clock: { name: 'Cuckoo the Wind-Up Knight', body: '#c8a24a', wing: '#7a5a20', moves: ['Gear Slash', 'Cuckoo Call', 'Spring Bounce'], st: ['slow', 'stun'] },
+  tomb: { name: 'Scarab the Tomb Guard', body: '#2f6f6f', wing: '#d4af37', moves: ['Scarab Swarm', 'Sand Curse', 'Spear Jab'], st: ['hexed', 'bleed'] },
+  dream: { name: 'The Sandman', body: '#d8c58a', wing: '#6a5acd', moves: ['Sleepy Dust', 'Pillow Smash', 'Bad Dream'], st: ['slow', 'hexed'] },
+  moon: { name: 'Commander Crater', body: '#bfc3c9', wing: '#5b6270', moves: ['Moon Rock', 'Low-Gravity Slam', 'Star Laser'], st: ['stun', 'blur'] },
+  underworld: { name: 'Cerberus the Three-Headed', body: '#5a1010', wing: '#ff5a1f', moves: ['Triple Bite', 'Fire Howl', 'Lava Stomp'], st: ['burn', 'bleed'] },
+  theend: { name: 'The Void Watcher', body: '#1a0f2e', wing: '#b06bff', moves: ['Void Gaze', 'Nothing Beam', 'Dark Teleport'], st: ['hexed', 'blur'] },
+};
+// 🦾 Dr. Vex attacks three times on the way, each time in a stronger machine
+const VEX_FIGHTS = { dino: 1, circus: 2, clock: 3 };
+const VEX_BOSSES = [null,
+  { name: 'VEX-MECH Mk I', body: '#8a96a3', belly: '#c0c8d0', wing: '#5a6570', fx: 'fire', style: 'shimmer', moves: ['Steel Claw', 'Rocket Barrage', 'Net Launcher', 'Flamethrower'], st: ['root', 'burn'] },
+  { name: 'VEX-MECH Mk II: The Crystal Hydra', body: '#4fc3f7', belly: '#e0f7ff', wing: '#7e57c2', fx: 'ice', style: 'shimmer', moves: ['Hydra Bite', 'Shard Cannon', 'Freeze Ray', 'Triple Laser'], st: ['freeze', 'bleed'] },
+  { name: 'SHADOW VEX, the Dark Crystal Dragon', body: '#2a1a4a', belly: '#7df9ff', wing: '#000000', fx: 'ice', style: 'shimmer', moves: ['Shadow Claws', 'Dark Prism', 'Mind Crystal', 'Shadow Quake'], st: ['hexed', 'stun'] }];
 const CW = {}; CRYSTAL_WORLDS.forEach((w, i) => { w.i = i; CW[w.key] = w; });
 CRYSTAL_WORLDS.forEach((w, i0) => { // make each world's dragon tribe and its Shard Guardian
   const i = Math.round(i0 * 14 / (CRYSTAL_WORLDS.length - 1)); // difficulty grows from world 1 to the last world
@@ -541,7 +570,17 @@ CRYSTAL_WORLDS.forEach((w, i0) => { // make each world's dragon tribe and its Sh
     moves: ['m1', 'm2', 'm3', 'm4'], m1: { name: G.moves[0], range: 1, dice: d(2, 8, 2) }, m2: { name: G.moves[1], range: 4, dice: d(2, 6, 1), status: G.st[0], turns: [1, 2], chance: 0.5, aoe: 1 },
     m3: { name: G.moves[2], range: 5, dice: d(2, 6, 1), status: G.st[1], turns: [1, 2], chance: 0.4 }, m4: { name: G.moves[3], range: 3, dice: d(2, 8, 1), aoe: 1 },
     a1: { name: G.moves[0], range: 1, dice: d(2, 8, 2) }, a2: { name: G.moves[1], range: 4, dice: d(2, 6, 1), status: G.st[0], aoe: 1 }, desc: `The Shard Guardian of ${w.name}. It holds the ${w.shard}!` };
+  const Mb = S2_MINI[w.key], dm = (a, b, c) => [a, b + Math.floor(i / 3), c + Math.floor(i / 5)];
+  if (Mb) TRIBES[w.key + 'M'] = { name: Mb.name, el: T.el, body: Mb.body, belly: T.belly, wing: Mb.wing, fx: T.fx, style: T.style, move: 4, ac: 13 + Math.floor(i / 3), fly: true, special: true,
+    moves: ['m1', 'm2', 'm3'], m1: { name: Mb.moves[0], range: 1, dice: dm(2, 6, 2) }, m2: { name: Mb.moves[1], range: 4, dice: dm(2, 6, 1), status: Mb.st[0], turns: [1, 2], chance: 0.45 },
+    m3: { name: Mb.moves[2], range: 3, dice: dm(2, 6, 1), status: Mb.st[1], turns: [1, 1], chance: 0.35, aoe: 1 },
+    a1: { name: Mb.moves[0], range: 1, dice: dm(2, 6, 2) }, a2: { name: Mb.moves[1], range: 4, dice: dm(2, 6, 1), status: Mb.st[0] }, desc: `The mini-boss of ${w.name}. It guards the way to ${w.guard.name}.` };
 });
+VEX_BOSSES.forEach((V, k) => { if (!V) return; const d = (a, b, c) => [a, b + k * 2, c + k * 2];
+  TRIBES['vex' + k] = { name: V.name, el: 'Crystal', body: V.body, belly: V.belly, wing: V.wing, fx: V.fx, style: V.style, move: 4, ac: 15 + k, fly: true, special: true, blink: k === 3,
+    moves: ['m1', 'm2', 'm3', 'm4'], m1: { name: V.moves[0], range: 1, dice: d(3, 8, 2) }, m2: { name: V.moves[1], range: 5, dice: d(2, 8, 2), aoe: 1 },
+    m3: { name: V.moves[2], range: 4, dice: d(2, 6, 2), status: V.st[0], turns: [1, 2], chance: 0.45 }, m4: { name: V.moves[3], range: 3, dice: d(3, 8, 2), status: V.st[1], turns: [1, 2], chance: 0.35, aoe: 1 },
+    a1: { name: V.moves[0], range: 1, dice: d(3, 8, 2) }, a2: { name: V.moves[1], range: 5, aoe: 1, dice: d(2, 8, 2) }, desc: 'Dr. Vex in one of his crystal battle machines!' }; });
 TRIBES.crystalvex = { name: 'CRYSTAL VEX', el: 'Crystal', body: '#7df9ff', belly: '#ffffff', wing: '#b06bff', fx: 'ice', style: 'shimmer', move: 4, ac: 17, fly: true, special: true, blink: true,
   moves: ['m1', 'm2', 'm3', 'm4', 'm5'], m1: { name: 'Crystal Claws', range: 1, dice: [4, 10, 4] }, m2: { name: 'Shard Storm', range: 5, dice: [3, 8, 3], aoe: 1, status: 'bleed', turns: [2, 2] },
   m3: { name: 'Prism Beam', range: 6, dice: [3, 10, 2], status: 'blur', turns: [2, 2] }, m4: { name: 'Fifteen Worlds Crash', range: 4, dice: [3, 8, 3], aoe: 1, status: 'stun', chance: 0.3, turns: [1, 1] },
@@ -616,10 +655,12 @@ const MAPS = [
   { key: 'skytemple', type: 'dragon', name: 'The Sky Temple', tribe: 'sky', icon: '🏛️', epilogue: true, stages: [
     { name: "The Gods' Trial: ORIGIN, THE FIRST DRAGON", boss: 'ORIGIN', bossTribe: 'origin', godBoss: true } ] },
 ];
-// 💎 Story 2 maps: each world has a fight stage and a Shard Guardian, then the Crystal Core
+// 💎 Story 2 maps: each world has a fight stage, a mini-boss and a Shard Guardian (and 3 Dr. Vex ambushes), then the Crystal Core
 CRYSTAL_WORLDS.forEach((w, i) => MAPS.push({ key: w.key, type: 'dragon', name: w.name, tribe: w.key, icon: w.icon, epilogue: true, story2: true, stages: [
   { name: w.area, tribes: [w.key], start: 2, kills: 3 + Math.floor(i / 5), every: 2, exit: [13, 4], exitIcon: '✨' },
-  { name: `Shard Guardian: ${w.guard.name.toUpperCase()}`, boss: w.guard.name, bossTribe: w.key + 'G', shard: i + 1, tribes: [w.key], start: 1, every: 3 } ] }));
+  { name: `Mini-Boss: ${S2_MINI[w.key].name.toUpperCase()}`, boss: S2_MINI[w.key].name, bossTribe: w.key + 'M', miniBoss: i + 1, tribes: [w.key], start: 1, every: 3 },
+  { name: `Shard Guardian: ${w.guard.name.toUpperCase()}`, boss: w.guard.name, bossTribe: w.key + 'G', shard: i + 1, tribes: [w.key], start: 1, every: 3 },
+  ...(VEX_FIGHTS[w.key] ? [{ name: `AMBUSH! DR. VEX in ${VEX_BOSSES[VEX_FIGHTS[w.key]].name.toUpperCase()}`, boss: VEX_BOSSES[VEX_FIGHTS[w.key]].name, bossTribe: 'vex' + VEX_FIGHTS[w.key], vexBoss: VEX_FIGHTS[w.key], tribes: [w.key], start: 1, every: 3 }] : []) ] }));
 MAPS.push({ key: 'crystalcore', type: 'dragon', name: 'The Crystal Core', tribe: 'gemcave', icon: '💠', epilogue: true, story2: true, stages: [
   { name: 'The Crystal Core: CRYSTAL VEX', boss: 'CRYSTAL VEX', bossTribe: 'crystalvex', crystalBoss: true } ] });
 CW.crystalcore = { key: 'crystalcore', i: 15, look: 'core', sky: ['#05101f', '#1a0f3a'], floor: ['#2a3f5f', '#243756'], line: '#7df9ff', deco: ['💠', '💎', '🔷'] };

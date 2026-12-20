@@ -648,6 +648,12 @@ class Engine {
       this.log(`💎 ${st.boss} holds the ${CW[M.key].shard}! Defeat it to take the shard back. (${s.shards || 0}/${TOTAL_SHARDS} shards)`);
       this.fx({ kind: 'banner', text: `💎 ${st.boss}`, sub: `Guardian of the ${CW[M.key].shard}` });
     }
+    if (st.miniBoss) { // ⚔️ a world's mini-boss
+      const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 60 + st.miniBoss * 4 + (n - 1) * 30; d.pow = 3 + Math.floor(st.miniBoss / 3); d.summoned = true; }
+    }
+    if (st.vexBoss) { // 🦾 Dr. Vex ambush
+      const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 130 + st.vexBoss * 60 + (n - 1) * 60; d.pow = 6 + st.vexBoss * 2; d.ac = 15 + st.vexBoss; d.summoned = true; }
+    }
     if (st.crystalBoss) {
       const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 700 + (n - 1) * 220; d.fixedHp = true; d.pow = 12; d.ac = 17; d.summoned = true; }
       this.log('💠 Dr. Vex grabs the Star Crystal and FUSES with it… he turns into CRYSTAL VEX, a giant crystal dragon!');
@@ -690,6 +696,8 @@ class Engine {
       else if (st.seaBoss) this.log('🐍 THE LEVIATHAN uncoils from the trench, Prince Riptide trapped behind it! Watch your air 🫧!');
       else if (st.humanBoss) this.log('🎩 PROFESSOR GRIMSBY, leader of the Dragon Hunters, blocks the control room! Beat him to open every cage!');
       else if (st.crystalBoss) this.log('💠 CRYSTAL VEX blocks the Crystal Core! Beat him to put the Star Crystal back together!');
+      else if (st.miniBoss) this.log(`⚔️ ${st.boss}, the mini-boss of ${CW[M.key].name}, blocks the way! Beat it to reach the Shard Guardian!`);
+      else if (st.vexBoss) this.log(`🦾 DR. VEX jumps out in ${st.boss}! "Give me those shards!" Beat his machine to keep them safe!`);
       else if (st.shard) this.log(`💎 ${TRIBES[st.bossTribe].name} holds the ${CRYSTAL_WORLDS[st.shard - 1].shard}! Beat it to win the shard back!`);
       else if (st.boss) this.log(`⏳ The ${st.boss} guards the Time Vault. Defeat it to open the time portal!`);
       else if (st.allQueens) this.log('👑👑👑 ALL THE QUEENS land in front of you at once! This is the LAST STAND!');
@@ -698,8 +706,8 @@ class Engine {
     }
     const chief = s.enemies.find(e => e.chief);
     if (!s.arena) this.storyTalk(M.key + ':' + s.stage);
-    this.fx({ kind: 'banner', text: st.allQueens ? '👑 ALL THE QUEENS 👑' : chief ? (chief.queen ? '👑 ' : st.final ? '🐚 ' : st.darkBoss ? '🌑 ' : st.warden ? '🌋 ' : st.seaBoss ? '🐍 ' : st.humanBoss ? '🎩 ' : st.godBoss ? '☀️ ' : st.crystalBoss ? '💠 ' : st.shard ? '💎 ' : '⏳ ') + chief.name : st.name,
-      sub: chief ? (chief.queen ? 'Defeat the Queen to make peace!' : st.final ? 'The arena champion!' : st.darkBoss ? 'The most powerful NightWing EVER!' : st.warden ? 'The Warden of the Volcano Prison!' : st.seaBoss ? 'The monster of the deep!' : st.humanBoss ? 'Leader of the Dragon Hunters!' : st.godBoss ? 'The First Dragon — the gods\' final test!' : st.rush ? 'Boss Rush!' : st.crystalBoss ? 'Win back the Star Crystal!' : st.shard ? `Shard Guardian — win the ${CRYSTAL_WORLDS[st.shard - 1].shard}!` : 'Defeat it to open the time portal!') : st.prisoner ? 'A chained prisoner is forced to fight you!' : M.name });
+    this.fx({ kind: 'banner', text: st.allQueens ? '👑 ALL THE QUEENS 👑' : chief ? (chief.queen ? '👑 ' : st.final ? '🐚 ' : st.darkBoss ? '🌑 ' : st.warden ? '🌋 ' : st.seaBoss ? '🐍 ' : st.humanBoss ? '🎩 ' : st.godBoss ? '☀️ ' : st.crystalBoss ? '💠 ' : st.shard ? '💎 ' : st.miniBoss ? '⚔️ ' : st.vexBoss ? '🦾 ' : '⏳ ') + chief.name : st.name,
+      sub: chief ? (chief.queen ? 'Defeat the Queen to make peace!' : st.final ? 'The arena champion!' : st.darkBoss ? 'The most powerful NightWing EVER!' : st.warden ? 'The Warden of the Volcano Prison!' : st.seaBoss ? 'The monster of the deep!' : st.humanBoss ? 'Leader of the Dragon Hunters!' : st.godBoss ? 'The First Dragon — the gods\' final test!' : st.rush ? 'Boss Rush!' : st.crystalBoss ? 'Win back the Star Crystal!' : st.shard ? `Shard Guardian — win the ${CRYSTAL_WORLDS[st.shard - 1].shard}!` : st.miniBoss ? 'Mini-boss — beat it to reach the Shard Guardian!' : st.vexBoss ? `Dr. Vex attacks! (${st.vexBoss}/3)` : 'Defeat it to open the time portal!') : st.prisoner ? 'A chained prisoner is forced to fight you!' : M.name });
     this.startRound();
   }
   buildVillage() {
@@ -903,6 +911,16 @@ class Engine {
       this.fx({ kind: 'banner', text: `💎 ${w.shard}!`, sub: `Shards: ${s.shards} / ${TOTAL_SHARDS}` });
       s.players.forEach(p => { if (!p.companion) p.gold = (p.gold || 0) + 60 + st.shard * 10; }); this.log(`💰 Everyone gets ${60 + st.shard * 10} gold!`);
     }
+    if (st.miniBoss && !s.rush) {
+      const g = 25 + st.miniBoss * 4; s.players.forEach(p => { if (!p.companion) p.gold = (p.gold || 0) + g; });
+      this.log(`⚔️ ${st.boss} is beaten! 💰 Everyone gets ${g} gold. The Shard Guardian is next…`);
+      this.fx({ kind: 'banner', text: `⚔️ ${st.boss} defeated!`, sub: 'Next: the Shard Guardian!' });
+    }
+    if (st.vexBoss && !s.rush) {
+      const g = 100 * st.vexBoss; s.players.forEach(p => { if (!p.companion) p.gold = (p.gold || 0) + g; });
+      this.log(`🦾💥 ${st.boss} explodes into sparks! Dr. Vex escapes through a portal: "${st.vexBoss < 3 ? 'I\'ll be BACK with a bigger machine!' : 'Fine! I\'ll wait for you at the Crystal Core…'}" 💰 Everyone gets ${g} gold!`);
+      this.fx({ kind: 'banner', text: `🦾 ${st.boss} destroyed!`, sub: st.vexBoss < 3 ? 'Dr. Vex got away… for now' : 'Dr. Vex runs to the Crystal Core!' }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id });
+    }
     if (st.crystalBoss && !s.rush) { this.addTrophy('crystal'); this.storyTalk('crystalcore:after'); }
     if (st.allQueens) {
       this.log('👑💥 You defeated ALL THE QUEENS at once! The dragons bow down. The war between dragons and humans is OVER!');
@@ -957,7 +975,7 @@ class Engine {
     } else if (st.bed) {
       this.log(`😴 Everyone sleeps. Day ${s.day} survived!`);
       this.fx({ kind: 'banner', text: `😴 Day ${s.day} survived!`, sub: s.day >= SCHOOL_DAYS ? 'That was the last day!' : 'Sleep well…' });
-    } else this.fx({ kind: 'banner', text: s.arena ? 'Victory!' : 'Onward!', sub: s.stageName + ' cleared' });
+    } else if (!st.miniBoss && !st.vexBoss && !st.shard) this.fx({ kind: 'banner', text: s.arena ? 'Victory!' : 'Onward!', sub: s.stageName + ' cleared' });
     if (s.enemies.some(e => e.alive && e.hostile) && !s.arena) this.log('🏃 The enemies left behind give up the chase.');
     this.log(`🏆 ${s.stageName} complete!`);
     this.changed();
@@ -1002,7 +1020,7 @@ class Engine {
     if (s.story2 && s.map >= MAPS.length) { // 💎 the end of Story 2
       s.map = MAPS.length - 1; s.stage = 0;
       this.fx({ kind: 'cutscene', id: 'crystalend' }); this.fx({ kind: 'cutscene', id: 'credits' });
-      return this.win('🏆💠 You beat STORY 2! All ${TOTAL_SHARDS} shards are home, the Star Crystal is whole again, and all ${TOTAL_SHARDS} worlds are saved!');
+      return this.win(`🏆💠 You beat STORY 2! All ${TOTAL_SHARDS} shards are home, the Star Crystal is whole again, and all ${TOTAL_SHARDS} worlds are saved!`);
     }
     if (!s.story2 && (s.map >= MAPS.length || MAPS[s.map].story2)) {
       s.map = S2_START - 1; s.stage = MAPS[s.map].stages.length - 1; this.restoreGear(); this.returnGear();

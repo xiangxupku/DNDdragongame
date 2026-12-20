@@ -186,7 +186,7 @@ TALKS['crystal:0'] = { bg: 'lab', lines: [
 TALKS['crystalcore:0'] = { bg: 'cave', lines: [
   ['narrator', 'happy', 'The 20 shards fly together and click into place. The Star Crystal is WHOLE again!'],
   ['vex', 'happy', 'Thank you SO much for collecting them all for me, little hero.'],
-  ['hero', 'scared', 'Dr. Vex?! Where did YOU come from?!'],
+  ['hero', 'scared', 'Dr. Vex?! AGAIN?! We smashed all three of your machines!'],
   ['vex', 'angry', 'Now the crystal is MINE! Watch me become the most powerful dragon of all!'],
   ['ember', 'angry', 'He fused with the crystal! This is it — the final battle of Story 2!']] };
 TALKS['crystalcore:after'] = { bg: 'sunset', lines: [
@@ -196,6 +196,11 @@ TALKS['crystalcore:after'] = { bg: 'sunset', lines: [
   ['ember', 'happy', 'All 20 worlds are healing! Heaven, the Candy Kingdom, the Circus, the Moon, even The End… everyone is safe!'],
   ['ember', 'happy', 'You did it AGAIN, hero. You are the greatest hero of every world!']] };
 CRYSTAL_WORLDS.forEach(w => { TALKS[w.key + ':0'] = { bg: w.talkBg, lines: w.talk }; });
+const VEX_TALK = [null,
+  [['narrator', 'scared', 'CLANK… CLANK… CLANK. A giant metal dragon stomps out of the jungle!'], ['vex', 'angry', 'Surprise! It\'s me, Dr. Vex! Hand over those shards, or my VEX-MECH will squash you!'], ['ember', 'angry', 'He survived the explosion?! Smash that robot!']],
+  [['vex', 'happy', 'Ladies and gentlemen… the main event! My new VEX-MECH Mk II: THE CRYSTAL HYDRA!'], ['hero', 'scared', 'It has THREE heads now?!'], ['ember', 'normal', 'Three heads, three times the smashing. Let\'s go!']],
+  [['narrator', 'scared', 'The clocks all stop. Everything goes dark…'], ['vex', 'angry', 'I used my stolen shard power to become SHADOW VEX! This time, you lose!'], ['ember', 'scared', 'He\'s using a little bit of the crystal\'s power… be careful, hero!'], ['hero', 'angry', 'Not a chance. Those shards belong to the worlds!']]];
+Object.keys(VEX_FIGHTS).forEach(k => { const M = MAPS.find(m => m.key === k); const si = M.stages.findIndex(x => x.vexBoss); TALKS[k + ':' + si] = { bg: CW[k].talkBg, lines: VEX_TALK[VEX_FIGHTS[k]] }; });
 const CHAPTER_TEXT = {
   ship: 'You woke up on a dragon ship in a storm. Ember, a tiny spirit dragon, became your guide. You beat the SeaWing Queen and made peace.',
   pond: 'The ship crashed into a muddy swamp. The MudWing Queen tested your honor — and agreed to peace.',
