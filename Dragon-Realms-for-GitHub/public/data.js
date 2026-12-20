@@ -423,7 +423,7 @@ const ARENA_TRIBES = Object.keys(TRIBES).filter(k => !TRIBES[k].special);
 // Each dragon map has ONE home tribe: dragons only appear where they come from.
 // start = enemies at the start, kills = defeats needed before the exit opens,
 // every = a new enemy appears every N rounds (anywhere), exit = tile you must walk to.
-// ================= 💎 STORY 2: THE SHATTERED CRYSTAL — 20 worlds, 20 shards =================
+// ================= 💎 STORY 2: THE SHATTERED CRYSTAL — 25 worlds, 25 shards =================
 // look = how the world is drawn · sky = background colors · floor = 2 floor colors · deco = things standing in the world
 const CRYSTAL_WORLDS = [
   { key: 'heaven', name: 'Heaven', icon: '😇', look: 'heaven', sky: ['#bfe6ff', '#fff4d6'], floor: ['#fffdf2', '#f4ecd0'], line: '#e8c55a', talkBg: 'sunset', area: 'The Golden Gates', shard: 'Shard of Light',
@@ -530,8 +530,41 @@ const CRYSTAL_WORLDS = [
     deco: ['🏺', '⚱️', '🪲', '🕯️'], music: { bpm: 100, root: 62, scale: 'phrygdom', lead: 'brass', pad: 'choir', groove: 'tribal', name: 'Sands of the Pharaoh', toms: 'x..x..x...x..x..' },
     talk: [['narrator', 'scared', 'Torches flicker on walls covered in old pictures. Somewhere in the dark, something is moving…'], ['ember', 'normal', 'An ancient tomb! Pharaoh Ankhara hid the Tomb Shard in her golden coffin. Watch out for traps!']] }],
 ].forEach(([after, w]) => CRYSTAL_WORLDS.splice(CRYSTAL_WORLDS.findIndex(x => x.key === after) + 1, 0, w));
+// 🌍 v4.3: 5 more unique worlds (now 25 worlds, 25 shards)
+[
+  ['candy', { key: 'toy', name: 'The Toy Box', icon: '🧸', look: 'toy', sky: ['#ffd6e7', '#d6f0ff'], floor: ['#f7f1e3', '#efe7d6'], line: '#e84118', talkBg: 'village', area: 'The Building-Block Floor', shard: 'Toy Shard',
+    tribe: { name: 'WindUpWing', el: 'Toy', body: '#e84118', belly: '#fbc531', wing: '#0097e6', fx: 'fire', style: 'wobble', a1: 'Wind-Up Bite', a2: ['Bouncy Ball', 'stun'], desc: 'Wind-up toy dragons with keys on their backs. CLICK-CLICK-CLICK!' },
+    guard: { name: 'General Teddy, the Giant Bear', body: '#a0522d', wing: '#deb887', moves: ['Stuffing Punch', 'Button Barrage', 'Big Bear Hug', 'Toy Soldier March'], st: ['stun', 'slow'] },
+    deco: ['🧸', '🪀', '🧩', '🪁'], music: { bpm: 126, root: 67, scale: 'major', lead: 'bell', pad: 'triangle', groove: 'march', name: 'March of the Toys', arp: true },
+    talk: [['narrator', 'happy', 'You are tiny again… inside a GIANT toy box! Building blocks as big as houses tower over you.'], ['hero', 'scared', 'That teddy bear just BLINKED at me!'], ['ember', 'angry', 'The Toy Shard brought all the toys to life. General Teddy wants to be king of the whole toy box!']] }],
+  ['paint', { key: 'pirate', name: 'Pirate Island', icon: '🏴‍☠️', look: 'pirate', sky: ['#4fc3f7', '#fff3c4'], floor: ['#f1d18a', '#e8c67c'], line: '#8d6e63', talkBg: 'desert', area: 'Skull Rock Beach', shard: 'Treasure Shard',
+    tribe: { name: 'BuccaneerWing', el: 'Pirate', body: '#2c3e50', belly: '#ecf0f1', wing: '#c0392b', fx: 'water', style: 'sway', a1: 'Cutlass Claw', a2: ['Cannon Shot', 'stun'], desc: 'Pirate dragons with eye patches and gold earrings. Arrr!' },
+    guard: { name: 'Captain Blackscale', body: '#1e272e', wing: '#8e44ad', moves: ['Hook Slash', 'Broadside Blast', 'Walk the Plank', 'Kraken Call'], st: ['bleed', 'slow'] },
+    deco: ['🏴‍☠️', '🦜', '💰', '🌴'], music: { bpm: 132, root: 57, scale: 'minor', lead: 'square', pad: 'sawtooth', groove: 'skip', name: 'Yo-Ho Dragons', arp: true },
+    talk: [['narrator', 'normal', 'Palm trees, golden sand, and a pirate ship with a dragon skull on the front…'], ['ember', 'happy', 'Arrr! Captain Blackscale buried the Treasure Shard on this island. X marks the spot!'], ['hero', 'normal', 'Then let\'s go find that X.']] }],
+  ['circus', { key: 'music', name: 'The Music World', icon: '🎸', look: 'music', sky: ['#1b1036', '#3d1e6d'], floor: ['#f5f5f5', '#ebebeb'], line: '#111111', talkBg: 'arena', area: 'The Piano Road', shard: 'Song Shard',
+    tribe: { name: 'RockWing', el: 'Sound', body: '#6c5ce7', belly: '#fd79a8', wing: '#00cec9', fx: 'ice', style: 'rainbow', a1: 'Drum Smash', a2: ['Sound Blast', 'blur'], desc: 'Rock star dragons. Their roars are SO loud!' },
+    guard: { name: 'DJ Thunderbeat', body: '#2d3436', wing: '#fdcb6e', moves: ['Bass Drop', 'Speaker Stack', 'Scratch Attack', 'Encore Explosion'], st: ['stun', 'blur'] },
+    deco: ['🎸', '🥁', '🎹', '🎺'], music: { bpm: 140, root: 52, scale: 'dorian', lead: 'square', pad: 'sawtooth', groove: 'rock', name: 'Battle of the Bands' },
+    talk: [['narrator', 'happy', 'Every step you take plays a note! The ground is one giant piano.'], ['hero', 'happy', 'Do-re-mi… this is AWESOME!'], ['ember', 'scared', 'DJ Thunderbeat turned the Song Shard up SO loud that it is cracking the sky! Turn him DOWN!']] }],
+  ['ghost', { key: 'library', name: 'The Endless Library', icon: '📚', look: 'library', sky: ['#2b1a10', '#4a2f1c'], floor: ['#8b5a2b', '#80522a'], line: '#3e2512', talkBg: 'tower', area: 'The Maze of Shelves', shard: 'Story Shard',
+    tribe: { name: 'PageWing', el: 'Paper', body: '#fdf6e3', belly: '#e6d8b8', wing: '#c0a878', fx: 'leaf', style: 'flutter', a1: 'Paper Cut', a2: ['Word Storm', 'hexed'], desc: 'Dragons made of folded book pages. They hiss in big words.' },
+    guard: { name: 'The Bookworm King', body: '#556b2f', wing: '#8b0000', moves: ['Chomp Chapter', 'Ink Tide', 'Spell of Sleep', 'The Last Page'], st: ['hexed', 'slow'] },
+    deco: ['📚', '📖', '🕯️', '📜'], music: { bpm: 88, root: 60, scale: 'harm', lead: 'triangle', pad: 'choir', groove: 'soft', name: 'Whispering Pages' },
+    talk: [['narrator', 'normal', 'Shelves taller than mountains. Books float through the air, flapping like birds.'], ['ember', 'happy', 'Every story ever written is here! The Story Shard is hidden inside one of them.'], ['hero', 'scared', 'Uh… which one? There are a BILLION books!'], ['ember', 'angry', 'Ask the Bookworm King. He ate the index.']] }],
+  ['moon', { key: 'alien', name: 'The Alien Planet', icon: '👽', look: 'alien', sky: ['#0b2b26', '#3a0f4a'], floor: ['#5f27cd', '#5722c0'], line: '#10ac84', talkBg: 'night', area: 'The Crater Fields', shard: 'Star Shard',
+    tribe: { name: 'ZorgWing', el: 'Alien', body: '#10ac84', belly: '#c8f7c5', wing: '#ff9ff3', fx: 'acid', style: 'hover', a1: 'Tentacle Whip', a2: ['Ray Gun', 'blur'], desc: 'Three-eyed alien dragons from a faraway planet. Bleep bloop!' },
+    guard: { name: 'Emperor Zorg the Mothership', body: '#576574', wing: '#00d2d3', moves: ['Tractor Beam', 'UFO Swarm', 'Probe Zap', 'Planet Cracker'], st: ['stun', 'hexed'] },
+    deco: ['👽', '🛸', '🪐', '🌵'], music: { bpm: 112, root: 50, scale: 'lydian', lead: 'sine', pad: 'square', groove: 'epic', name: 'Signals from Zorg', wobble: true },
+    talk: [['narrator', 'scared', 'Purple ground, green sky, and two suns. A flying saucer zooms over your head!'], ['hero', 'scared', 'Are those… ALIENS?!'], ['ember', 'normal', 'Alien DRAGONS. Emperor Zorg wants the Star Shard to power his giant mothership!']] }],
+].forEach(([after, w]) => CRYSTAL_WORLDS.splice(CRYSTAL_WORLDS.findIndex(x => x.key === after) + 1, 0, w));
 // ⚔️ Story 2 mini-bosses: every world has one before its Shard Guardian
 const S2_MINI = {
+  toy: { name: 'Jack-in-the-Box', body: '#f1c40f', wing: '#e74c3c', moves: ['Spring Punch', 'Pop Goes!', 'Crank Spin'], st: ['stun', 'blur'] },
+  pirate: { name: 'Polly the Parrot Dragon', body: '#27ae60', wing: '#e74c3c', moves: ['Beak Peck', 'Squawk Storm', 'Feather Dive'], st: ['blur', 'bleed'] },
+  music: { name: 'Big Drum Bruno', body: '#d35400', wing: '#f39c12', moves: ['Drum Roll', 'Cymbal Crash', 'Beat Drop'], st: ['stun', 'slow'] },
+  library: { name: 'The Living Dictionary', body: '#7f5539', wing: '#ddb892', moves: ['Heavy Book Slam', 'Big Word Blast', 'Bookmark Trap'], st: ['hexed', 'root'] },
+  alien: { name: 'Blorp the Space Blob', body: '#a3cb38', wing: '#9980fa', moves: ['Goo Laser', 'Anti-Gravity', 'Blorp Bounce'], st: ['slow', 'stun'] },
   heaven: { name: 'Sir Halo, the Golden Knight', body: '#ffe9a8', wing: '#fff8e0', moves: ['Holy Lance', 'Halo Toss', 'Feather Storm'], st: ['blur', 'stun'] },
   candy: { name: 'Captain Lollipop', body: '#ff6fb5', wing: '#7ee0ff', moves: ['Lolly Smack', 'Caramel Glue', 'Sour Spray'], st: ['slow', 'poison'] },
   mushroom: { name: 'Toadstool Tom', body: '#d9483b', wing: '#fff0d8', moves: ['Cap Bonk', 'Sleepy Spores', 'Glow Burst'], st: ['slow', 'blur'] },

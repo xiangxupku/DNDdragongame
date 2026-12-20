@@ -179,12 +179,12 @@ TALKS['crystal:0'] = { bg: 'lab', lines: [
   ['ember', 'scared', 'Did you feel that?! The whole sky just SHOOK!'],
   ['narrator', 'normal', 'A new hunter leader, Dr. Vex, found the STAR CRYSTAL — the heart that holds every world together.'],
   ['vex', 'angry', 'With this crystal, I will control EVERY dragon in EVERY world! Turn it on — FULL POWER!'],
-  ['narrator', 'scared', 'KA-BOOOOM! The crystal EXPLODED into 20 shards. They flew through the sky into 20 different worlds!'],
+  ['narrator', 'scared', 'KA-BOOOOM! The crystal EXPLODED into 25 shards. They flew through the sky into 25 different worlds!'],
   ['ember', 'sad', 'Without the crystal, all the worlds will slowly crack apart… and the shards are making the dragons there go wild.'],
-  ['hero', 'angry', 'Then we\'ll find every single shard. All 20. Let\'s go!'],
+  ['hero', 'angry', 'Then we\'ll find every single shard. All 25. Let\'s go!'],
   ['ember', 'happy', 'The shards opened magic portals. First stop… HEAVEN!']] };
 TALKS['crystalcore:0'] = { bg: 'cave', lines: [
-  ['narrator', 'happy', 'The 20 shards fly together and click into place. The Star Crystal is WHOLE again!'],
+  ['narrator', 'happy', 'The 25 shards fly together and click into place. The Star Crystal is WHOLE again!'],
   ['vex', 'happy', 'Thank you SO much for collecting them all for me, little hero.'],
   ['hero', 'scared', 'Dr. Vex?! AGAIN?! We smashed all three of your machines!'],
   ['vex', 'angry', 'Now the crystal is MINE! Watch me become the most powerful dragon of all!'],
@@ -193,7 +193,7 @@ TALKS['crystalcore:after'] = { bg: 'sunset', lines: [
   ['narrator', 'normal', 'CRYSTAL VEX shatters… and Dr. Vex falls out, tiny and dizzy. The Star Crystal floats into your hands, glowing warm and gentle.'],
   ['vex', 'sad', 'I… I just wanted to be strong. I\'m sorry.'],
   ['hero', 'normal', 'Being strong means protecting people. Not controlling them.'],
-  ['ember', 'happy', 'All 20 worlds are healing! Heaven, the Candy Kingdom, the Circus, the Moon, even The End… everyone is safe!'],
+  ['ember', 'happy', 'All 25 worlds are healing! Heaven, the Toy Box, Pirate Island, the Circus, the Moon, even The End… everyone is safe!'],
   ['ember', 'happy', 'You did it AGAIN, hero. You are the greatest hero of every world!']] };
 CRYSTAL_WORLDS.forEach(w => { TALKS[w.key + ':0'] = { bg: w.talkBg, lines: w.talk }; });
 const VEX_TALK = [null,
