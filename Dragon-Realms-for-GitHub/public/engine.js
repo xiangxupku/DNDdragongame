@@ -659,8 +659,11 @@ class Engine {
     if (st.genBoss) { // 💎 a Crystal General ambush
       const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 80 + st.genBoss * 25 + (n - 1) * 45; d.pow = 5 + st.genBoss; d.ac = 14 + Math.ceil(st.genBoss / 2); d.summoned = true; }
     }
+    if (st.riftBoss) { // 🌀 a Rift Keeper
+      const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 120 + st.riftBoss * 12 + (n - 1) * 50; d.pow = 5 + st.riftBoss * 2; d.ac = 14 + Math.ceil(st.riftBoss / 2); d.summoned = true; }
+    }
     if (st.vexBoss) { // 🦾 Dr. Vex ambush
-      const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 130 + st.vexBoss * 60 + (n - 1) * 60; d.pow = 6 + st.vexBoss * 2; d.ac = 15 + st.vexBoss; d.summoned = true; }
+      const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 140 + st.vexBoss * 12 + (n - 1) * 60; d.pow = 6 + Math.ceil(st.vexBoss * 1.5); d.ac = 15 + st.vexBoss; d.summoned = true; }
     }
     if (st.crystalBoss) {
       const d = s.enemies.find(e => e.chief); if (d) { d.hp = d.maxHp = 700 + (n - 1) * 220; d.fixedHp = true; d.pow = 12; d.ac = 17; d.summoned = true; }
@@ -707,6 +710,7 @@ class Engine {
       else if (st.miniBoss) this.log(`⚔️ ${st.boss}, the mini-boss of ${CW[M.key].name}, blocks the way! Beat it to reach the Shard Guardian!`);
       else if (st.genBoss) this.log(`💎 ${st.boss} drops out of a crystal portal! "Dr. Vex sent me for your shards!" Beat this Crystal General! (${st.genBoss}/5)`);
       else if (st.allGenerals) this.log('💎💎💎 ALL 5 CRYSTAL GENERALS block the Crystal Gate at once! Beat them all to reach Dr. Vex!');
+      else if (st.riftBoss) this.log(`🌀 The way to the next world is torn open… ${st.boss} crawls out of the rift and pulls dragons through from other worlds! (Rift Keeper ${st.riftBoss}/6)`);
       else if (st.vexBoss) this.log(`🦾 DR. VEX jumps out in ${st.boss}! "Give me those shards!" Beat his machine to keep them safe!`);
       else if (st.shard) this.log(`💎 ${TRIBES[st.bossTribe].name} holds the ${CRYSTAL_WORLDS[st.shard - 1].shard}! Beat it to win the shard back!`);
       else if (st.boss) this.log(`⏳ The ${st.boss} guards the Time Vault. Defeat it to open the time portal!`);
@@ -716,8 +720,8 @@ class Engine {
     }
     const chief = s.enemies.find(e => e.chief);
     if (!s.arena) this.storyTalk(M.key + ':' + s.stage);
-    this.fx({ kind: 'banner', text: st.allQueens ? '👑 ALL THE QUEENS 👑' : st.allGenerals ? '💎 THE 5 CRYSTAL GENERALS 💎' : chief ? (chief.queen ? '👑 ' : st.final ? '🐚 ' : st.darkBoss ? '🌑 ' : st.warden ? '🌋 ' : st.seaBoss ? '🐍 ' : st.humanBoss ? '🎩 ' : st.godBoss ? '☀️ ' : st.crystalBoss ? '💠 ' : st.shard ? '💎 ' : st.miniBoss ? '⚔️ ' : st.vexBoss ? '🦾 ' : st.genBoss ? CRYSTAL_GENERALS[st.genBoss].icon + ' ' : '⏳ ') + chief.name : st.name,
-      sub: chief ? (chief.queen ? 'Defeat the Queen to make peace!' : st.final ? 'The arena champion!' : st.darkBoss ? 'The most powerful NightWing EVER!' : st.warden ? 'The Warden of the Volcano Prison!' : st.seaBoss ? 'The monster of the deep!' : st.humanBoss ? 'Leader of the Dragon Hunters!' : st.godBoss ? 'The First Dragon — the gods\' final test!' : st.rush ? 'Boss Rush!' : st.crystalBoss ? 'Win back the Star Crystal!' : st.shard ? `Shard Guardian — win the ${CRYSTAL_WORLDS[st.shard - 1].shard}!` : st.miniBoss ? 'Mini-boss — beat it to reach the Shard Guardian!' : st.vexBoss ? `Dr. Vex attacks! (${st.vexBoss}/3)` : st.genBoss ? `Crystal General ${st.genBoss} of 5!` : 'Defeat it to open the time portal!') : st.prisoner ? 'A chained prisoner is forced to fight you!' : M.name });
+    this.fx({ kind: 'banner', text: st.allQueens ? '👑 ALL THE QUEENS 👑' : st.allGenerals ? '💎 THE 5 CRYSTAL GENERALS 💎' : chief ? (chief.queen ? '👑 ' : st.final ? '🐚 ' : st.darkBoss ? '🌑 ' : st.warden ? '🌋 ' : st.seaBoss ? '🐍 ' : st.humanBoss ? '🎩 ' : st.godBoss ? '☀️ ' : st.crystalBoss ? '💠 ' : st.shard ? '💎 ' : st.miniBoss ? '⚔️ ' : st.vexBoss ? '🦾 ' : st.riftBoss ? RIFT_KEEPERS[st.riftBoss].icon + ' ' : st.genBoss ? CRYSTAL_GENERALS[st.genBoss].icon + ' ' : '⏳ ') + chief.name : st.name,
+      sub: chief ? (chief.queen ? 'Defeat the Queen to make peace!' : st.final ? 'The arena champion!' : st.darkBoss ? 'The most powerful NightWing EVER!' : st.warden ? 'The Warden of the Volcano Prison!' : st.seaBoss ? 'The monster of the deep!' : st.humanBoss ? 'Leader of the Dragon Hunters!' : st.godBoss ? 'The First Dragon — the gods\' final test!' : st.rush ? 'Boss Rush!' : st.crystalBoss ? 'Win back the Star Crystal!' : st.shard ? `Shard Guardian — win the ${CRYSTAL_WORLDS[st.shard - 1].shard}!` : st.miniBoss ? 'Mini-boss — beat it to reach the Shard Guardian!' : st.vexBoss ? `Dr. Vex attacks! (${st.vexBoss}/5)` : st.riftBoss ? `Rift Keeper ${st.riftBoss} of 6!` : st.genBoss ? `Crystal General ${st.genBoss} of 5!` : 'Defeat it to open the time portal!') : st.prisoner ? 'A chained prisoner is forced to fight you!' : M.name });
     this.startRound();
   }
   buildVillage() {
@@ -936,10 +940,15 @@ class Engine {
       this.log('💎💥 ALL 5 CRYSTAL GENERALS shatter at once! The Crystal Gate swings open… 💰 Everyone gets 400 gold!');
       this.fx({ kind: 'banner', text: '💎 The Crystal Gate is open!', sub: 'All 5 generals are beaten. Dr. Vex is next!' }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id });
     }
+    if (st.riftBoss && !s.rush) {
+      const g = 60 + st.riftBoss * 40; s.players.forEach(p => { if (!p.companion) p.gold = (p.gold || 0) + g; });
+      this.log(`🌀💥 ${st.boss} is pulled back into the rift, and the rift zips shut! 💰 Everyone gets ${g} gold!`);
+      this.fx({ kind: 'banner', text: `${RIFT_KEEPERS[st.riftBoss].icon} Rift closed!`, sub: `Rift Keepers beaten: ${st.riftBoss} / 6` }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id });
+    }
     if (st.vexBoss && !s.rush) {
       const g = 100 * st.vexBoss; s.players.forEach(p => { if (!p.companion) p.gold = (p.gold || 0) + g; });
-      this.log(`🦾💥 ${st.boss} explodes into sparks! Dr. Vex escapes through a portal: "${st.vexBoss < 3 ? 'I\'ll be BACK with a bigger machine!' : 'Fine! I\'ll wait for you at the Crystal Core…'}" 💰 Everyone gets ${g} gold!`);
-      this.fx({ kind: 'banner', text: `🦾 ${st.boss} destroyed!`, sub: st.vexBoss < 3 ? 'Dr. Vex got away… for now' : 'Dr. Vex runs to the Crystal Core!' }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id });
+      this.log(`🦾💥 ${st.boss} explodes into sparks! Dr. Vex escapes through a portal: "${st.vexBoss < 5 ? 'I\'ll be BACK with a bigger machine!' : 'Fine! I\'ll wait for you at the Crystal Core…'}" 💰 Everyone gets ${g} gold!`);
+      this.fx({ kind: 'banner', text: `🦾 ${st.boss} destroyed!`, sub: st.vexBoss < 5 ? 'Dr. Vex got away… for now' : 'Dr. Vex runs to the Crystal Core!' }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id });
     }
     if (st.crystalBoss && !s.rush) { this.addTrophy('crystal'); this.storyTalk('crystalcore:after'); }
     if (st.allQueens) {
@@ -995,7 +1004,7 @@ class Engine {
     } else if (st.bed) {
       this.log(`😴 Everyone sleeps. Day ${s.day} survived!`);
       this.fx({ kind: 'banner', text: `😴 Day ${s.day} survived!`, sub: s.day >= SCHOOL_DAYS ? 'That was the last day!' : 'Sleep well…' });
-    } else if (!st.miniBoss && !st.vexBoss && !st.genBoss && !st.allGenerals && !st.shard) this.fx({ kind: 'banner', text: s.arena ? 'Victory!' : 'Onward!', sub: s.stageName + ' cleared' });
+    } else if (!st.miniBoss && !st.vexBoss && !st.riftBoss && !st.genBoss && !st.allGenerals && !st.shard) this.fx({ kind: 'banner', text: s.arena ? 'Victory!' : 'Onward!', sub: s.stageName + ' cleared' });
     if (s.enemies.some(e => e.alive && e.hostile) && !s.arena) this.log('🏃 The enemies left behind give up the chase.');
     this.log(`🏆 ${s.stageName} complete!`);
     this.changed();

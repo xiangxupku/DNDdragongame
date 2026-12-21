@@ -212,6 +212,16 @@ const GEN_TALK = [null,
   [['narrator', 'scared', 'ZZZAP! Lightning bounces across the slime. A yellow crystal dragon crackles with power.'], ['ember', 'happy', 'General Topaz! Only one more general after this one!']],
   [['narrator', 'scared', 'The Moon goes dark. A black crystal dragon rises out of a crater…'], ['vex', 'happy', '(on a hologram) General Obsidian is my STRONGEST general. Goodbye, little hero!'], ['hero', 'angry', 'That\'s what you said about the other four.']]];
 Object.keys(GEN_FIGHTS).forEach(k => { const M = MAPS.find(m => m.key === k); const si = M.stages.findIndex(x => x.genBoss); TALKS[k + ':' + si] = { bg: CW[k].talkBg, lines: GEN_TALK[GEN_FIGHTS[k]] }; });
+VEX_TALK.splice(2, 0, [['narrator', 'scared', 'RUMBLE RUMBLE. A giant tank with crystal drills rolls out of the desert dust!'], ['vex', 'happy', 'Howdy, hero! My VEX-TANK will crush you flatter than a pancake!'], ['ember', 'angry', 'This town ain\'t big enough for the two of us, Vex!']]);
+VEX_TALK.push([['narrator', 'scared', 'The sky goes green. A GIANT flying saucer lowers out of the clouds…'], ['vex', 'happy', 'I borrowed some alien tech! Meet my VEX MEGA-SAUCER, my BEST machine ever!'], ['hero', 'angry', 'You stole it, you mean.'], ['ember', 'happy', 'Last machine, hero. Let\'s make it count!']]);
+const RIFT_TALK = [null,
+  [['narrator', 'scared', 'The air in front of you RIPS open like paper. Behind it: swirling purple nothing.'], ['ember', 'scared', 'The crystal blast tore holes BETWEEN the worlds! And something lives inside them…'], ['narrator', 'scared', 'Gloomgate, the Rift Wyrm, slithers out!'], ['hero', 'angry', 'Then we\'ll close every rift ourselves!']],
+  [['narrator', 'scared', 'Another rift! A two-headed hydra, with each head poking out of a different world!'], ['ember', 'normal', 'Twinfang lives in two worlds at once. Watch both heads!']],
+  [['narrator', 'scared', 'The music skips… and skips… and skips. A rift is eating the sound!'], ['ember', 'scared', 'That\'s Echo! Cover your ears!']],
+  [['narrator', 'normal', 'The cherry petals freeze in the air. Time itself has a crack in it.'], ['ember', 'scared', 'Chronox, the Time-Tear Dragon! Don\'t let it freeze you in time!']],
+  [['narrator', 'scared', 'The arcade screens all fill with fuzz. Bzzzzt… a dragon made of static climbs out of the rift!'], ['ember', 'happy', 'Four rifts closed already. Let\'s make it five!']],
+  [['narrator', 'scared', 'At the very end of everything, ALL the rifts join into one giant swirl…'], ['narrator', 'scared', 'Omnirift, the Keeper of ALL Rifts, the oldest monster between the worlds, opens its eyes.'], ['ember', 'angry', 'This is the last rift standing between us and the Crystal Core!'], ['hero', 'angry', 'Then let\'s zip it shut. FOREVER!']]];
+Object.keys(RIFT_FIGHTS).forEach(k => { const M = MAPS.find(m => m.key === k); const si = M.stages.findIndex(x => x.riftBoss); TALKS[k + ':' + si] = { bg: CW[k].talkBg, lines: RIFT_TALK[RIFT_FIGHTS[k]] }; });
 Object.keys(VEX_FIGHTS).forEach(k => { const M = MAPS.find(m => m.key === k); const si = M.stages.findIndex(x => x.vexBoss); TALKS[k + ':' + si] = { bg: CW[k].talkBg, lines: VEX_TALK[VEX_FIGHTS[k]] }; });
 const CHAPTER_TEXT = {
   ship: 'You woke up on a dragon ship in a storm. Ember, a tiny spirit dragon, became your guide. You beat the SeaWing Queen and made peace.',

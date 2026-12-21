@@ -2144,7 +2144,7 @@ function themeFor(s) {
   if (st.final) return 'pearl';
   if (st.darkBoss) return 'darkstalker';
   if (st.godBoss) return 'origin';
-  if (st.crystalBoss || st.vexBoss || st.genBoss || st.allGenerals) return 'crystalvex';
+  if (st.crystalBoss || st.vexBoss || st.genBoss || st.allGenerals || st.riftBoss) return 'crystalvex';
   if ((s.enemies || []).some(e => e.alive && e.legendDragon)) return 'legend';
   if (st.allQueens) return 'laststand';
   if (st.queen || st.boss || (s.enemies || []).some(e => e.alive && e.ptype === 'bullyking')) return (s.enemies || []).some(e => e.alive && e.chief && e.rage) ? 'rage' : 'boss';
