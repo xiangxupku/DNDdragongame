@@ -423,7 +423,7 @@ const ARENA_TRIBES = Object.keys(TRIBES).filter(k => !TRIBES[k].special);
 // Each dragon map has ONE home tribe: dragons only appear where they come from.
 // start = enemies at the start, kills = defeats needed before the exit opens,
 // every = a new enemy appears every N rounds (anywhere), exit = tile you must walk to.
-// ================= 💎 STORY 2: THE SHATTERED CRYSTAL — 25 worlds, 25 shards =================
+// ================= 💎 STORY 2: THE SHATTERED CRYSTAL — 30 worlds, 30 shards =================
 // look = how the world is drawn · sky = background colors · floor = 2 floor colors · deco = things standing in the world
 const CRYSTAL_WORLDS = [
   { key: 'heaven', name: 'Heaven', icon: '😇', look: 'heaven', sky: ['#bfe6ff', '#fff4d6'], floor: ['#fffdf2', '#f4ecd0'], line: '#e8c55a', talkBg: 'sunset', area: 'The Golden Gates', shard: 'Shard of Light',
@@ -558,8 +558,41 @@ const CRYSTAL_WORLDS = [
     deco: ['👽', '🛸', '🪐', '🌵'], music: { bpm: 112, root: 50, scale: 'lydian', lead: 'sine', pad: 'square', groove: 'epic', name: 'Signals from Zorg', wobble: true },
     talk: [['narrator', 'scared', 'Purple ground, green sky, and two suns. A flying saucer zooms over your head!'], ['hero', 'scared', 'Are those… ALIENS?!'], ['ember', 'normal', 'Alien DRAGONS. Emperor Zorg wants the Star Shard to power his giant mothership!']] }],
 ].forEach(([after, w]) => CRYSTAL_WORLDS.splice(CRYSTAL_WORLDS.findIndex(x => x.key === after) + 1, 0, w));
+// 🌍 v4.5: 5 more unique worlds (now 30 worlds, 30 shards)
+[
+  ['mushroom', { key: 'fairy', name: 'The Fairy-Tale Kingdom', icon: '🏰', look: 'fairy', sky: ['#ffc8dd', '#cdb4db'], floor: ['#b7e4c7', '#abdcbc'], line: '#f4a261', talkBg: 'village', area: 'The Yellow Brick Path', shard: 'Fairy-Tale Shard',
+    tribe: { name: 'StoryWing', el: 'Magic', body: '#cdb4db', belly: '#fff0f6', wing: '#ffafcc', fx: 'ice', style: 'rainbow', a1: 'Wand Whack', a2: ['Sleeping Spell', 'slow'], desc: 'Dragons from old fairy tales, with tiny crowns and magic wands.' },
+    guard: { name: 'Queen Thornheart, the Wicked Witch Dragon', body: '#3c096c', wing: '#5a189a', moves: ['Thorn Whip', 'Poison Apple', 'Mirror Curse', 'Cauldron Bubble'], st: ['poison', 'hexed'] },
+    deco: ['🏰', '🍄', '🌹', '🐸'], music: { bpm: 92, root: 65, scale: 'lydian', lead: 'bell', pad: 'choir', groove: 'soft', name: 'Once Upon a Time', arp: true },
+    talk: [['narrator', 'happy', 'A pink castle, a talking frog and a path made of yellow bricks… you are inside a FAIRY TALE!'], ['hero', 'normal', 'Did that frog just say hi?'], ['ember', 'angry', 'Queen Thornheart grabbed the Fairy-Tale Shard and put the whole kingdom to sleep. Every story needs a hero!']] }],
+  ['pirate', { key: 'west', name: 'The Wild West', icon: '🤠', look: 'west', sky: ['#f9a03f', '#ffe8a3'], floor: ['#d4a373', '#cc9a69'], line: '#7f5539', talkBg: 'desert', area: 'Dusty Gulch', shard: 'Sheriff Shard',
+    tribe: { name: 'OutlawWing', el: 'Dust', body: '#a0522d', belly: '#f4e1c1', wing: '#6b3e26', fx: 'mud', style: 'sway', a1: 'Lasso Lash', a2: ['Dust Devil', 'blur'], desc: 'Cowboy dragons with tiny hats and big lassos. Yee-haw!' },
+    guard: { name: 'Outlaw Rattlefang', body: '#6f4518', wing: '#bc6c25', moves: ['Quick-Draw Claw', 'Rattlesnake Strike', 'Stampede', 'High-Noon Blast'], st: ['poison', 'stun'] },
+    deco: ['🌵', '🤠', '🐎', '💰'], music: { bpm: 116, root: 55, scale: 'mixo', lead: 'triangle', pad: 'triangle', groove: 'skip', name: 'High Noon', arp: true },
+    talk: [['narrator', 'normal', 'Tumbleweeds roll past a dusty little town. Somewhere, a guitar is playing.'], ['ember', 'happy', 'Howdy, partner! Outlaw Rattlefang stole the Sheriff Shard and now HE runs this town.'], ['hero', 'angry', 'This town ain\'t big enough for the two of us.']] }],
+  ['music', { key: 'atlantis', name: 'The Lost City of Atlantis', icon: '🔱', look: 'atlantis', sky: ['#023e8a', '#0096c7'], floor: ['#90e0ef', '#83d4e4'], line: '#ffd166', talkBg: 'storm', area: 'The Sunken Streets', shard: 'Ocean Shard',
+    tribe: { name: 'CoralWing', el: 'Ocean', body: '#ff7f50', belly: '#ffe5d9', wing: '#48cae4', fx: 'water', style: 'sway', a1: 'Coral Claw', a2: ['Bubble Blast', 'slow'], desc: 'Dragons made of living coral, guarding a lost city.' },
+    guard: { name: 'Poseidragon, King of Atlantis', body: '#0077b6', wing: '#ffd166', moves: ['Trident Strike', 'Tidal Wave', 'Whirlpool', 'Call of the Deep'], st: ['slow', 'stun'] },
+    deco: ['🔱', '🐚', '🐠', '🏛️'], music: { bpm: 80, root: 60, scale: 'dorian', lead: 'sine', pad: 'choir', groove: 'soft', name: 'Under the Waves', wobble: true },
+    talk: [['narrator', 'happy', 'Gold towers glitter under the sea. Fish swim through the windows of a sunken city!'], ['hero', 'scared', 'Wait… how am I breathing?!'], ['ember', 'normal', 'Atlantis magic! But Poseidragon is using the Ocean Shard to flood the whole world. Stop him!']] }],
+  ['storm', { key: 'dojo', name: 'The Cherry Blossom Dojo', icon: '🌸', look: 'dojo', sky: ['#ffd6e0', '#fff1f5'], floor: ['#e9d8a6', '#e1cf9a'], line: '#9b2226', talkBg: 'sunset', area: 'The Bamboo Bridge', shard: 'Blossom Shard',
+    tribe: { name: 'NinjaWing', el: 'Wind', body: '#212529', belly: '#adb5bd', wing: '#c1121f', fx: 'leaf', style: 'tail', a1: 'Shadow Strike', a2: ['Throwing Star', 'bleed'], desc: 'Silent ninja dragons. You only see them when it is too late!' },
+    guard: { name: 'The Shadow Shogun', body: '#370617', wing: '#e85d04', moves: ['Katana Wing', 'Blossom Storm', 'Smoke Bomb', 'Thousand Cuts'], st: ['bleed', 'blur'] },
+    deco: ['🌸', '🎋', '⛩️', '🏮'], music: { bpm: 96, root: 62, scale: 'phrygdom', lead: 'bell', pad: 'triangle', groove: 'tribal', name: 'Falling Petals' },
+    talk: [['narrator', 'happy', 'Pink petals fall like snow over a quiet dojo. Lanterns glow on the bamboo bridge.'], ['ember', 'scared', 'Shh… ninja dragons are everywhere. The Shadow Shogun hid the Blossom Shard in his tower.'], ['hero', 'normal', 'Then we\'ll be sneaky too.']] }],
+  ['tomb', { key: 'arcade', name: 'The Arcade World', icon: '🕹️', look: 'arcade', sky: ['#03001c', '#301e67'], floor: ['#1a1446', '#17123f'], line: '#00f5d4', talkBg: 'night', area: 'Level 1-1', shard: 'Pixel Shard',
+    tribe: { name: 'BitWing', el: 'Pixel', body: '#f72585', belly: '#4cc9f0', wing: '#7209b7', fx: 'fire', style: 'wobble', a1: 'Pixel Punch', a2: ['Laser Blip', 'stun'], desc: 'Dragons from an old video game. They go bleep-bloop when they bite.' },
+    guard: { name: 'GLITCH, the Final Boss', body: '#00f5d4', wing: '#f15bb5', moves: ['Error Slash', 'Lag Spike', 'Game Over Beam', 'Respawn Rage'], st: ['stun', 'hexed'] },
+    deco: ['🕹️', '👾', '🪙', '⭐'], music: { bpm: 150, root: 64, scale: 'major', lead: 'square', pad: 'square', groove: 'pop', name: 'Insert Coin', arp: true },
+    talk: [['narrator', 'happy', 'BLEEP! You fell INTO a video game! Everything is made of glowing pixels.'], ['hero', 'happy', 'I have 3 lives… right?!'], ['ember', 'angry', 'Nope, just one! GLITCH ate the Pixel Shard and is breaking the whole game. Beat the final boss!']] }],
+].forEach(([after, w]) => CRYSTAL_WORLDS.splice(CRYSTAL_WORLDS.findIndex(x => x.key === after) + 1, 0, w));
 // ⚔️ Story 2 mini-bosses: every world has one before its Shard Guardian
 const S2_MINI = {
+  fairy: { name: 'The Big Bad Wolf Dragon', body: '#6c757d', wing: '#343a40', moves: ['Huff and Puff', 'Big Teeth', 'Sneaky Disguise'], st: ['stun', 'blur'] },
+  west: { name: 'Tumbleweed Tex', body: '#bc8a5f', wing: '#8b5e34', moves: ['Tumble Roll', 'Lasso Trap', 'Spit Dust'], st: ['root', 'blur'] },
+  atlantis: { name: 'Sir Clamsworth', body: '#e0aaff', wing: '#9d4edd', moves: ['Shell Slam', 'Pearl Cannon', 'Clam Up'], st: ['stun', 'slow'] },
+  dojo: { name: 'The Twin Kitsune', body: '#f48c06', wing: '#ffffff', moves: ['Fox Fire', 'Double Trouble', 'Tail Spin'], st: ['burn', 'blur'] },
+  arcade: { name: 'The Chomp-o-Tron', body: '#ffd60a', wing: '#003566', moves: ['Chomp Chomp', 'Power Pellet', 'Maze Trap'], st: ['stun', 'root'] },
   toy: { name: 'Jack-in-the-Box', body: '#f1c40f', wing: '#e74c3c', moves: ['Spring Punch', 'Pop Goes!', 'Crank Spin'], st: ['stun', 'blur'] },
   pirate: { name: 'Polly the Parrot Dragon', body: '#27ae60', wing: '#e74c3c', moves: ['Beak Peck', 'Squawk Storm', 'Feather Dive'], st: ['blur', 'bleed'] },
   music: { name: 'Big Drum Bruno', body: '#d35400', wing: '#f39c12', moves: ['Drum Roll', 'Cymbal Crash', 'Beat Drop'], st: ['stun', 'slow'] },
