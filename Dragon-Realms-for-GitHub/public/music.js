@@ -105,6 +105,29 @@ THEMES.crystalcore = { name: 'The Crystal Core', bpm: 104, root: 59, scale: 'lyd
 THEMES.crystalvex = { name: 'CRYSTAL VEX', bpm: 152, root: 47, scale: 'harm', prog: [0, 1, 5, 4, 0, 6, 5, 4], lead: 'brass', pad: 'choir', groove: 'boss', density: 0.7, fire: true, harmony: true, toms: 'x.x.x..xx.x.x..x' };
 THEMES.shattered = { name: 'The Shattered Crystal', bpm: 96, root: 57, scale: 'harm', prog: [0, 5, 6, 4], lead: 'bell', pad: 'choir', groove: 'epic', density: 0.45, harmony: true };
 
+// 🎤 THE THEME SONG: a real written song (intro, verses, chorus, bridge, big finish), not a made-up-by-the-computer melody.
+// mel = one string per bar, "note:length" (16 lengths fill a bar). lyr = one line of words for every 2 bars.
+THEMES.dragonfire = { ...THEMES.menu, seed: 'menu' }; // the old title song is still in the 🎵 Songs list
+const CHORUS = { prog: [2, 6, 0, 5, 2, 6, 5, 6], groove: 'epic', lead: 'brass', harmony: true, fire: true, toms: 'x..x..x.x..x.xx.',
+  mel: ['9:4 11:4 13:8', '13:4 12:2 11:2 10:8', '11:4 9:4 14:8', '14:4 13:2 11:2 12:8', '9:4 11:4 13:8', '13:4 14:2 14:2 15:8', '16:4 15:2 14:2 12:8', '11:4 12:2 13:2 15:8'],
+  lyr: ['Dragon Realms! We hear you call!', 'Brave and strong, we\'ll save them all!', 'Dragon Realms! Through fire and snow,', 'Where heroes ride, the legends grow!'] };
+const VERSE = ['7:4 7:2 8:2 9:8', '9:2 8:2 7:4 5:8', '6:4 8:2 8:2 10:8', '9:2 8:2 8:4 7:8', '7:4 7:2 8:2 9:4 11:4', '12:4 11:4 9:8', '10:4 10:2 9:2 8:8', '10:4 9:2 9:2 8:8'];
+const THEME_SONG = [
+  { prog: [0, 5, 6, 0], groove: 'none', lead: 'brass', toms: 'x.......x..x..x.', mel: ['4:6 7:2 8:8', '9:6 8:2 7:8', '8:6 7:2 6:4 8:4', '7:16'], lyr: ['', ''] },
+  { prog: [0, 5, 6, 0, 0, 5, 6, 4], groove: 'march', lead: 'brass', mel: VERSE,
+    lyr: ['Deep in the night, the dragons rise,', 'With burning wings across the skies.', 'One little hero, sword in hand,', 'Must bring the peace back to the land!'] },
+  CHORUS,
+  { prog: [0, 5, 6, 0, 0, 5, 6, 4], groove: 'skip', lead: 'bell', arp: true, mel: VERSE,
+    lyr: ['The crystal broke, the worlds were torn,', 'But from the light, new hope was born.', 'So climb up high and hold on tight,', 'We\'ll fly together through the night!'] },
+  CHORUS,
+  { prog: [5, 2, 3, 4], groove: 'soft', lead: 'bell', arp: true, mel: ['12:8 11:4 9:4', '11:12 9:4', '10:8 12:4 14:4', '15:16'], lyr: ['Whoa-oh-oh, whoa-oh…', 'Whoa-oh-oh, whoa!'] },
+  { ...CHORUS, root: 52 }, // the last chorus jumps up higher!
+  { prog: [5, 6, 0, 0], root: 52, groove: 'epic', lead: 'brass', harmony: true, fire: true, toms: 'x.x.x..xx.x.x..x', mel: ['12:4 14:4 16:8', '15:4 13:4 15:8', '14:16', '7:4 9:4 14:8'], lyr: ['', 'Dragon Realms!'] },
+];
+THEMES.menu = { name: 'Dragon Realms: The Theme Song', bpm: 120, root: 50, scale: 'minor', pad: 'choir', lead: 'brass', groove: 'none', density: 0.5, song: THEME_SONG, prog: THEME_SONG.flatMap(x => x.prog) };
+THEMES.menu.bars = THEME_SONG.flatMap(x => { const { prog, mel, lyr, song, ...style } = x; const T = { ...THEMES.menu, ...style }; return prog.map((_, b) => ({ T, mel: mel[b], lyr: lyr[b >> 1] })); });
+THEMES.menu.bars.forEach(b => { b.T.bars = THEMES.menu.bars; });
+
 class Music {
   constructor() { this.ctx = null; this.on = true; this.theme = null; this.want = 'menu'; this.timer = null; this.pick = 'auto'; try { this.on = localStorage.getItem('dnd_music') !== 'off'; this.pick = localStorage.getItem('dnd_song') || 'auto'; } catch (e) {} }
   // 🎵 song picker: 'auto' = song follows the map, 'shuffle' = random songs, or one favorite song
@@ -136,7 +159,8 @@ class Music {
   }
   // a catchy, repeating melody made from the theme's name (so each theme always sounds the same)
   compose(key) {
-    let seed = 0; for (const c of key) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+    if (this.T.song) return this.T.bars.flatMap((b, i) => { let at = i * 16; return b.mel.split(' ').map(x => { const [deg, len] = x.split(':').map(Number), n = { step: at, deg, len }; at += len; return n; }); });
+    let seed = 0; for (const c of this.T.seed || key) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     const T = this.T, n = this.sc.length, bars = T.prog.length, notes = [];
     const motif = []; let deg = T.prog[0] + 2;
@@ -155,10 +179,14 @@ class Music {
   freq(deg, oct) { const n = this.sc.length, o = Math.floor(deg / n), i = ((deg % n) + n) % n; return 440 * Math.pow(2, (this.T.root + 12 * (o + oct) + this.sc[i] - 69) / 12); }
   tick() {
     if (!this.ctx || !this.T) return;
-    if (this.pick === 'shuffle' && this.step >= 16 * 48) { this.want = this.randomSong(this.theme); this.start(this.want); if (typeof renderMusicBtns === 'function') renderMusicBtns(); } // 🔀 next song
+    if (this.pick === 'shuffle' && this.step >= 16 * (this.T.song ? this.T.prog.length : 48)) { this.want = this.randomSong(this.theme); this.start(this.want); if (typeof renderMusicBtns === 'function') renderMusicBtns(); } // 🔀 next song
     while (this.nextTime < this.ctx.currentTime + 0.15) { this.schedule(this.step, this.nextTime); this.step++; this.nextTime += 60 / this.T.bpm / 4; }
   }
+  // the words being sung right now (only the theme song has words)
+  lyric() { const T = this.T; if (!T || !T.song || !this.on) return ''; const lag = Math.max(0, this.nextTime - this.ctx.currentTime) / (60 / T.bpm / 4);
+    return T.bars[Math.floor(Math.max(0, this.step - lag) / 16) % T.bars.length].lyr; }
   schedule(step, t) {
+    if (this.T.song) this.T = this.T.bars[Math.floor(step / 16) % this.T.bars.length].T; // each part of the song has its own instruments
     const T = this.T, bars = T.prog.length, s16 = step % 16, bar = Math.floor(step / 16) % bars, chord = T.prog[bar], sd = 60 / T.bpm / 4, G = GROOVES[T.groove];
     if (G.k[s16] === 'x') this.kick(t);
     if (G.s[s16] === 'x') this.snare(t);

@@ -1,6 +1,7 @@
 // ============ 📜 UPDATES LIST · 🌐 LANGUAGE · 📱 PHONE/PC MODE · 💬 CHAT · 📷 SKIN UPLOAD ============
 // ---------------- 📜 every update we added ----------------
 const UPDATES = [
+  { v: '4.7', name: 'The Theme Song', items: ['🎤 Dragon Realms has its own THEME SONG, with verses, a chorus and a big finish', '🎶 Sing along! The words show up on the title screen while the song plays', '🔥 The old title song, Dragon\'s Fire, is still in the 🎵 Songs list'] },
   { v: '4.6', name: 'Rift Keepers', items: ['🌀 6 NEW BOSSES: the Rift Keepers live in the cracks between worlds', '🐉 Each Rift Keeper pulls in dragons from the worlds on BOTH sides of its rift', '🌌 Swirling rift portal effect during Rift Keeper fights', '🦾 2 NEW Dr. Vex machines: the VEX-TANK (Wild West) and the VEX MEGA-SAUCER (Alien Planet)', '🗨️ New talking scenes for every new boss', '💰 Gold rewards for closing every rift'] },
   { v: '4.5', name: 'Story 2: 30 Worlds', items: ['🌍 5 NEW WORLDS in Story 2 — now 30 worlds and 30 shards!', '🏰 The Fairy-Tale Kingdom: a yellow brick path and Queen Thornheart', '🤠 The Wild West: tumbleweeds and Outlaw Rattlefang', '🔱 The Lost City of Atlantis: fish, light rays and Poseidragon', '🌸 The Cherry Blossom Dojo: falling petals and the Shadow Shogun', '🕹️ The Arcade World: pixel coins, a score counter and GLITCH, the Final Boss', '🐉 5 new dragon tribes, 5 Shard Guardians, 5 mini-bosses and 5 new songs'] },
   { v: '4.4', name: 'The Crystal Generals', items: ['💎 5 NEW BOSSES: Dr. Vex\'s Crystal Generals ambush you in Story 2', '❤️ Ruby (fire), 💙 Sapphire (ice), 💚 Emerald (poison), 💛 Topaz (thunder), 🖤 Obsidian (shadow)', '🚪 NEW final gate: fight ALL 5 generals at the same time before Crystal Vex', '🗨️ New talking scenes for every general', '💰 Big gold rewards for every general'] },
@@ -157,6 +158,8 @@ function openSongs() {
   };
   draw(); box.style.display = 'flex';
 }
+// 🎤 sing along with the theme song on the title screen
+setInterval(() => { const el = $('titleLyric'); if (!el || !el.offsetParent) return; const w = music.lyric(), txt = w ? '🎤 ' + w : ''; if (el.textContent !== txt) el.textContent = txt; }, 100);
 for (const id of ['tSongs', 'btnSongsMenu', 'btnSongs']) if ($(id)) $(id).onclick = openSongs;
 // 📷 upload a picture → a tiny 32x32 pattern for your clothes and pet dragon
 function uploadTex() {
