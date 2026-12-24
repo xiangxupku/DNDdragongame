@@ -1,6 +1,7 @@
 // ============ 📜 UPDATES LIST · 🌐 LANGUAGE · 📱 PHONE/PC MODE · 💬 CHAT · 📷 SKIN UPLOAD ============
 // ---------------- 📜 every update we added ----------------
 const UPDATES = [
+  { v: '4.8', name: 'The Musical Update', items: ['🎵 NEW ROLE: Musicians! 4 new classes, and the Bard joins them too', '🎸 Rockstar, 🥁 War Drummer, 🎧 DJ and 🎤 Opera Singer', '🎶 ENCORE: every move plays a note. 4 notes heal your team, make them Inspired and blast enemies', '🎼 Band bonus: with 2 or more Musicians you only need 3 notes', '🔊 New instrument sounds and attack animations', '💎 Story 2 has its own THEME SONG: Shine, Star Crystal. Sing along when you rest between fights', '🧭 New musical answers in the Which class are you? quiz', '🏆 Fixed: the Story 2 win screen now tells the Story 2 ending'] },
   { v: '4.7', name: 'The Theme Song', items: ['🎤 Dragon Realms has its own THEME SONG, with verses, a chorus and a big finish', '🎶 Sing along! The words show up on the title screen while the song plays', '🔥 The old title song, Dragon\'s Fire, is still in the 🎵 Songs list'] },
   { v: '4.6', name: 'Rift Keepers', items: ['🌀 6 NEW BOSSES: the Rift Keepers live in the cracks between worlds', '🐉 Each Rift Keeper pulls in dragons from the worlds on BOTH sides of its rift', '🌌 Swirling rift portal effect during Rift Keeper fights', '🦾 2 NEW Dr. Vex machines: the VEX-TANK (Wild West) and the VEX MEGA-SAUCER (Alien Planet)', '🗨️ New talking scenes for every new boss', '💰 Gold rewards for closing every rift'] },
   { v: '4.5', name: 'Story 2: 30 Worlds', items: ['🌍 5 NEW WORLDS in Story 2 — now 30 worlds and 30 shards!', '🏰 The Fairy-Tale Kingdom: a yellow brick path and Queen Thornheart', '🤠 The Wild West: tumbleweeds and Outlaw Rattlefang', '🔱 The Lost City of Atlantis: fish, light rays and Poseidragon', '🌸 The Cherry Blossom Dojo: falling petals and the Shadow Shogun', '🕹️ The Arcade World: pixel coins, a score counter and GLITCH, the Final Boss', '🐉 5 new dragon tribes, 5 Shard Guardians, 5 mini-bosses and 5 new songs'] },
@@ -158,8 +159,13 @@ function openSongs() {
   };
   draw(); box.style.display = 'flex';
 }
-// 🎤 sing along with the theme song on the title screen
-setInterval(() => { const el = $('titleLyric'); if (!el || !el.offsetParent) return; const w = music.lyric(), txt = w ? '🎤 ' + w : ''; if (el.textContent !== txt) el.textContent = txt; }, 100);
+// 🎤 sing along: the words show on the title screen, in cutscenes, and while you rest between fights
+setInterval(() => { const w = music.lyric(), txt = w ? '🎤 ' + w : '';
+  const put = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
+  put($('titleLyric'), txt);
+  if (cut.on && music.T && music.T.song) put($('csSong'), (txt || '🎵 ' + music.T.name) + ' ·');
+  const gl = $('gameLyric'), on = music.on && !!(music.T && music.T.song) && !!S && !cut.on && ['clear', 'levelup', 'victory'].includes(S.phase);
+  if (gl) { put(gl, on ? txt : ''); gl.style.display = on ? 'block' : 'none'; } }, 100);
 for (const id of ['tSongs', 'btnSongsMenu', 'btnSongs']) if ($(id)) $(id).onclick = openSongs;
 // 📷 upload a picture → a tiny 32x32 pattern for your clothes and pet dragon
 function uploadTex() {

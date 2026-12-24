@@ -3,6 +3,10 @@
 const ATTACK_STYLES = {
   barbarian:   { atk: ['axe', '#ff6b4a'], ability: ['axe', '#ff3b1a'] },
   bard:        { atk: ['dagger', '#ffd27a'], spell: ['music', '#ff8ad8'] },
+  rockstar:    { atk: ['guitar', '#ff4fa3'], ability: ['solo', '#ffe066'] },
+  drummer:     { atk: ['drums', '#ffb36b'], ability: ['quake', '#ff7a3a'] },
+  dj:          { atk: ['record', '#7df9ff'], ability: ['bass', '#00e5ff'] },
+  singer:      { atk: ['voice', '#e0a8ff'], ability: ['lullaby', '#a8b8ff'] },
   cleric:      { atk: ['hammer', '#ffe9a8'], spell: ['holy', '#ffe066'] },
   druid:       { atk: ['staff', '#9be37a'], spell: ['nature', '#5ed35e'] },
   fighter:     { atk: ['sword', '#e8eef5'], ability: ['sword2', '#ffffff'] },
@@ -169,6 +173,24 @@ const ANIM = {};
     for (let i = 0; i < 14; i++) R.parts.push({ x: b.x + (Math.random() - .5) * 50, y: b.y + 20, vx: (Math.random() - .5) * 2, vy: -1.5 - Math.random() * 2, life: 40, max: 40, delay: i * 2, color: i % 2 ? c : '#2e8b2e', size: 4, type: 'leaf' }); };
   A.music = (R, a, b, ev, c) => { for (let i = 0; i < 3; i++) later(i * 120, () => proj(R, a, b, 460, 40 + i * 12, (g, x, y, ang, k) => { g.font = 'bold 22px serif'; g.textAlign = 'center'; g.fillStyle = c; g.fillText(['♪', '♫', '♬'][i], x, y + Math.sin(k * 20) * 5); },
       () => sparks(R, b.x, b.y, 6, [c, '#fff']))); later(500, () => R.texts.push({ x: b.x, y: b.y - 48, text: '😝 HA!', color: c, t0: R.now(), small: true })); };
+  // 🎵 the Musicians
+  const wave = (R, a, b, c, n, gap, wide) => { const ang = Math.atan2(b.y - a.y, b.x - a.x); for (let i = 0; i < n; i++) R.addAnim(420, i * gap, (g, k) => { g.save(); g.translate(a.x + (b.x - a.x) * k, a.y - 8 + (b.y - a.y) * k); g.rotate(ang);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - k * 0.6; g.strokeStyle = i % 2 ? '#fff' : c; g.lineWidth = 5 - k * 2; g.beginPath(); g.arc(-10, 0, 12 + k * wide, -0.9, 0.9); g.stroke(); g.restore(); }); };
+  const floatNotes = (R, x, y, n, cols) => { for (let i = 0; i < n; i++) { const dx = (Math.random() - 0.5) * 90, ch = ['♪', '♫', '♬', '♩'][i % 4], c = cols[i % cols.length], s = 16 + Math.random() * 10;
+    R.addAnim(1100, i * 45, (g, k) => { g.save(); g.globalAlpha = 1 - k; g.font = `bold ${s}px serif`; g.textAlign = 'center'; g.fillStyle = c; g.fillText(ch, x + dx * (0.4 + k) + Math.sin(k * 9 + i) * 7, y - k * 80); g.restore(); }); } };
+  A.guitar = (R, a, b, ev, c) => { lunge(R, ev, a, b, 0.12); wave(R, a, b, c, 3, 70, 16); later(420, () => sparks(R, b.x, b.y, 14, [c, '#fff'])); };
+  A.solo = (R, a, b, ev, c) => { floatNotes(R, a.x, a.y - 30, 8, [c, '#ff4fa3', '#7df9ff']); wave(R, a, b, c, 6, 60, 26); later(480, () => { sparks(R, b.x, b.y, 30, [c, '#ff4fa3', '#fff'], 7); R.shake = 6; }); };
+  A.drums = (R, a, b, ev, c) => { lunge(R, ev, a, b); [120, 280].forEach(ms => later(ms, () => { R.rings.push({ x: b.x, y: b.y, t0: R.now(), r: 34, color: c }); sparks(R, b.x, b.y, 8, [c, '#fff']); })); };
+  A.quake = (R, a, b, ev, c) => { lunge(R, ev, a, b, 0.5); [100, 230, 340, 430].forEach((ms, i) => later(ms, () => { R.rings.push({ x: b.x, y: b.y + 14, t0: R.now(), r: 40 + i * 16, color: i % 2 ? '#fff' : c }); R.shake = 4 + i * 2; sparks(R, b.x, b.y + 14, 8, [c, '#8d6e63'], 5, 0.25); })); };
+  A.record = (R, a, b, ev, c) => { lunge(R, ev, a, b, 0.15); proj(R, a, b, 380, 14, (g, x, y, ang, k) => { g.save(); g.translate(x, y); g.rotate(k * 22); g.fillStyle = '#111'; g.beginPath(); g.arc(0, 0, 12, 0, TAU); g.fill(); g.strokeStyle = '#444'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, 8.5, 0, TAU); g.stroke();
+      g.fillStyle = c; g.beginPath(); g.arc(0, 0, 4.5, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.arc(0, 0, 10, 0, 0.7); g.stroke(); g.restore(); }, () => sparks(R, b.x, b.y, 12, [c, '#fff'])); };
+  A.bass = (R, a, b, ev, c) => { floatNotes(R, a.x, a.y - 30, 4, [c, '#fff']); later(350, () => { R.shake = 14; for (let i = 0; i < 4; i++) later(i * 80, () => R.rings.push({ x: b.x, y: b.y, t0: R.now(), r: 45 + i * 22, color: ['#00e5ff', '#ff4fa3', '#ffe066', '#fff'][i] })); sparks(R, b.x, b.y, 34, [c, '#ff4fa3', '#ffe066'], 8); }); };
+  A.voice = (R, a, b, ev, c) => { floatNotes(R, a.x, a.y - 30, 3, [c, '#fff']); wave(R, a, b, c, 4, 60, 12); later(430, () => sparks(R, b.x, b.y, 12, [c, '#fff'])); };
+  A.lullaby = (R, a, b, ev, c) => { floatNotes(R, a.x, a.y - 30, 5, [c, '#fff']); wave(R, a, b, c, 3, 130, 20); later(520, () => { for (let i = 0; i < 3; i++) R.addAnim(1200, i * 220, (g, k) => { g.save(); g.globalAlpha = 1 - k; g.font = `bold ${14 + i * 5}px sans-serif`; g.fillStyle = c; g.fillText('Z', b.x + 10 + k * 22, b.y - 28 - k * 40); g.restore(); }); }); };
+  A.encore = (R, a) => { const cols = ['#ff4fa3', '#ffe066', '#7df9ff', '#b388ff', '#7dff9a']; floatNotes(R, a.x, a.y - 20, 22, cols); R.shake = 8;
+    cols.forEach((c, i) => later(i * 90, () => R.rings.push({ x: a.x, y: a.y, t0: R.now(), r: 90 + i * 45, color: c })));
+    R.addAnim(1300, 0, (g, k) => { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const an = Math.sin(k * 7 + i * 1.3) * 0.5; g.globalAlpha = 0.22 * (1 - k); g.fillStyle = cols[i]; g.beginPath(); g.moveTo(a.x + (i - 2) * 26, a.y - 330); g.lineTo(a.x + Math.sin(an) * 150 - 40, a.y + 30); g.lineTo(a.x + Math.sin(an) * 150 + 40, a.y + 30); g.closePath(); g.fill(); } g.restore(); }); };
+  A.songbuff = (R, a) => floatNotes(R, a.x, a.y - 20, 9, ['#ff9ff3', '#ffe066', '#7df9ff']);
   A.water = (R, a, b, ev, c) => { lunge(R, ev, a, b, 0.2); proj(R, a, b, 380, 8, (g, x, y, ang) => { g.save(); g.translate(x, y); g.rotate(ang); g.strokeStyle = c; g.lineWidth = 7; g.beginPath(); g.arc(-8, 0, 18, -1.2, 1.2); g.stroke();
       g.strokeStyle = '#e8fbff'; g.lineWidth = 2.5; g.beginPath(); g.arc(-8, 0, 21, -1.0, 1.0); g.stroke(); g.restore(); },
     () => { sparks(R, b.x, b.y, 26, [c, '#e8fbff', '#2a9df4'], 5, 0.25); R.rings.push({ x: b.x, y: b.y, t0: R.now(), r: 55, color: c }); }); };

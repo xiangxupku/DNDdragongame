@@ -99,7 +99,8 @@ const HOW = [
     <p>Fast heroes can <b>💨 DODGE</b> attacks and might <b>⚡ COUNTER</b> (hit back). Fast enemies can dodge you too!</p>
     <h3>Effects</h3>
     <table>${Object.values(STATUS).map(x => `<tr><td>${x.icon}</td><td><b>${x.name}</b>${x.dot ? ` (−${x.dot} HP every turn)` : ''}${x.skip ? ' (lose your turn)' : ''}</td></tr>`).join('')}</table>
-    <h3>🌟 God Power</h3><p>It charges 1 pip every turn. When all 6 are full: <b>Divine Balance</b> heals and revives your whole team and smites every enemy!</p>`],
+    <h3>🌟 God Power</h3><p>It charges 1 pip every turn. When all 6 are full: <b>Divine Balance</b> heals and revives your whole team and smites every enemy!</p>
+    <h3>🎵 Musicians and the Encore</h3><p>When a <b>Musician</b> (Rockstar, War Drummer, DJ, Opera Singer or Bard) attacks, uses a move or heals, they play a note. ${ENCORE_AT} notes start an <b>ENCORE</b>: the team heals and gets Inspired, and enemies near the Musician get blasted. Two or more Musicians make a <b>band</b> and only need ${ENCORE_AT - 1} notes!</p>`],
   ['stats', '📊 Stats & levels', () => `
     <table>${Object.keys(STAT_NAMES).map(k => `<tr><td><b>${STAT_NAMES[k]}</b></td><td>${STAT_HELP[k]}</td></tr>`).join('')}</table>
     <h3>Leveling up</h3>
@@ -256,7 +257,7 @@ function renderPick() {
     ${Object.keys(STAT_NAMES).map(s => `<div class="cdStat"><span>${STAT_NAMES[s]}</span><span class="sb"><i style="width:${Math.min(100, C.base[s] * 12.5)}%;background:${STAT_COLORS[s]}"></i></span><b>${C.base[s]}</b></div>`).join('')}
     <div class="muted" style="margin:4px 0">❤️ HP ${C.hp} · 🛡️ Armor +${C.ac} · 💚 Heal ${C.heal[0]}d${C.heal[1]}${C.healer ? ' (+cures)' : ''}</div>
     ${mv('⚔️', C.atk, `${C.atk.dice[0]}d${C.atk.dice[1]}${C.atk.hits ? ' ×' + C.atk.hits : ''}, range ${C.atk.range}${C.atk.lifesteal ? ', drinks HP' : ''}${C.atk.effect ? ', may cause ' + STATUS[C.atk.effect.type].icon : ''}`)}
-    ${mv('💥', C.ability)}${mv('🔮', C.spell)}`;
+    ${mv('💥', C.ability)}${mv('🔮', C.spell)}${roleOf(draft.cls) === 'music' ? `<div class="cdMove">🎶 <b>Encore</b> — every move plays a note. ${ENCORE_AT} notes = your team heals and is Inspired, and enemies near you get blasted! With 2 or more Musicians you only need ${ENCORE_AT - 1}.</div>` : ''}`;
   drawPickPreview();
 }
 function drawPickPreview() {
@@ -273,7 +274,7 @@ function openQuiz(i = 0, ans = []) {
     const Q = QUIZ[i];
     box.innerHTML = `<div class="card wide"><h2>🧭 Which class are you?</h2><p class="muted">Question ${i + 1} of ${QUIZ.length}</p>
       <div class="qBar"><i style="width:${i / QUIZ.length * 100}%"></i></div><h3 style="color:#fff">${esc(Q.q)}</h3>
-      ${Q.a.map((o, j) => `<button class="quizOpt" data-j="${j}"><b>${'ABCD'[j]}</b>${esc(o[0])}</button>`).join('')}
+      ${Q.a.map((o, j) => `<button class="quizOpt" data-j="${j}"><b>${'ABCDE'[j]}</b>${esc(o[0])}</button>`).join('')}
       <p>${i ? '<button id="qBack">⬅ Back</button> ' : ''}<button id="popOk">Close</button></p></div>`;
     box.style.display = 'flex';
     box.querySelectorAll('.quizOpt').forEach(b => b.onclick = () => openQuiz(i + 1, ans.concat([+b.dataset.j])));
@@ -286,7 +287,7 @@ function openQuiz(i = 0, ans = []) {
   const order = Object.keys(CLASS_ROLES).sort((a, b) => (score[b] || 0) - (score[a] || 0));
   const top = order[0], second = order.find(r => r !== top && score[r]) || order[1];
   const code = [['E', 'I'], ['S', 'N'], ['T', 'F'], ['J', 'P']].map(([x, y]) => (L[x] || 0) > (L[y] || 0) ? x : (L[y] || 0) > (L[x] || 0) ? y : [x, y][ans.reduce((a, b) => a + b, 0) % 2]).join('');
-  const seed = ans.reduce((a, b) => a * 4 + b, 0), R = CLASS_ROLES[top], cl = R.classes;
+  const seed = ans.reduce((a, b) => a * 5 + b, 0), R = CLASS_ROLES[top], cl = R.classes;
   const picks = [0, 1, 2].map(n => cl[(seed + n) % cl.length]).filter((v, x, a) => a.indexOf(v) === x);
   const also = CLASS_ROLES[second].classes[seed % CLASS_ROLES[second].classes.length];
   const card = k => { const C = CLASSES[k]; return `<button class="ccard" style="--cc:${C.color};min-width:120px" data-pick="${k}"><span class="cic">${C.icon}</span><b>${C.name}</b><span class="crole">${esc(C.desc)}</span></button>`; };
@@ -771,6 +772,7 @@ function renderSide() {
       ${pet}
       ${(MAPS[s.map].stages[s.stage] || {}).underwater && s.phase === 'battle' ? bar(me.air ?? AIR_MAX, AIR_MAX, '#7df9ff', `🫧 Air ${me.air ?? AIR_MAX}/${AIR_MAX}${(me.air ?? AIR_MAX) <= 1 ? ' — GET A BUBBLE!' : ''}`) : ''}
       ${questLine(s)}
+      ${isMusician(me) ? `<div title="Attack, use a move or heal to play a note. When it is full: ENCORE!">🎵 Encore <b style="color:#ff9ff3;letter-spacing:3px">${'♪'.repeat(me.notes || 0)}</b><span class="muted" style="letter-spacing:3px">${'♪'.repeat(Math.max(0, ENCORE_AT - (s.players.filter(q => q.alive && isMusician(q) && (q === me || !s.pvp || (me.team && q.team === me.team))).length > 1 ? 1 : 0) - (me.notes || 0)))}</span></div>` : ''}
       <div title="Charges 1 per turn. When full: Divine Balance">🌟 God Power <span class="pips">${[0, 1, 2, 3, 4, 5].map(i => `<span class="${i < me.god ? 'f' : ''}"></span>`).join('')}</span></div>`;
     // equipment slots
     const slots = [['weapon', '🗡️ Weapon'], ['armor', '🛡️ Armor'], ['offhand', '✋ Off-hand'], ['pants', '👖 Pants'], ['boots', '👢 Boots']];
@@ -910,7 +912,7 @@ function renderModal() {
       ${isHost ? '<button class="gold big" id="mAgain">⚔️ Play again (keep levels)</button><br><button class="big shine" id="mHarder" title="Keep your levels, gear and dragons — but everything is harder">🔥 New Game+ (harder!)</button><br>' : ''}<button id="mMenu">Main menu</button>`;
   } else if (s.phase === 'victory') {
     const school = !s.arena && MAPS[s.map].type === 'school';
-    h = `<h2>${s.arena ? '👑 Arena Champion!' : '🏆 YOU WIN!'}</h2><p>${s.arena ? 'You defeated every dragon in the arena.' : `You made peace with ${s.queens.length} dragon queens, beat the Timekeeper, survived ${SCHOOL_DAYS} days at Yorkson Creek Middle School, beat PEARL in the SkyWing Arena${MAPS[s.map].epilogue ? ', and won the LAST STAND against ALL the queens at once' : ''}!<br>The gods smile on you, scavenger — the world is balanced!`}</p>
+    h = `<h2>${s.arena ? '👑 Arena Champion!' : '🏆 YOU WIN!'}</h2><p>${s.arena ? 'You defeated every dragon in the arena.' : s.story2 ? `You found all ${TOTAL_SHARDS} shards, closed every rift, beat the 5 Crystal Generals and stopped CRYSTAL VEX!<br>The Star Crystal is whole again, and all ${TOTAL_SHARDS} worlds are saved!` : `You made peace with ${s.queens.length} dragon queens, beat the Timekeeper, survived ${SCHOOL_DAYS} days at Yorkson Creek Middle School, beat PEARL in the SkyWing Arena${MAPS[s.map].epilogue ? ', and won the LAST STAND against ALL the queens at once' : ''}!<br>The gods smile on you, scavenger — the world is balanced!`}</p>
       ${isHost ? '<button class="gold big" id="mAgain">⚔️ Play again (keep levels)</button><br><button class="big shine" id="mHarder" title="Keep your levels, gear and dragons — but everything is harder">🔥 New Game+ (harder!)</button><br>' : ''}<button id="mMenu">Main menu</button>`;
     if (!school && !s.arena) h = h.replace('YOU WIN', 'VICTORY');
   }
@@ -2132,6 +2134,7 @@ var CS_MUSIC = { intro: 'storm', mudfall: 'pond', village_in: 'village', chef: '
   timewarp: 'wonder', invasion: 'danger', chains: 'epic', pearl: 'pearl', summoned: 'laststand', fightcredits: 'danger', credits: 'credits', towerclimb: 'tower' };
 function themeFor(s) {
   if (!s || s.phase === 'lobby') return 'menu';
+  if (s.story2 && !s.arena && !s.rush && ['clear', 'levelup', 'victory'].includes(s.phase)) return 'crystaltheme'; // 💎 Story 2's theme song
   if (s.phase === 'victory') return 'victory';
   if (s.phase === 'over') return 'sad';
   if (s.phase === 'theend') return 'credits';
@@ -2742,4 +2745,4 @@ CUTSCENES.crystalend = [
     csCrystal(g, W / 2, 270, 2.4, t);
   } },
 ];
-Object.assign(CS_MUSIC, { crystal: 'shattered', crystalend: 'credits' });
+Object.assign(CS_MUSIC, { crystal: 'crystaltheme', crystalend: 'crystaltheme' });

@@ -175,22 +175,22 @@ const CLASSES = {
     spell: { name: 'Warm Ashes', mp: 5, target: 'party', partyHeal: [2, 8], shield: 6, desc: 'Team heals 2d8 + 6 shield' },
     heal: [2, 6] },
   // ---- the newest classes ----
-  guardian: { name: 'Guardian', icon: '🧱', color: '#7f8c8d', hp: 52, ac: 5, base: { spd: 2, str: 4, eng: 2, lck: 2, res: 7 }, desc: 'A living wall. Takes the hits so friends don\'t have to.', extra: true, isNew: true,
+  guardian: { name: 'Guardian', icon: '🧱', color: '#7f8c8d', hp: 52, ac: 5, base: { spd: 2, str: 4, eng: 2, lck: 2, res: 7 }, desc: 'A living wall. Takes the hits so friends don\'t have to.', extra: true,
     atk: { name: 'Shield Slam', dice: [1, 8], range: 1, stat: 'str', effect: { type: 'stun', turns: [1, 1], chance: 0.2 } },
     ability: { name: 'Stone Wall', mp: 4, target: 'self', shield: 22, self: { type: 'tough', turns: 3 }, desc: '22 shield + Tough for 3 turns' },
     spell: { name: 'Protect Everyone', mp: 5, target: 'party', shield: 10, party: { type: 'tough', turns: 2 }, desc: 'All allies: 10 shield + Tough' },
     heal: [1, 8] },
-  viking: { name: 'Viking', icon: '⚓', color: '#a04000', hp: 46, ac: 2, base: { spd: 3, str: 7, eng: 1, lck: 3, res: 4 }, desc: 'A wild sea warrior with a huge axe and a battle horn.', extra: true, isNew: true,
+  viking: { name: 'Viking', icon: '⚓', color: '#a04000', hp: 46, ac: 2, base: { spd: 3, str: 7, eng: 1, lck: 3, res: 4 }, desc: 'A wild sea warrior with a huge axe and a battle horn.', extra: true,
     atk: { name: 'Bearded Axe', dice: [1, 12], range: 1, stat: 'str' },
     ability: { name: 'Berserk Charge', mp: 5, dice: [2, 10], range: 1, stat: 'str', self: { type: 'rage', turns: 2 }, desc: '2d10 charge, then Rage (+4 dmg)' },
     spell: { name: 'Battle Horn', mp: 4, target: 'party', party: { type: 'mighty', turns: 2 }, desc: 'All allies Strong (+5 damage) for 2 turns' },
     heal: [1, 6] },
-  witch: { name: 'Witch', icon: '🧹', color: '#27ae60', hp: 30, ac: 1, base: { spd: 3, str: 1, eng: 7, lck: 4, res: 2 }, desc: 'Brews poison and turns enemies into frogs (almost).', extra: true, isNew: true,
+  witch: { name: 'Witch', icon: '🧹', color: '#27ae60', hp: 30, ac: 1, base: { spd: 3, str: 1, eng: 7, lck: 4, res: 2 }, desc: 'Brews poison and turns enemies into frogs (almost).', extra: true,
     atk: { name: 'Hex Bolt', dice: [1, 8], range: 5, stat: 'eng', effect: { type: 'poison', turns: [2, 2], chance: 0.3 } },
     ability: { name: 'Bubbling Cauldron', mp: 5, dice: [2, 8], range: 5, aoe: 1, stat: 'eng', auto: true, effect: { type: 'poison', turns: [2, 3], chance: 0.7 }, desc: 'Poison bubbles splash an area' },
     spell: { name: 'Frog Curse', mp: 5, dice: [2, 6], range: 5, stat: 'eng', auto: true, effect: { type: 'hexed', turns: [3, 3], chance: 1 }, desc: '2d6 + Hexed (ribbit!)' },
     heal: [1, 6] },
-  sniper: { name: 'Sniper', icon: '🎯', color: '#566573', hp: 32, ac: 2, base: { spd: 4, str: 2, eng: 2, lck: 8, res: 1 }, desc: 'Hits from SUPER far away. Never needs to get close.', extra: true, isNew: true,
+  sniper: { name: 'Sniper', icon: '🎯', color: '#566573', hp: 32, ac: 2, base: { spd: 4, str: 2, eng: 2, lck: 8, res: 1 }, desc: 'Hits from SUPER far away. Never needs to get close.', extra: true,
     atk: { name: 'Long Rifle', dice: [1, 12], range: 8, stat: 'lck' },
     ability: { name: 'Headshot', mp: 5, dice: [3, 10], range: 8, stat: 'lck', desc: '3d10 perfect shot from very far' },
     spell: { name: 'Ghillie Suit', mp: 3, target: 'self', self: { type: 'camo', turns: 3 }, desc: 'Hide: 50% dodge for 3 turns' },
@@ -257,32 +257,56 @@ const CLASSES = {
     ability: { name: 'Tidal Wave', mp: 5, dice: [2, 8], range: 3, aoe: 1, stat: 'str', effect: { type: 'slow', turns: [2, 2], chance: 0.8 }, desc: 'A wave hits an area and slows enemies' },
     spell: { name: 'Coral Wall', mp: 5, target: 'party', shield: 12, party: { type: 'tough', turns: 2 }, desc: 'All allies: 12 shield + Tough for 2 turns' },
     heal: [1, 8] },
+  // ---- 🎵 MUSICIANS: every move plays a note, and 4 notes start an ENCORE ----
+  rockstar: { name: 'Rockstar', icon: '🎸', color: '#e84393', hp: 36, ac: 2, base: { spd: 4, str: 2, eng: 6, lck: 4, res: 1 }, desc: 'LOUD! Blasts dragons with an electric guitar.', extra: true, isNew: true,
+    atk: { name: 'Power Chord', dice: [1, 10], range: 4, stat: 'eng' },
+    ability: { name: 'Guitar Solo', mp: 5, dice: [2, 8], range: 5, aoe: 1, stat: 'eng', auto: true, effect: { type: 'stun', turns: [1, 1], chance: 0.3 }, desc: 'A wild solo: 2d8 area, never misses, may stun' },
+    spell: { name: 'Crowd Goes Wild', mp: 5, target: 'party', party: { type: 'mighty', turns: 2 }, desc: 'All allies Strong (+5 damage) for 2 turns' },
+    heal: [1, 6] },
+  drummer: { name: 'War Drummer', icon: '🥁', color: '#c0392b', hp: 46, ac: 3, base: { spd: 3, str: 6, eng: 2, lck: 2, res: 4 }, desc: 'Giant drums that shake the ground. Tough and up close.', extra: true, isNew: true,
+    atk: { name: 'Drumstick Smash', dice: [1, 6], hits: 2, range: 1, stat: 'str' },
+    ability: { name: 'Thunder Roll', mp: 5, dice: [2, 8], range: 2, aoe: 1, stat: 'str', effect: { type: 'slow', turns: [2, 2], chance: 0.8 }, desc: 'The ground shakes: 2d8 area + slowed' },
+    spell: { name: 'March of Heroes', mp: 5, target: 'party', shield: 10, party: { type: 'tough', turns: 2 }, desc: 'All allies: 10 shield + Tough for 2 turns' },
+    heal: [1, 8] },
+  dj: { name: 'DJ', icon: '🎧', color: '#00b8d4', hp: 34, ac: 2, base: { spd: 6, str: 1, eng: 3, lck: 6, res: 1 }, desc: 'Throws records and drops the bass. Speeds up the whole team.', extra: true, isNew: true,
+    atk: { name: 'Record Throw', dice: [1, 8], range: 6, stat: 'lck' },
+    ability: { name: 'Bass Drop', mp: 5, dice: [2, 8], range: 5, aoe: 1, stat: 'lck', effect: { type: 'blur', turns: [2, 2], chance: 0.8 }, desc: 'BOOM: 2d8 area, enemies get dizzy and miss more' },
+    spell: { name: 'Speed Remix', mp: 4, target: 'party', party: { type: 'haste', turns: 3 }, desc: 'All allies Speedy (+3 walk, +15% dodge) for 3 turns' },
+    heal: [1, 6] },
+  singer: { name: 'Opera Singer', icon: '🎤', color: '#8e44ad', hp: 34, ac: 1, base: { spd: 3, str: 1, eng: 7, lck: 3, res: 3 }, desc: 'A voice so strong it heals friends and puts dragons to sleep.', extra: true, isNew: true,
+    atk: { name: 'High Note', dice: [1, 6], range: 5, stat: 'eng', auto: true },
+    ability: { name: 'Lullaby', mp: 5, dice: [1, 6], range: 5, stat: 'eng', auto: true, effect: { type: 'stun', turns: [1, 1], chance: 0.65 }, desc: '1d6 + 65% to fall asleep (lose a turn)' },
+    spell: { name: 'Healing Aria', mp: 5, target: 'party', partyHeal: [2, 8], cleanse: true, desc: 'Team heals 2d8 + remove bad effects' },
+    heal: [2, 8], healer: true },
 };
 // 🎭 class groups (for the filter buttons and the personality quiz)
 const CLASS_ROLES = {
   fighter: { icon: '⚔️', name: 'Fighters', type: 'The Brave Warrior', classes: ['fighter', 'barbarian', 'viking', 'samurai', 'paladin', 'forgemaster', 'dragonslayer', 'werewolf'] },
   tank:    { icon: '🧱', name: 'Tanks', type: 'The Unbreakable Wall', classes: ['guardian', 'knight', 'tidewarden', 'frostknight'] },
   magic:   { icon: '🔮', name: 'Magic', type: 'The Clever Spellcaster', classes: ['wizard', 'sorcerer', 'witch', 'stormcaller', 'summoner', 'warlock', 'illusionist', 'chronomancer', 'necromancer'] },
-  healer:  { icon: '💚', name: 'Healers', type: 'The Kind Protector', classes: ['cleric', 'fairy', 'moonpriest', 'battlechef', 'druid', 'bard', 'shaman', 'alchemist'] },
+  healer:  { icon: '💚', name: 'Healers', type: 'The Kind Protector', classes: ['cleric', 'fairy', 'moonpriest', 'battlechef', 'druid', 'shaman', 'alchemist'] },
+  music:   { icon: '🎵', name: 'Musicians', type: 'The Star of the Show', classes: ['rockstar', 'drummer', 'dj', 'singer', 'bard'] },
   sneaky:  { icon: '💨', name: 'Fast & Sneaky', type: 'The Speedy Trickster', classes: ['rogue', 'ninja', 'jester', 'flamedancer', 'monk', 'vampire', 'pirate'] },
   legend:  { icon: '👑', name: 'Legendary', type: 'The Living Legend', classes: ['dragonknight', 'starcaller', 'shadowlord', 'champion', 'rushmaster', 'phoenix'] },
   ranged:  { icon: '🏹', name: 'Ranged', type: 'The Sharp-Eyed Hunter', classes: ['ranger', 'sniper', 'falconer', 'gunslinger', 'artificer', 'beastmaster'] },
 };
 // 👑 how each Legendary class is unlocked (saved on this device)
 const LEGEND_HOW = { story: 'Beat the whole story (any ending)', end_peace: 'Get the 🕊️ Peace Ending', end_shadow: 'Get the 🌑 Shadow Ending', end_hero: 'Get the ⚔️ Hero Ending', rush: 'Finish the ⏱️ Boss Rush', ngplus: 'Beat the story on 🔥 New Game+' };
+const ENCORE_AT = 4; // 🎵 a Musician's moves each play a note; this many notes = an ENCORE (one less when 2+ Musicians play together)
+function isMusician(p) { return !!p && CLASS_ROLES.music.classes.includes(p.cls); }
 function roleOf(cls) { for (const k in CLASS_ROLES) if (CLASS_ROLES[k].classes.includes(cls)) return k; return 'fighter'; }
-// 🧭 personality quiz: 5 questions, answers A-D
+// 🧭 personality quiz: 5 questions, answers A-E
 const QUIZ = [
   { q: 'A HUGE dragon blocks the road. What do you do?', a: [
     ['Charge right at it! ⚔️', 'fighter', 'ET'], ['Cast a giant spell from far away 🔮', 'magic', 'IN'], ['Stand in front of my friends 🛡️', 'tank', 'FJ'], ['Sneak around it quietly 🥷', 'sneaky', 'IP']] },
   { q: 'What do you like to do on a free day?', a: [
-    ['Play sports outside ⚽', 'fighter', 'ES'], ['Read, build or invent things 📚', 'magic', 'IN'], ['Hang out and help my friends 🤗', 'healer', 'EF'], ['Explore somewhere new 🗺️', 'ranged', 'NP']] },
+    ['Play sports outside ⚽', 'fighter', 'ES'], ['Read, build or invent things 📚', 'magic', 'IN'], ['Hang out and help my friends 🤗', 'healer', 'EF'], ['Explore somewhere new 🗺️', 'ranged', 'NP'], ['Sing, dance or play music 🎵', 'music', 'EF']] },
   { q: 'Pick your pet dragon:', a: [
     ['A giant strong one that nothing can hurt 🐉', 'tank', 'SJ'], ['A smart one that knows magic ✨', 'magic', 'NT'], ['A gentle one that heals 💚', 'healer', 'FJ'], ['A tiny fast one nobody can catch 💨', 'sneaky', 'EP']] },
   { q: 'Your friend is in trouble. You…', a: [
-    ['Jump in and fight for them! 💪', 'fighter', 'ES'], ['Make a clever plan 🧠', 'magic', 'TJ'], ['Heal them and cheer them up 😊', 'healer', 'EF'], ['Hit the bad guys from far away 🏹', 'ranged', 'IT']] },
+    ['Jump in and fight for them! 💪', 'fighter', 'ES'], ['Make a clever plan 🧠', 'magic', 'TJ'], ['Heal them and cheer them up 😊', 'healer', 'EF'], ['Hit the bad guys from far away 🏹', 'ranged', 'IT'], ['Start a song that makes everyone brave 🎶', 'music', 'EF']] },
   { q: 'Pick a superpower:', a: [
-    ['Super strength 💪', 'fighter', 'S'], ['Control time or minds 🌀', 'magic', 'N'], ['Healing touch 💚', 'healer', 'F'], ['Super speed ⚡', 'sneaky', 'P']] },
+    ['Super strength 💪', 'fighter', 'S'], ['Control time or minds 🌀', 'magic', 'N'], ['Healing touch 💚', 'healer', 'F'], ['Super speed ⚡', 'sneaky', 'P'], ['Music that moves the whole world 🎸', 'music', 'N']] },
 ];
 
 const PHB_CLASSES = ['barbarian', 'bard', 'cleric', 'druid', 'fighter', 'monk', 'paladin', 'ranger', 'rogue', 'sorcerer', 'warlock', 'wizard'];

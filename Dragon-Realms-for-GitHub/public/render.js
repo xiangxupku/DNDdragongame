@@ -103,6 +103,7 @@ class Renderer {
       case 'level': { const c = this.center(ev.id); if (typeof ANIM !== 'undefined') ANIM.holy(this, c, c, {}, '#ffd700'); this.rings.push({ x: c.x, y: c.y, t0: now, r: 90, color: '#ffd700' }); this.texts.push({ x: c.x, y: c.y - 60, text: 'LEVEL UP!', color: '#ffd700', t0: now, big: true }); break; }
       case 'trap': { const c = this.center(ev.id); this.burst(c.x, c.y, 25, FX_COLORS.fire); break; }
       case 'boom': { const c = this.center(ev.id); this.burst(c.x, c.y, 50, FX_COLORS.fire); this.shake = 12; this.rings.push({ x: c.x, y: c.y, t0: now, r: 70, color: '#f60' }); break; }
+      case 'encore': { const c = this.center(ev.id); if (typeof ANIM !== 'undefined') ANIM.encore(this, c); this.texts.push({ x: c.x, y: c.y - 64, text: '🎶 ENCORE! 🎶', color: '#ff9ff3', t0: now, big: true }); break; }
       case 'god': this.godFlash = now; this.shake = 16; break;
       case 'warp': this.warp = now; this.shake = 10; break;
       case 'wipe': this.wipeT = now; break;
@@ -120,7 +121,7 @@ class Renderer {
       case 'wheel': if (this.onWheel) this.onWheel(ev); break;
       case 'hatch': { const c = this.center(ev.id); this.burst(c.x, c.y - 20, 40, ['#fff', '#ffe066', TRIBES[ev.tribe].wing]); this.rings.push({ x: c.x, y: c.y, t0: now, r: 80, color: '#ffe066' });
         this.texts.push({ x: c.x, y: c.y - 60, text: '🥚 HATCHED!', color: '#ffe066', t0: now, big: true }); break; }
-      case 'buff': { const c = this.center(ev.id); this.rings.push({ x: c.x, y: c.y, t0: now, r: 60, color: ev.color });
+      case 'buff': { const c = this.center(ev.id); if (ev.song && typeof ANIM !== 'undefined') ANIM.songbuff(this, c); this.rings.push({ x: c.x, y: c.y, t0: now, r: 60, color: ev.color });
         for (let i = 0; i < 24; i++) this.parts.push({ x: c.x + (Math.random() - .5) * 40, y: c.y + 20, vx: 0, vy: -1.5 - Math.random(), life: 45, max: 45, color: ev.color, size: 3, type: 'spark' }); break; }
     }
   }
@@ -132,7 +133,7 @@ class Renderer {
     const a = this.center(ev.from), b = this.center(ev.to);
     try { ANIM[st[0]](this, a, b, ev, st[1] || ev.color || '#fff'); } catch (e) { return false; }
     if (typeof music !== 'undefined') { const snd = { arrow: 'arrow', volley: 'arrow', bullet: 'gun', bullet3: 'gun', fire: 'fire', ice: 'ice', bone: 'ice', lightning: 'thunder', holy: 'magic', moon: 'magic', arcane: 'magic', missiles: 'magic', chaos: 'magic',
-      dark: 'dark', nature: 'magic', music: 'chirp', potion: 'goo', water: 'water', pan: 'bonk', axe: 'bighit', hammer: 'bonk', punch: 'punch', flurry: 'punch', time: 'tick', meteor: 'boom', bite: 'bite', claw: 'bite', falcon: 'chirp' }[st[0]]; if (snd) setTimeout(() => music.sfx(snd), 60); }
+      dark: 'dark', nature: 'magic', music: 'chirp', guitar: 'guitar', solo: 'solo', drums: 'drums', quake: 'drumroll', record: 'scratch', bass: 'bassdrop', voice: 'highnote', lullaby: 'lullaby', potion: 'goo', water: 'water', pan: 'bonk', axe: 'bighit', hammer: 'bonk', punch: 'punch', flurry: 'punch', time: 'tick', meteor: 'boom', bite: 'bite', claw: 'bite', falcon: 'chirp' }[st[0]]; if (snd) setTimeout(() => music.sfx(snd), 60); }
     if (ev.aoe) setTimeout(() => this.rings.push({ x: b.x, y: b.y, t0: this.now(), r: TS * 1.5, color: st[1] || '#fff' }), 300);
     return true;
   }

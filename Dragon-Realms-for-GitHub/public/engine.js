@@ -593,7 +593,7 @@ class Engine {
   placePlayers(spawns) {
     const s = this.s;
     s.players.forEach(p => { p.x = -9; p.y = -9; });
-    s.players.forEach((p, i) => { if (p.away) return; const sp = spawns[i % spawns.length]; const f = this.freeNear(sp[0], sp[1]); p.x = f.x; p.y = f.y; p.status = {}; p.shield = 0; p.reborn = false; });
+    s.players.forEach((p, i) => { if (p.away) return; const sp = spawns[i % spawns.length]; const f = this.freeNear(sp[0], sp[1]); p.x = f.x; p.y = f.y; p.status = {}; p.shield = 0; p.reborn = false; p.notes = 0; });
   }
   buildStage() {
     const s = this.s, M = MAPS[s.map];
@@ -1967,7 +1967,7 @@ class Engine {
         if (torch && torch.burn && v.alive && Math.random() < torch.burn) { this.addStatus(v, 'burn', 2); txt += ' 🔥'; }
         parts.push(txt);
       }
-    } else this.fx({ kind: 'buff', id: p.id, color: C.color });
+    } else this.fx({ kind: 'buff', id: p.id, color: C.color, song: isMusician(p) ? p.cls : undefined });
     const targets = tt === 'party' ? this.alivePlayers() : (tt === 'self' ? [p] : []);
     for (const q of targets) {
       if (spec.party) this.addStatus(q, spec.party.type, spec.party.turns);
@@ -1981,6 +1981,7 @@ class Engine {
     const res = parts.join(', ');
     this.log(`${C.icon} ${p.name} uses ${spec.name}: ${res}`);
     this.fx({ kind: 'dice', who: p.name, label: spec.name, rolls, result: res });
+    this.playNote(p);
     if (counterBy && counterBy.alive && p.alive && Math.random() < ENEMY_COUNTER) { // the enemy fights back!
       const D = edef(counterBy);
       if (cheb(counterBy, p) <= D.a1.range) { this.fx({ kind: 'text', id: counterBy.id, text: '⚡ COUNTER!', color: '#f66' }); this.inCounter = true; this.enemyAttack(counterBy, p, 'a1'); this.inCounter = false; this.checkEnd(); }
@@ -2009,7 +2010,22 @@ class Engine {
     const res = `${t.name} +${g} HP${extra}`;
     this.log(`💚 ${p.name} heals ${res}`);
     this.fx({ kind: 'dice', who: p.name, label: 'Heal', rolls: dice.map(v => ({ s: C.heal[1], v })), result: res });
+    this.playNote(p);
     return null;
+  }
+  // 🎵 Musicians: every move plays a note. Enough notes = ENCORE: the team heals and gets Inspired, and nearby enemies get blasted
+  notesNeeded(p) { return ENCORE_AT - (this.alivePlayers().filter(q => isMusician(q) && (q === p || !this.s.pvp || (p.team && q.team === p.team))).length > 1 ? 1 : 0); }
+  playNote(p) {
+    const s = this.s; if (!isMusician(p) || s.phase !== 'battle' || !p.alive) return;
+    p.notes = (p.notes || 0) + 1; const need = p.noteMax = this.notesNeeded(p);
+    if (p.notes < need) { this.fx({ kind: 'text', id: p.id, text: `🎵 ${p.notes}/${need}`, color: '#ff9ff3' }); return; }
+    p.notes = 0; const C = CLASSES[p.cls], mine = q => q === p || !s.pvp || (p.team && q.team === p.team);
+    this.fx({ kind: 'encore', id: p.id, cls: p.cls });
+    const h = sumA(roll(2, 6)) + p.lvl, dmg = sumA(roll(2, 6)) + p.lvl;
+    for (const q of this.alivePlayers().filter(mine)) { this.heal(q, h); this.addStatus(q, 'inspired', 2); }
+    const foes = (s.pvp ? this.alivePlayers().filter(q => !mine(q)) : this.aliveEnemies()).filter(e => cheb(e, p) <= 5);
+    for (const e of foes) this.hurt(e, dmg, p);
+    this.log(`🎶🎉 ${p.name} plays an ENCORE! ${C.icon} The team heals ${h} and is Inspired${foes.length ? `, and the music blasts ${foes.length} ${foes.length > 1 ? 'enemies' : 'enemy'} for ${dmg}` : ''}!${need < ENCORE_AT ? ' (🎼 BAND BONUS: only 3 notes needed!)' : ''}`);
   }
   doItem(p, slot, targetId, free) {
     if (!free && p.itemUsed) return 'Only 1 item per turn';

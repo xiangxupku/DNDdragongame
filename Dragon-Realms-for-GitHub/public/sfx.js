@@ -75,6 +75,17 @@ Object.assign(Music.prototype, {
       case 'teleport': this.ft(200, 2400, t, 0.6, 'sine', 0.15); this.notes([1568, 2093, 2637], t + 0.4, 0.06, 'sine', 0.08); break;
       case 'free': this.notes([523, 659, 784, 1047, 1319], t, 0.12, 'sine', 0.1); this.notes([1568, 1319], t + 0.65, 0.15, 'triangle', 0.06); break;
       case 'break': this.fn(t, 0.25, 'highpass', 2000, 800, 0.6); this.ft(600, 150, t, 0.3, 'square', 0.12); break;
+      // 🎵 instruments for the Musicians
+      case 'guitar': [110, 165, 220].forEach(f => { this.ft(f, f, t, 0.45, 'sawtooth', 0.09); this.ft(f * 1.008, f, t, 0.45, 'square', 0.05); }); break;
+      case 'solo': this.notes([440, 523, 587, 659, 784, 880, 784, 1047], t, 0.075, 'sawtooth', 0.09, 0.14); [110, 165].forEach(f => this.ft(f, f, t, 0.7, 'sawtooth', 0.06)); break;
+      case 'drums': [0, 0.16].forEach(d => { this.ft(170, 60, t + d, 0.18, 'sine', 0.45); this.fn(t + d, 0.06, 'lowpass', 1500, 300, 0.35); }); break;
+      case 'drumroll': for (let i = 0; i < 8; i++) this.ft(130 + i * 5, 55, t + i * 0.055, 0.14, 'sine', 0.2 + i * 0.03); this.fn(t + 0.44, 0.5, 'lowpass', 700, 80, 0.7); break;
+      case 'scratch': this.fn(t, 0.09, 'bandpass', 900, 3500, 0.6); this.fn(t + 0.1, 0.1, 'bandpass', 3500, 700, 0.6); break;
+      case 'bassdrop': this.ft(300, 900, t, 0.32, 'sawtooth', 0.06); this.ft(160, 32, t + 0.34, 0.8, 'sine', 0.55); this.ft(80, 40, t + 0.34, 0.6, 'square', 0.08); break;
+      case 'highnote': this.ft(880, 1175, t, 0.12, 'triangle', 0.12); this.ft(1175, 1175, t + 0.1, 0.5, 'triangle', 0.13); this.ft(1181, 1168, t + 0.1, 0.5, 'sine', 0.08); break;
+      case 'lullaby': this.notes([659, 587, 523, 440, 392], t, 0.17, 'sine', 0.13, 0.4); break;
+      case 'encore': [262, 330, 392, 523].forEach(f => this.ft(f, f, t, 0.35, 'sawtooth', 0.05)); [349, 440, 523, 698].forEach(f => this.ft(f, f, t + 0.3, 0.35, 'sawtooth', 0.05)); [392, 494, 587, 784, 1047].forEach(f => this.ft(f, f, t + 0.6, 0.9, 'sawtooth', 0.05));
+        [0, 0.3, 0.6].forEach(x => this.ft(150, 50, t + x, 0.2, 'sine', 0.4)); this.fn(t + 0.6, 0.9, 'highpass', 5000, 8000, 0.2); break;
       case 'snow': this.fn(t, 0.3, 'highpass', 4000, 7000, 0.15); break;
     }
   },
@@ -95,7 +106,8 @@ Object.assign(Music.prototype, {
       case 'warp': this.sfx('teleport'); break;
       case 'wheel': this.sfx('spin'); break;
       case 'hatch': this.sfx('hatch'); break;
-      case 'buff': this.sfx('buff'); break;
+      case 'buff': this.sfx({ rockstar: 'solo', drummer: 'drumroll', dj: 'scratch', singer: 'lullaby' }[e.song] || 'buff'); break;
+      case 'encore': setTimeout(() => this.sfx('encore'), 350); break;
       case 'chest': this.sfx('coin'); break;
       case 'confetti': this.sfx('confetti'); break;
       case 'sink': this.sfx('sink'); break;

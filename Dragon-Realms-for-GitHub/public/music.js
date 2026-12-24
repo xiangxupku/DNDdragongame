@@ -124,9 +124,27 @@ const THEME_SONG = [
   { ...CHORUS, root: 52 }, // the last chorus jumps up higher!
   { prog: [5, 6, 0, 0], root: 52, groove: 'epic', lead: 'brass', harmony: true, fire: true, toms: 'x.x.x..xx.x.x..x', mel: ['12:4 14:4 16:8', '15:4 13:4 15:8', '14:16', '7:4 9:4 14:8'], lyr: ['', 'Dragon Realms!'] },
 ];
-THEMES.menu = { name: 'Dragon Realms: The Theme Song', bpm: 120, root: 50, scale: 'minor', pad: 'choir', lead: 'brass', groove: 'none', density: 0.5, song: THEME_SONG, prog: THEME_SONG.flatMap(x => x.prog) };
-THEMES.menu.bars = THEME_SONG.flatMap(x => { const { prog, mel, lyr, song, ...style } = x; const T = { ...THEMES.menu, ...style }; return prog.map((_, b) => ({ T, mel: mel[b], lyr: lyr[b >> 1] })); });
-THEMES.menu.bars.forEach(b => { b.T.bars = THEMES.menu.bars; });
+const makeSong = (base, parts) => { const S = { density: 0.5, groove: 'none', pad: 'choir', ...base, song: parts, prog: parts.flatMap(x => x.prog) };
+  S.bars = parts.flatMap(x => { const { prog, mel, lyr, ...style } = x; const T = { ...S, ...style, prog: S.prog }; return prog.map((_, b) => ({ T, mel: mel[b], lyr: lyr[b >> 1] })); });
+  S.bars.forEach(b => { b.T.bars = S.bars; }); return S; };
+THEMES.menu = makeSong({ name: 'Dragon Realms: The Theme Song', bpm: 120, root: 50, scale: 'minor', lead: 'brass' }, THEME_SONG);
+// 💎 STORY 2's own theme song: plays in the opening, when you rest between fights, and at the end
+const SHINE = { prog: [3, 4, 0, 5, 3, 4, 0, 0], groove: 'epic', lead: 'brass', harmony: true, arp: true, toms: 'x...x..x.x..x.x.',
+  mel: ['12:8 14:8', '13:4 12:2 13:2 11:8', '11:4 12:4 14:8', '16:4 14:2 12:2 14:8', '14:4 12:4 14:8', '15:4 13:2 14:2 15:8', '16:4 14:4 16:8', '15:2 14:2 13:4 14:8'],
+  lyr: ['Shine, shine, Star Crystal, shine!', 'Thirty lights, all in a line!', 'Piece by piece, we\'ll win the fight,', 'Bring the worlds back to the light!'] };
+const WORLDS = ['7:4 7:4 9:4 8:4', '8:4 6:4 4:8', '9:4 9:4 12:4 11:4', '10:4 9:2 8:2 7:8', '11:4 11:4 9:4 7:4', '8:4 9:4 11:8', '12:4 10:4 12:8', '11:4 10:4 8:8'];
+THEMES.crystaltheme = makeSong({ name: 'Shine, Star Crystal (Story 2 Theme)', bpm: 126, root: 48, scale: 'major', lead: 'bell', resume: true }, [
+  { prog: [5, 3, 0, 4], groove: 'soft', mel: ['7:2 9:2 11:4 12:8', '10:2 12:2 14:4 12:8', '11:2 9:2 7:4 9:8', '8:4 10:4 11:8'], lyr: ['', ''] },
+  { prog: [0, 4, 5, 3, 0, 4, 3, 4], groove: 'skip', arp: true, mel: WORLDS,
+    lyr: ['Thirty worlds are calling me,', 'Past the stars and under the sea.', 'Shining shards are hiding there,', 'Find them all, if you dare!'] },
+  SHINE,
+  { prog: [0, 4, 5, 3, 0, 4, 3, 4], groove: 'pop', lead: 'square', arp: true, mel: WORLDS,
+    lyr: ['Candy hills and pirate bays,', 'Robots, ghosts and a slimy maze!', 'Doctor Vex is on our trail,', 'Run, Vex, run! You will fail!'] },
+  SHINE,
+  { prog: [5, 2, 3, 4], groove: 'soft', arp: true, mel: ['9:8 12:4 11:4', '9:12 11:4', '10:8 12:4 14:4', '15:16'], lyr: ['Ooh-ooh-ooh, ooh-ooh…', 'Ooh-ooh-ooh, ahh!'] },
+  { ...SHINE, root: 50, fire: true },
+  { prog: [3, 4, 0, 0], root: 50, groove: 'epic', lead: 'brass', harmony: true, toms: 'x.x.x..xx.x.x..x', mel: ['12:4 14:4 12:8', '13:4 11:4 13:8', '14:16', '7:4 9:2 11:2 14:8'], lyr: ['', 'Star Crystal, shine!'] },
+]);
 
 class Music {
   constructor() { this.ctx = null; this.on = true; this.theme = null; this.want = 'menu'; this.timer = null; this.pick = 'auto'; try { this.on = localStorage.getItem('dnd_music') !== 'off'; this.pick = localStorage.getItem('dnd_song') || 'auto'; } catch (e) {} }
@@ -152,7 +170,8 @@ class Music {
     else if (this.pick !== 'auto' && THEMES[this.pick]) key = this.pick;
     this.want = key; if (this.ctx && this.theme !== key) this.start(key); }
   start(key) {
-    const T = THEMES[key]; this.theme = key; this.T = T; this.sc = SCALES[T.scale]; this.step = 0;
+    if (this.T && this.T.resume) (this.pos || (this.pos = {}))[this.theme] = Math.floor((this.step % (this.T.prog.length * 16)) / 64) * 64; // remember our place, so the next rest carries on with the song
+    const T = THEMES[key]; this.theme = key; this.T = T; this.sc = SCALES[T.scale]; this.step = (T.resume && this.pos && this.pos[key]) || 0;
     this.nextTime = this.ctx.currentTime + 0.08; this.melody = this.compose(key);
     this.master.gain.cancelScheduledValues(this.ctx.currentTime);
     this.master.gain.setValueAtTime(0, this.ctx.currentTime); this.master.gain.linearRampToValueAtTime(this.on ? 0.16 : 0, this.ctx.currentTime + 0.6);
