@@ -100,7 +100,7 @@ class Renderer {
       case 'text': { const c = this.center(ev.id); this.texts.push({ x: c.x, y: c.y - 50, text: ev.text, color: ev.color || '#fff', t0: now, small: true }); break; }
       case 'die': this.dying[ev.id] = now; { const c = this.center(ev.id); this.burst(c.x, c.y, 40, ['#fff', '#ffd700', '#f80']); this.rings.push({ x: c.x, y: c.y, t0: now, r: 70, color: '#fff' });
         for (let i = 0; i < 18; i++) this.parts.push({ x: c.x + (Math.random() - .5) * 30, y: c.y, vx: (Math.random() - .5) * 0.6, vy: -1.2 - Math.random() * 1.6, life: 60, max: 60, delay: i, color: i % 2 ? '#fff6c8' : '#9fe2ff', size: 3, type: 'spark' }); } break;
-      case 'level': { const c = this.center(ev.id); if (typeof ANIM !== 'undefined') ANIM.holy(this, c, c, {}, '#ffd700'); this.rings.push({ x: c.x, y: c.y, t0: now, r: 90, color: '#ffd700' }); this.texts.push({ x: c.x, y: c.y - 60, text: 'LEVEL UP!', color: '#ffd700', t0: now, big: true }); break; }
+      case 'level': { const c = this.center(ev.id); if (typeof ANIM !== 'undefined') ANIM.holy(this, c, c, {}, '#ffd700'); this.rings.push({ x: c.x, y: c.y, t0: now, r: 90, color: '#ffd700' }); this.texts.push({ x: c.x, y: c.y - 60, text: ev.tool ? '🧰 STORY TOOL!' : 'LEVEL UP!', color: '#ffd700', t0: now, big: true }); break; }
       case 'trap': { const c = this.center(ev.id); this.burst(c.x, c.y, 25, FX_COLORS.fire); break; }
       case 'boom': { const c = this.center(ev.id); this.burst(c.x, c.y, 50, FX_COLORS.fire); this.shake = 12; this.rings.push({ x: c.x, y: c.y, t0: now, r: 70, color: '#f60' }); break; }
       case 'encore': { const c = this.center(ev.id); if (typeof ANIM !== 'undefined') ANIM.encore(this, c); this.texts.push({ x: c.x, y: c.y - 64, text: '🎶 ENCORE! 🎶', color: '#ff9ff3', t0: now, big: true }); break; }
@@ -178,6 +178,10 @@ class Renderer {
       else if (q.kind === 'lostpet') { g.save(); g.translate(X, Y - 6 + Math.abs(Math.sin(t * 5)) * -6); g.scale(0.32, 0.32);
         this.drawDragon(g, { id: 'lostpet', tribe: 'sky', status: {}, alive: true, hp: 1, maxHp: 1, name: '', petMini: true }, 0, 0, t); g.restore();
         g.font = 'bold 10px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffd166'; g.fillText('Squeaky?', X, Y - 26); }
+      else if (q.kind === 'tool') { const T = STORY_TOOLS[q.tool] || {}, a = 0.5 + 0.3 * Math.sin(t * 4); g.save(); g.translate(X, Y - 6); g.save(); g.rotate(t * 0.6); g.fillStyle = `rgba(255,224,102,${a * 0.45})`; for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(-4, 0); g.lineTo(0, -36); g.lineTo(4, 0); g.fill(); } g.restore();
+        g.fillStyle = `rgba(20,14,8,0.75)`; g.strokeStyle = '#ffe066'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 21, 0, 7); g.fill(); g.stroke(); g.font = '26px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(T.icon || '🧰', 0, 9); g.restore();
+        g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(T.name || '', X, Y - 34); g.fillStyle = '#ffe066'; g.fillText(T.name || '', X, Y - 34);
+        if (Math.random() < 0.15) this.parts.push({ x: X + (Math.random() - .5) * 36, y: Y - 10, vx: 0, vy: -0.9, life: 30, max: 30, color: '#fff6a0', size: 2, type: 'spark' }); }
       else if (q.kind === 'gift') { g.fillStyle = `rgba(255,120,200,${0.2 + 0.15 * Math.sin(t * 4)})`; g.beginPath(); g.arc(X, Y, 24, 0, 7); g.fill();
         g.fillStyle = '#e74c3c'; g.fillRect(X - 14, Y - 8, 28, 22); g.fillStyle = '#c0392b'; g.fillRect(X - 16, Y - 12, 32, 7); g.fillStyle = '#ffd700'; g.fillRect(X - 3, Y - 12, 6, 26); g.fillRect(X - 14, Y + 1, 28, 4);
         g.beginPath(); g.ellipse(X - 6, Y - 15, 6, 4, -0.5, 0, 7); g.ellipse(X + 6, Y - 15, 6, 4, 0.5, 0, 7); g.fill();
@@ -819,6 +823,9 @@ class Renderer {
       g.imageSmoothingEnabled = false; if (fl) g.globalAlpha = 0.5;
       g.save(); g.translate(0, 21); g.rotate(walk * 0.01); g.drawImage(pic, -21, -56, 42, 56); g.restore(); g.globalAlpha = p.status && p.status.camo ? 0.45 : 1;
     } else this.drawHeroBody(g, L, fl, walk, p.equip);
+    const wp = p.equip ? gearOf(p, 'weapon') : null; // ⚔️ your weapon shows in your hand
+    if (wp) { g.save(); g.translate(-19, 4); if (wp.price >= 340) { g.globalAlpha *= 0.55 + 0.25 * Math.sin(t * 4); g.fillStyle = { phoenix: '#ff7a1a', rift: '#b388ff', star: '#7df9ff' }[wp.set] || '#ffe066'; g.beginPath(); g.arc(0, -4, 11, 0, 7); g.fill(); g.globalAlpha = p.status && p.status.camo ? 0.45 : 1; }
+      g.font = '16px sans-serif'; g.textAlign = 'center'; g.fillText(wp.icon, 0, 2); g.restore(); }
     if (C) { g.font = '18px sans-serif'; g.textAlign = 'center'; g.fillText(C.icon, 20, 2 + Math.sin(t * 4) * 2); }
     if (p.status && p.status.freeze) { g.fillStyle = 'rgba(170,220,255,0.55)'; this.rr(g, -18, -34, 36, 58, 6); g.fill(); g.strokeStyle = '#fff'; g.stroke(); }
     if (p.status && p.status.root) { g.strokeStyle = '#3c8d2f'; g.lineWidth = 3; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(i * 10, 24); g.quadraticCurveTo(i * 16, 10, i * 6, 4); g.stroke(); } }
@@ -851,6 +858,14 @@ class Renderer {
     const bodyPath = () => { if (girl) { g.beginPath(); g.moveTo(-9, -10); g.lineTo(9, -10); g.lineTo(15, 15); g.lineTo(-15, 15); g.closePath(); } else this.rr(g, -12, -10, 24, 22, 6); };
     bodyPath(); g.fill();
     if (!fl && L.tex && L.tex !== 'none') { g.save(); bodyPath(); g.clip(); this.texPat(g, L, -16, -12, 32, 28, 1, performance.now() / 1000); g.restore(); } // 🎨 texture
+    const am = eq && eq.armor && idur(eq.armor) > 0 ? ITEMS[iid(eq.armor)] : null;
+    if (am && am.plate) { // 🛡️ your armor shows on your hero: chest plate + shoulders
+      g.save(); bodyPath(); g.clip(); g.fillStyle = W(am.plate); g.fillRect(-16, -11, 32, 17); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(-8, -8, 4, 11); g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -10); g.lineTo(0, 6); g.stroke(); g.restore();
+      g.fillStyle = W(am.plate); g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 1.5; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * 12, -7, 6, 4.5, sx * 0.3, 0, 7); g.fill(); g.stroke();
+        if (am.thorns) { g.beginPath(); g.moveTo(sx * 9, -10); g.lineTo(sx * 13, -18); g.lineTo(sx * 16, -9); g.closePath(); g.fill(); g.stroke(); } }
+      if (am.set && !fl) { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -7); g.lineTo(4, -2); g.lineTo(0, 3); g.lineTo(-4, -2); g.closePath(); g.fill(); }
+      g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = 2;
+    }
     bodyPath(); g.stroke(); g.fillStyle = dark; if (girl) g.fillRect(-10, 1, 20, 3); else g.fillRect(-12, 6, 24, 3);
     // arms
     g.fillStyle = W(L.skin); blob(-13, 4, 3.5); blob(13, 4, 3.5);

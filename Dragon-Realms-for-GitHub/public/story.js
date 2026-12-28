@@ -244,5 +244,6 @@ const CHAPTER_TEXT = {
   skytemple: 'The gods lifted you to the Sky Temple, where you faced Origin, the First Dragon — and proved you were worthy. Then Ember said goodbye and became a star.',
 };
 
+for (const k in STORY_TOOLS) { const T = STORY_TOOLS[k]; TALKS['tool:' + k] = { bg: T.bg || (CW[T.at[0]] || {}).talkBg || 'cave', lines: [['narrator', 'happy', `You found the ${T.name}!`], ['hero', 'happy', T.say[0]], ['ember', 'happy', T.say[1]], ['narrator', 'normal', `The whole team gets: ${T.power}.`]] }; }
 CRYSTAL_WORLDS.forEach(w => { CHAPTER_TEXT[w.key] = `Story 2 · World ${w.i + 1} of ${TOTAL_SHARDS}: get the ${w.shard} back from ${w.guard.name}.`; });
 CHAPTER_TEXT.crystalcore = 'Story 2 · The final battle against CRYSTAL VEX.';

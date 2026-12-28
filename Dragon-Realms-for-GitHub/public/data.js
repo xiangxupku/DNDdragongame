@@ -970,6 +970,13 @@ const ITEMS = {
   b_leather: { name: 'Leather Boots', icon: '👢', slot: 'boots', move: 1, dur: 20, price: 45, color: '#5a3418', desc: '+1 walk distance' },
   b_iron:    { name: 'Iron Boots', icon: '🥾', slot: 'boots', ac: 2, dur: 35, price: 70, color: '#7f8c8d', desc: '+2 armor' },
   b_swift:   { name: 'Swift Boots', icon: '👟', slot: 'boots', move: 2, dur: 30, price: 140, color: '#e74c3c', desc: '+2 walk distance' },
+  // 🧰 tools you use from your bag
+  t_net:     { name: 'Dragon Net', icon: '🕸️', desc: 'Throw at an enemy: it is Rooted and Slowed for 2 turns (range 5)', target: 'enemy', price: 35, tool: true },
+  t_dynamite:{ name: 'Dynamite', icon: '🧨', desc: 'Throw at an enemy: 4d6 damage to it and everyone next to it (range 5)', target: 'enemy', price: 60, tool: true },
+  t_firstaid:{ name: 'First Aid Kit', icon: '⛑️', desc: 'Heal the WHOLE team 20 HP', target: 'self', price: 55, tool: true },
+  t_horn:    { name: 'War Horn', icon: '📯', desc: 'The WHOLE team is Inspired for 2 turns (in battle)', target: 'self', price: 50, tool: true },
+  t_smoke:   { name: 'Smoke Pellet', icon: '☁️', desc: 'Hide in smoke: enemies miss you half the time for 2 turns (in battle)', target: 'self', price: 40, tool: true },
+  t_hourglass:{ name: 'Magic Hourglass', icon: '⏳', desc: 'Turn back time: use it after your action to act AGAIN this turn', target: 'self', price: 110, tool: true },
   // food from Chef Gus
   pie:  { name: 'Berry Pie', icon: '🥧', desc: 'Heal 40 HP (you or an ally)', target: 'ally', price: 30 },
   stew: { name: 'Dragon Stew', icon: '🍲', desc: 'Heal 15 HP and Inspired for 3 turns', target: 'self', price: 35 },
@@ -985,6 +992,36 @@ const ITEMS = {
   w_dragon:  { name: 'Dragonfire Blade', icon: '🐉', slot: 'weapon', dmg: 11, hit: 3, dur: 70, price: 500, desc: '+11 damage, +3 hit (crafted)' },
   o_crown:   { name: 'Sea Crown', icon: '👑', slot: 'offhand', ac: 3, hit: 3, spell: 3, dur: 80, price: 400, desc: '+3 armor, +3 hit, +3 Energy damage (the SeaWing treasure)' },
   a_crystal: { name: 'Crystal Armor', icon: '💠', slot: 'armor', ac: 7, dur: 55, price: 320, desc: '+7 armor (crafted)' },
+  // ⚔️ v4.9 THE ARMORY: weapons with powers. inflict = [status, turns, chance], splash = part of the damage also hits enemies next to the target
+  w_spear:   { name: 'Hunter Spear', icon: '🔱', slot: 'weapon', dmg: 3, hit: 3, reach: 1, dur: 40, price: 90, from: '🛒 Blacksmith, chests', desc: '+3 damage, +3 hit. Close-up moves reach 1 square farther' },
+  w_viper:   { name: 'Viper Fangs', icon: '🐍', slot: 'weapon', dmg: 4, hit: 2, inflict: ['poison', 3, 0.35], dur: 45, price: 140, from: '🛒 Blacksmith, chests', desc: '+4 damage, +2 hit. 35% to poison' },
+  w_harp:    { name: 'Battle Harp', icon: '🎼', slot: 'weapon', dmg: 4, hit: 2, mp: 10, note: 1, dur: 45, price: 170, from: '🛒 Blacksmith', desc: '+4 damage, +2 hit, +10 max MP. 🎵 Musicians start every fight with 1 note' },
+  w_bow:     { name: 'Storm Bow', icon: '🏹', slot: 'weapon', dmg: 5, hit: 3, crit: 2, dur: 45, price: 210, from: '🛒 Blacksmith, 🦾 Dr. Vex', desc: '+5 damage, +3 hit. CRITICAL hits happen more' },
+  w_hammer:  { name: 'Thunder Hammer', icon: '🔨', slot: 'weapon', dmg: 6, hit: 1, inflict: ['stun', 1, 0.2], dur: 50, price: 240, from: '🛒 Frost Forge, 🌀 Rift Keepers', desc: '+6 damage, +1 hit. 20% to stun with lightning' },
+  w_phoenix: { name: 'Phoenix Blade', icon: '🔥', slot: 'weapon', dmg: 8, hit: 2, inflict: ['burn', 2, 0.4], set: 'phoenix', dur: 60, price: 340, from: '🛠️ Crafting, ❤️ General Ruby', desc: '+8 damage, +2 hit. 40% to burn. (Phoenix set)' },
+  w_scythe:  { name: 'Moonlight Scythe', icon: '🌙', slot: 'weapon', dmg: 8, hit: 1, drain: 0.2, dur: 60, price: 380, from: '🛠️ Crafting, 💚 General Emerald', desc: '+8 damage, +1 hit. Heals you for 20% of your damage' },
+  w_blaster: { name: 'Vex Blaster', icon: '🦾', slot: 'weapon', dmg: 9, hit: 4, inflict: ['melt', 2, 0.3], dur: 65, price: 420, from: '🦾 Dr. Vex', desc: '+9 damage, +4 hit. 30% to melt with acid' },
+  w_rift:    { name: 'Rift Cutter', icon: '🌀', slot: 'weapon', dmg: 10, hit: 3, splash: 0.4, set: 'rift', dur: 70, price: 480, from: '🌀 Rift Keepers', desc: '+10 damage, +3 hit. 40% of the damage also hits enemies next to your target. (Rift set)' },
+  w_star:    { name: 'Star Crystal Sword', icon: '🌠', slot: 'weapon', dmg: 13, hit: 4, crit: 1, set: 'star', dur: 90, price: 700, from: '🖤 General Obsidian', desc: '+13 damage, +4 hit, more CRITICAL hits. The strongest weapon! (Star set)' },
+  // 🛡️ armor with powers. thorns = damage back, evade = extra dodge, immune = statuses that can't hurt you, regen = HP every turn, warp = chance a hit vanishes
+  a_robe:    { name: 'Wizard Robe', icon: '👘', slot: 'armor', ac: 2, mp: 15, plate: '#5b3cc4', dur: 25, price: 110, from: '🛒 Blacksmith, chests', desc: '+2 armor, +15 max MP' },
+  a_shadow:  { name: 'Shadow Cloak', icon: '🦇', slot: 'armor', ac: 3, evade: 0.1, plate: '#2d2640', dur: 35, price: 170, from: '🛒 Blacksmith, chests', desc: '+3 armor, +10% dodge' },
+  a_spike:   { name: 'Spiked Armor', icon: '🦔', slot: 'armor', ac: 4, thorns: 5, plate: '#7d5a3c', dur: 40, price: 190, from: '🛒 Blacksmith, 🌀 Rift Keepers', desc: '+4 armor. Enemies that hit you up close take 5 damage' },
+  a_frost:   { name: 'Frostguard Armor', icon: '🧊', slot: 'armor', ac: 6, immune: ['freeze', 'slow'], plate: '#8fd8f5', dur: 50, price: 300, from: '🛠️ Crafting, 💙 General Sapphire', desc: '+6 armor. You can\'t be frozen or slowed' },
+  a_phoenix: { name: 'Phoenix Plate', icon: '☀️', slot: 'armor', ac: 7, regen: 4, immune: ['burn'], plate: '#ff7a1a', set: 'phoenix', dur: 60, price: 400, from: '🛠️ Crafting', desc: '+7 armor. Heals 4 HP every turn, and you can\'t be burned. (Phoenix set)' },
+  a_general: { name: 'Crystal General Armor', icon: '💎', slot: 'armor', ac: 8, hp: 20, plate: '#ffc93c', dur: 65, price: 450, from: '💛 General Topaz', desc: '+8 armor, +20 max HP' },
+  a_rift:    { name: 'Rift Armor', icon: '🌌', slot: 'armor', ac: 8, warp: 0.15, plate: '#4a148c', set: 'rift', dur: 70, price: 500, from: '🌀 Rift Keepers', desc: '+8 armor. 15% of hits vanish into a rift. (Rift set)' },
+  a_star:    { name: 'Star Crystal Armor', icon: '🌟', slot: 'armor', ac: 10, hp: 25, thorns: 6, plate: '#7df9ff', set: 'star', dur: 90, price: 750, from: '🦾 Vex Mega-Saucer', desc: '+10 armor, +25 max HP. Enemies that hit you up close take 6 damage. The strongest armor! (Star set)' },
+};
+// ✨ wear the weapon AND the armor of the same set for a bonus
+const GEAR_SETS = { phoenix: { name: 'Phoenix Set', icon: '🔥' }, rift: { name: 'Rift Set', icon: '🌀' }, star: { name: 'Star Crystal Set', icon: '💎' } };
+const SET_BONUS = { dmg: 3, ac: 2 };
+Object.entries({ a_leather: '#8b5a2b', a_chain: '#9aa5ad', a_scale: '#2e8b57', a_crystal: '#7de0ff' }).forEach(([k, c]) => { ITEMS[k].plate = c; });
+// 🎁 Story 2 bosses drop special gear for every hero
+const BOSS_GEAR = {
+  genBoss: { 1: ['w_phoenix'], 2: ['a_frost'], 3: ['w_scythe'], 4: ['a_general'], 5: ['w_star'] },
+  vexBoss: { 1: ['w_bow'], 2: ['w_blaster'], 3: ['w_blaster'], 4: ['a_general'], 5: ['a_star'] },
+  riftBoss: { 1: ['a_spike'], 2: ['w_hammer'], 3: ['w_rift'], 4: ['a_rift'], 5: ['w_rift'], 6: ['a_rift'] },
 };
 // 🛠️ CRAFTING: put items together to make something better
 const CRAFTS = [
@@ -992,12 +1029,18 @@ const CRAFTS = [
   { out: 'pot_str', need: { potion: 1, bomb: 1 } },
   { out: 'pot_res', need: { potion: 1, scale: 1 } },
   { out: 'elixir', need: { potion: 2, gem: 1 } },
+  { out: 't_firstaid', need: { potion: 1, herb: 1 } },
+  { out: 't_dynamite', need: { bomb: 1, ore: 1 } },
   { out: 'w_sword', need: { w_dagger: 1, ore: 2 } },
   { out: 'o_tower', need: { o_shield: 1, ore: 2 } },
   { out: 'b_swift', need: { b_leather: 1, gem: 1 } },
   { out: 'w_frost', need: { w_sword: 1, gem: 2, ore: 1 } },
   { out: 'a_crystal', need: { a_chain: 1, gem: 2, ore: 2 } },
   { out: 'w_dragon', need: { w_axe: 1, scale: 2, gem: 2 } },
+  { out: 'w_phoenix', need: { w_sword: 1, bomb: 2, gem: 2 } },
+  { out: 'w_scythe', need: { w_axe: 1, elixir: 1, gem: 2 } },
+  { out: 'a_frost', need: { a_chain: 1, mana: 2, gem: 2 } },
+  { out: 'a_phoenix', need: { a_scale: 1, elixir: 1, gem: 2 } },
 ];
 const EMOTES = ['👋', '😂', '😡', '😮', '👍', '😎', '💪', 'GG'];
 const RIDE_LVL = 3; // your dragon must be this level to ride it
@@ -1026,7 +1069,7 @@ const BAGS = { bag_small: { name: 'Leather Backpack', icon: '🎒', price: 60, s
 const START_SLOTS = 12, MAX_SLOTS = 25, START_GOLD = 30;
 const SLOT_EVERY = 3, QUEEN_POUCH = 2; // +1 bag slot every 3 levels, +2 for every queen you beat
 const GOLD_PER_KILL = [15, 30], GOLD_PER_QUEEN = 100;
-const CHEST_EXTRA = ['p_cloth', 'p_leather', 'b_leather', 'b_iron', 'pie', 'stew', 'w_sword', 'a_chain', 'b_swift', 'gem', 'gem', 'ore', 'ore', 'pot_speed', 'pot_str', 'pot_res'];
+const CHEST_EXTRA = ['t_net', 't_dynamite', 't_firstaid', 't_horn', 't_smoke', 't_hourglass', 'p_cloth', 'p_leather', 'b_leather', 'b_iron', 'pie', 'stew', 'w_sword', 'a_chain', 'w_spear', 'w_viper', 'a_robe', 'a_shadow', 'b_swift', 'gem', 'gem', 'ore', 'ore', 'pot_speed', 'pot_str', 'pot_res'];
 const LOOT_TABLE = ['pot_speed', 'pot_str', 'pot_res', 'ore', 'gem', 'potion', 'potion', 'potion', 'mana', 'mana', 'herb', 'herb', 'bomb', 'scale', 'clover', 'elixir', 'repair', 'ticket', 'w_dagger', 'o_shield', 'a_leather'];
 
 // ================= PET DRAGONS =================
@@ -1043,10 +1086,10 @@ const PET_MAX = 5;
 const VILLAGE_NPCS = [
   { role: 'inn', name: 'Innkeeper Rosa', icon: '🛏️', shirt: '#c0392b', x: 2, y: 2, house: [1, 0, '#a0412d'], sign: 'Inn', greet: 'Welcome, heroes! Rest here — healing is free.' },
   { role: 'store', name: 'Shopkeeper Bram', icon: '🧪', shirt: '#27ae60', x: 5, y: 2, house: [5, 0, '#2e7d4f'], sign: 'General Store', greet: 'Potions, bombs, tickets… I have it all!',
-    goods: ['potion', 'mana', 'herb', 'pot_speed', 'pot_str', 'pot_res', 'bomb', 'scale', 'clover', 'elixir', 'repair', 'tpstone', 'ticket', 'ore', 'gem'] },
+    goods: ['potion', 'mana', 'herb', 'pot_speed', 'pot_str', 'pot_res', 'bomb', 't_dynamite', 't_net', 't_firstaid', 't_horn', 't_smoke', 't_hourglass', 'scale', 'clover', 'elixir', 'repair', 'tpstone', 'ticket', 'ore', 'gem'] },
   { role: 'bags', name: 'Bag Maker Wren', icon: '🎒', shirt: '#8e44ad', x: 9, y: 2, house: [9, 0, '#6b4c9a'], sign: 'Bag Maker', greet: 'Out of space? My backpacks hold more!', goods: ['bag_small', 'bag_big'] },
   { role: 'smith', name: 'Blacksmith Hilda', icon: '⚒️', shirt: '#34495e', x: 2, y: 6, house: [1, 7, '#3d6e9e'], sign: 'Blacksmith', greet: 'Weapons, armor, shields — and I fix broken armor!',
-    goods: ['w_dagger', 'w_sword', 'w_staff', 'w_axe', 'a_leather', 'a_chain', 'a_scale', 'o_shield', 'o_tower', 'o_torch', 'o_tome', 'o_charm', 'p_cloth', 'p_leather', 'p_dragon', 'b_leather', 'b_iron', 'b_swift'], repair: true },
+    goods: ['w_dagger', 'w_sword', 'w_spear', 'w_staff', 'w_viper', 'w_axe', 'w_harp', 'w_bow', 'a_leather', 'a_robe', 'a_chain', 'a_shadow', 'a_spike', 'a_scale', 'o_shield', 'o_tower', 'o_torch', 'o_tome', 'o_charm', 'p_cloth', 'p_leather', 'p_dragon', 'b_leather', 'b_iron', 'b_swift'], repair: true },
   { role: 'dragon', name: 'Dragon Keeper Ash', icon: '🥚', shirt: '#b9770e', x: 6, y: 6, house: [5, 7, '#b9770e'], sign: 'Dragon Nest', greet: 'Hatch a baby dragon, or let me train yours!',
     goods: ['egg_guard', 'egg_fury', 'egg_battle', 'treat'], train: true },
   { role: 'wheel', name: 'Wheel Master Zed', icon: '🎡', shirt: '#d4ac0d', x: 10, y: 6, house: [9, 7, '#d4ac0d'], sign: 'Wheel of Fortune', greet: 'Step right up! 25 gold a spin!', wheel: true },
@@ -1056,15 +1099,15 @@ const VILLAGE_NPCS = [
 ];
 // 🧳 the traveling trader shows up on every map: sell your loot, buy the basics
 const MERCHANT = { name: 'Trader Tibbs', icon: '🧳', shirt: '#8e5a2b', greet: 'Psst! Traveling trader here. I buy ANYTHING — and I sell the basics. No need to walk over, just shout!',
-  goods: ['potion', 'mana', 'herb', 'repair', 'treat'] };
+  goods: ['potion', 'mana', 'herb', 'repair', 'treat', 't_net', 't_firstaid', 't_dynamite'] };
 // ❄️ FROSTHOLM has its own people, shops and layout (a round plaza around a frozen pond, log cabins)
 const FROST_NPCS = [
   { role: 'inn', name: 'Elder Frida', icon: '🔥', shirt: '#2980b9', x: 1, y: 2, house: [1, 0, '#8e3b2a'], sign: 'Warm Lodge', greet: 'Come in, come in! Sit by the fire — a warm night\'s rest heals everything.' },
   { role: 'store', name: 'Ice Fisher Nils', icon: '🎣', shirt: '#16a085', x: 4, y: 2, house: [4, 0, '#2e6d8e'], sign: 'Fishing Hut', greet: 'Fresh from under the ice! Potions, gems… and Teleport Stones for long trips.',
-    goods: ['potion', 'mana', 'herb', 'pot_res', 'pot_speed', 'scale', 'elixir', 'repair', 'tpstone', 'ticket', 'gem', 'ore'] },
+    goods: ['potion', 'mana', 'herb', 'pot_res', 'pot_speed', 't_dynamite', 't_net', 't_firstaid', 't_horn', 't_hourglass', 'scale', 'elixir', 'repair', 'tpstone', 'ticket', 'gem', 'ore'] },
   { role: 'bags', name: 'Furrier Olga', icon: '🧶', shirt: '#a04000', x: 10, y: 2, house: [10, 0, '#6b4c9a'], sign: 'Fur & Packs', greet: 'Warm fur backpacks! They hold more AND keep your snacks from freezing.', goods: ['bag_small', 'bag_big'] },
   { role: 'smith', name: 'Blacksmith Bjorn', icon: '🔨', shirt: '#2c3e50', x: 1, y: 6, house: [1, 7, '#4a5a6a'], sign: 'Frost Forge', greet: 'My forge never goes cold! Ice blades, crystal armor — and I fix ANY gear.',
-    goods: ['w_sword', 'w_axe', 'w_frost', 'a_chain', 'a_scale', 'a_crystal', 'o_tower', 'o_charm', 'p_dragon', 'b_iron', 'b_swift'], repair: true },
+    goods: ['w_sword', 'w_axe', 'w_bow', 'w_hammer', 'w_frost', 'a_chain', 'a_shadow', 'a_spike', 'a_scale', 'a_crystal', 'o_tower', 'o_charm', 'p_dragon', 'b_iron', 'b_swift'], repair: true },
   { role: 'dragon', name: 'Sled-Dragon Inga', icon: '🛷', shirt: '#b9770e', x: 4, y: 6, house: [4, 7, '#7a5a2a'], sign: 'Dragon Stables', greet: 'My snow dragons pull sleds all day! Want an egg — or should I train your dragon?',
     goods: ['egg_guard', 'egg_fury', 'egg_battle', 'treat'], train: true },
   { role: 'wheel', name: 'Lucky Lars', icon: '🔮', shirt: '#7d3c98', x: 10, y: 6, house: [10, 7, '#5b2c6f'], sign: 'Snow Globe Wheel', greet: 'Shake the snow globe, spin the wheel! 25 gold a spin!', wheel: true },
@@ -1267,7 +1310,11 @@ const ABILITY_BOOK = {
 const ALL_ABILITIES = ABILITY_BOOK.support.concat(ABILITY_BOOK.attack);
 function learnLvl(k) { const a = ALL_ABILITIES.find(x => x.k === k); return a ? a.lvl : 1; }
 function knows(p, k, s) { return (s && s.arena) || p.lvl >= learnLvl(k); }
-function abilitySpec(p, kind) {
+function abilitySpec(p, kind) { // a spear makes close-up moves reach farther
+  const sp = baseSpec(p, kind), w = sp && p.equip ? gearOf(p, 'weapon') : null;
+  return w && w.reach && (sp.target || 'enemy') === 'enemy' && sp.range <= 2 ? { ...sp, range: sp.range + w.reach } : sp;
+}
+function baseSpec(p, kind) {
   const C = CLASSES[p.cls];
   if (kind === 'atk') return C.atk;
   if (kind === 'finisher') return { name: 'Finishing Blow', mp: 10, dice: [4, 10], range: Math.max(2, C.atk.range), aoe: 1, stat: C.atk.stat || 'str', desc: '4d10 that hits around the target' };
@@ -1285,3 +1332,37 @@ function abilitySlot(p, k) {
   const magic = k === 'ability' ? (sp.stat === 'eng' || !!sp.partyHeal) : !!(a && a.magic);
   return (support ? 'sup' : 'atk') + (magic ? 'Magic' : 'Phys');
 }
+
+// ================= 🧰 STORY TOOLS =================
+// You have to FIND each one (walk onto it) before that area's exit opens. The whole team keeps it: it has a power that always works,
+// and in the "later" areas it gives you a shortcut (1 fewer enemy to beat).
+const STORY_TOOLS = {
+  map:      { name: "Captain's Map", icon: '🗺️', at: ['ship', 1], later: [['desert', 2], ['seakingdom', 0]], power: 'Chests have 2× gold', fx: { chest: 2 }, why: 'You need it to find the way up to the top deck', bg: 'storm',
+    say: ['Look! The captain\'s map! It shows the secret stairs to the top deck!', 'And every treasure chest is marked with an X. Double gold for us!'] },
+  rope:     { name: 'Climbing Rope', icon: '🪢', at: ['desert', 1], later: [['darkpeak', 0]], power: '+1 walk distance', fx: { walk: 1 }, why: 'You need it to climb out of the canyon', bg: 'desert',
+    say: ['A strong rope! Now we can climb out of this canyon.', 'Up we go! With this, we can cross any bumpy ground faster.'] },
+  lantern:  { name: 'Moon Lantern', icon: '🏮', at: ['stronghold', 1], later: [['seakingdom', 1], ['frost', 1]], power: '+1 hit chance, and you can\'t be Blurred', fx: { hit: 1, noblur: 1 }, why: 'You need its light to cross the dark bridge', bg: 'night',
+    say: ['It\'s glowing like a tiny moon! Now we can see where the bridge goes.', 'No more tripping in the dark. And no more missing!'] },
+  prisonkey:{ name: 'Prison Key', icon: '🗝️', at: ['volcano', 0], later: [], power: '+1 damage (free dragons cheer for you!)', fx: { dmg: 1 }, why: 'You need it to unlock the prison gate', bg: 'cave',
+    say: ['The guard dropped the key! Quick, unlock the cells!', 'Everyone is free! Now RUN!'] },
+  keycard:  { name: 'Lab Keycard', icon: '💳', at: ['lab', 0], later: [['lab', 1]], power: '+1 magic point every turn', fx: { mpTurn: 1 }, why: 'You need it to open the lab door', bg: 'cave',
+    say: ['A keycard! It says "Professor Grimsby. DO NOT LOSE."', 'Ha! He lost it. Let\'s open that door.'] },
+  compass:  { name: 'Shard Compass', icon: '🧭', at: ['heaven', 0], later: [['mirror', 0], ['dream', 0]], power: '+10% XP', fx: { xp: 0.1 }, why: 'You need it to know where the crystal shards are',
+    say: ['A compass that points at crystal shards! That\'s how we\'ll find all 30!', 'It\'s spinning… there! Someone big is guarding the first one.'] },
+  hook:     { name: 'Grappling Hook', icon: '🪝', at: ['fairy', 0], later: [['storm', 0], ['tomb', 0]], power: '+1 walk distance', fx: { walk: 1 }, why: 'You need it to climb the castle wall',
+    say: ['A grappling hook! Now we can climb the castle wall.', 'Like a real knight. Or a real sneaky thief!'] },
+  spyglass: { name: 'Pirate Spyglass', icon: '🔭', at: ['pirate', 0], later: [['library', 0]], power: '+2 hit chance', fx: { hit: 2 }, why: 'You need it to spot the captain\'s hidden ship',
+    say: ['With this spyglass I can see EVERYTHING! There\'s the captain\'s ship!', 'And I can see right where to hit those dragons.'] },
+  helmet:   { name: 'Bubble Helmet', icon: '🤿', at: ['atlantis', 0], later: [['slime', 0]], power: '+15 max HP', fx: { hp: 15 }, why: 'You need it to breathe in the deep part of Atlantis',
+    say: ['A bubble helmet! Now we can swim down to the throne room.', 'Blub blub! That means "let\'s go"!'] },
+  ghostlamp:{ name: 'Ghost Lamp', icon: '🔦', at: ['ghost', 0], later: [['gemcave', 0], ['underworld', 0]], power: 'You can\'t be Blurred or Hexed', fx: { noblur: 1, nohex: 1 }, why: 'You need it to see the invisible door',
+    say: ['Shine it over there… WOW! There\'s an invisible door!', 'The ghosts can\'t trick us anymore.'] },
+  gear:     { name: 'Golden Gear', icon: '⚙️', at: ['clock', 0], later: [['arcade', 0]], power: '+1 magic point every turn', fx: { mpTurn: 1 }, why: 'You need it to fix the giant clock and move the bridge',
+    say: ['The missing gear! Put it in the giant clock… CLICK!', 'The bridge is moving! And I feel full of energy!'] },
+  jetpack:  { name: 'Moon Jetpack', icon: '🚀', at: ['moon', 0], later: [['alien', 0]], power: '+1 walk distance and +5% dodge', fx: { walk: 1, dodge: 0.05 }, why: 'You need it to fly out of the crater',
+    say: ['A JETPACK! This is the best day of my life!', 'I\'m a dragon and even I want one. Blast off!'] },
+  riftkey:  { name: 'Rift Key', icon: '🔑', at: ['theend', 0], later: [], power: '+2 damage', fx: { dmg: 2 }, why: 'You need it to open the last rift',
+    say: ['The Rift Key. It can open and close every rift there is.', 'This is it, hero. The last world, the last rift, and then… Dr. Vex.'] },
+};
+for (const k in STORY_TOOLS) { const T = STORY_TOOLS[k], S = ([m, i]) => MAPS.find(M => M.key === m).stages[i]; S(T.at).needTool = k; T.later.forEach(a => { S(a).helpTool = k; }); }
+function toolBonus(p, k) { return (p && p.tp && p.tp[k]) || 0; } // the team's story tool powers (set in recalc)

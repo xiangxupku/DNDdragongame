@@ -12,6 +12,7 @@ const blockedTile = tt => tt === 1 || tt === 3 || tt === 4;
 function isDesert(s) { return MAPS[s.map] && MAPS[s.map].key === 'desert' && s.phase === 'battle'; }
 function gearOf(p, slot) { const e = p.equip && p.equip[slot], I = e && ITEMS[iid(e)]; return I && !(I.dur && idur(e) <= 0) ? I : null; } // broken gear does nothing
 const GEAR_SLOTS = ['weapon', 'armor', 'offhand', 'pants', 'boots'];
+function gearSet(p) { const w = gearOf(p, 'weapon'), a = gearOf(p, 'armor'); return w && a && w.set && w.set === a.set ? GEAR_SETS[w.set] : null; } // ✨ matching weapon + armor
 function armorAc(p) { const a = p.equip && p.equip.armor; return a && idur(a) > 0 ? ITEMS[iid(a)].ac : 0; }
 function isRiding(p) { return !!(p.riding && p.pet); }
 function tally(p, k, n = 1) { if (!p || p.owner === undefined) return; p.tally = p.tally || {}; p.tally[k] = (p.tally[k] || 0) + n; } // for daily quests
@@ -21,27 +22,28 @@ function moveRange(p, s) {
   let m = 2 + Math.floor(p.stats.spd / 3) + ((gearOf(p, 'boots') || {}).move || 0);
   if (isDesert(s)) m -= 1;
   if (p.status.haste) m += 3;
+  m += toolBonus(p, 'walk');
   if (isRiding(p)) m += 2;
   if (p.status.slow) m = Math.ceil(m / 2);
   return Math.max(1, m);
 }
-function acOf(p) { const o = gearOf(p, 'offhand'), pa = gearOf(p, 'pants'), bo = gearOf(p, 'boots'); return 10 + (isRiding(p) ? 2 : 0) + CLASSES[p.cls].ac + Math.floor(p.stats.spd / 4) + armorAc(p) + ((o && o.ac) || 0) + ((pa && pa.ac) || 0) + ((bo && bo.ac) || 0); }
+function acOf(p) { const o = gearOf(p, 'offhand'), pa = gearOf(p, 'pants'), bo = gearOf(p, 'boots'); return 10 + (isRiding(p) ? 2 : 0) + CLASSES[p.cls].ac + Math.floor(p.stats.spd / 4) + armorAc(p) + (gearSet(p) ? SET_BONUS.ac : 0) + ((o && o.ac) || 0) + ((pa && pa.ac) || 0) + ((bo && bo.ac) || 0); }
 function hitBonus(p, s) {
   const w = gearOf(p, 'weapon'), o = gearOf(p, 'offhand');
-  return 2 + Math.floor(p.stats.lck / 3) + Math.floor(p.lvl / 2) + (p.status.inspired ? 3 : 0) - (p.status.blur ? 5 : 0) - (isDesert(s) ? 2 : 0) + ((w && w.hit) || 0) + ((o && o.hit) || 0);
+  return 2 + Math.floor(p.stats.lck / 3) + Math.floor(p.lvl / 2) + (p.status.inspired ? 3 : 0) - (p.status.blur ? 5 : 0) - (isDesert(s) ? 2 : 0) + ((w && w.hit) || 0) + ((o && o.hit) || 0) + toolBonus(p, 'hit');
 }
 function heroDmg(p) { const A = CLASSES[p.cls].atk; return (A.dice[0] * (A.dice[1] + 1) / 2 + dmgBonus(p, A.stat)) * (A.hits || 1); } // a hero's normal hit
 function dmgBonus(p, stat) {
   const w = gearOf(p, 'weapon'), o = gearOf(p, 'offhand');
-  return (stat ? Math.floor(p.stats[stat] * 0.6) : 0) + (p.status.rage ? 4 : 0) + (p.status.mighty ? 5 : 0) + (p.status.inspired ? 3 : 0) + ((w && w.dmg) || 0) +
+  return (stat ? Math.floor(p.stats[stat] * 0.6) : 0) + (p.status.rage ? 4 : 0) + (p.status.mighty ? 5 : 0) + (p.status.inspired ? 3 : 0) + ((w && w.dmg) || 0) + toolBonus(p, 'dmg') + (gearSet(p) ? SET_BONUS.dmg : 0) +
     (o && o.spell && stat === 'eng' ? o.spell : 0) + (p.pet && p.pet.type === 'fury' ? 1 + petLvl(p) : 0);
 }
 // SPEED: fast heroes can dodge (and then maybe fight back). Enemies can do it too!
 function canDodge(t) { return !(t.status.root || t.status.freeze || t.status.stun); }
-function heroDodge(p) { return canDodge(p) ? Math.min(0.5, Math.min(0.35, Math.max(0, (p.stats.spd - 4) * 0.025)) + (p.status.haste ? 0.15 : 0)) : 0; }
+function heroDodge(p) { return canDodge(p) ? Math.min(0.5, Math.min(0.35, Math.max(0, (p.stats.spd - 4) * 0.025)) + (p.status.haste ? 0.15 : 0) + ((gearOf(p, 'armor') || {}).evade || 0) + toolBonus(p, 'dodge')) : 0; }
 function enemyDodge(e) { if (!canDodge(e) || e.status.slow) return 0; const D = edef(e); return Math.min(0.22, (D.move || 3) * 0.04 + (e.chief ? 0.03 : 0)); }
 const HERO_COUNTER = 0.5, ENEMY_COUNTER = 0.35;
-function critAt(p) { return Math.max(16, 20 - Math.floor(p.stats.lck / 5)); }
+function critAt(p) { return Math.max(15, Math.max(16, 20 - Math.floor(p.stats.lck / 5)) - ((gearOf(p, 'weapon') || {}).crit || 0)); }
 function damageReduce(p) { return Math.floor(p.stats.res / 4) + (p.status && p.status.tough ? 4 : 0); }
 function edef(e) { return e.kind === 'dragon' ? TRIBES[e.tribe] : PEOPLE[e.ptype]; }
 function atkDice(e, which) { const A = edef(e)[which]; return A.dice || (which === 'a1' ? [3, 6, 2] : [2, 6, -2]); }
@@ -211,9 +213,10 @@ class Engine {
     s.players.push(p); this.log(`⚔️ ${p.name} the ${C.name} joined the party!`); this.changed();
   }
   recalc(p) {
+    p.tp = {}; const S0 = this.s; if (S0 && !S0.arena && !S0.pvp && !S0.rush) for (const k of (S0.tools || [])) for (const f in (STORY_TOOLS[k] || { fx: {} }).fx) p.tp[f] = (p.tp[f] || 0) + STORY_TOOLS[k].fx[f]; // 🧰 story tools
     const C = CLASSES[p.cls], w = gearOf(p, 'weapon'), B = this.partyBonus();
-    p.maxHp = C.hp + p.stats.res * 3 + (p.lvl - 1) * 8 + (p.pet && p.pet.type === 'guard' ? 8 * petLvl(p) : 0) + ((gearOf(p, 'pants') || {}).hp || 0) + B.hp;
-    p.maxMp = 10 + p.stats.eng * 3 + ((w && w.mp) || 0) + B.mp;
+    p.maxHp = C.hp + p.stats.res * 3 + (p.lvl - 1) * 8 + (p.pet && p.pet.type === 'guard' ? 8 * petLvl(p) : 0) + ((gearOf(p, 'pants') || {}).hp || 0) + ((gearOf(p, 'armor') || {}).hp || 0) + toolBonus(p, 'hp') + B.hp;
+    p.maxMp = 10 + p.stats.eng * 3 + ((w && w.mp) || 0) + ((gearOf(p, 'armor') || {}).mp || 0) + B.mp;
     p.hp = Math.min(p.hp ?? p.maxHp, p.maxHp); p.mp = Math.min(p.mp ?? p.maxMp, p.maxMp);
   }
   partyBonus() { // 🏆 trophies + 🛋️ furniture in your base
@@ -512,6 +515,7 @@ class Engine {
     const s = this.s; if (!s.players.length) return;
     if (s.rush) { s.rush = { i: 0, t0: Date.now(), rounds: 0, retries: 0 }; s.players.forEach(p => this.rushPrep(p)); this.log('⏱️ BOSS RUSH! Beat every boss in a row — as fast as you can!'); this.fx({ kind: 'cutscene', id: 'rushstart' }); return this.rushStage(); }
     s.map = s.arena ? s.arena.map : s.story2 ? S2_START : 0; s.stage = 0; if (s.story2) s.shards = 0;
+    s.tools = []; s.players.forEach(p => this.recalc(p));
     if (!s.arena) this.fx({ kind: 'cutscene', id: s.story2 ? 'crystal' : 'intro' });
     if (s.story2 && !s.arena) this.storyTalk('crystal:0');
     this.buildStage();
@@ -534,6 +538,31 @@ class Engine {
       return { x: nx, y: ny };
     }
     return { x, y };
+  }
+  // 🧰 story tools: hide the tool on a spot you can really walk to
+  placeTool(st) {
+    const s = this.s; s.needTool = null; if (s.arena || s.rush || s.pvp) return;
+    s.tools = s.tools || []; s.players.forEach(p => this.recalc(p));
+    const h = st.helpTool && s.tools.includes(st.helpTool) ? STORY_TOOLS[st.helpTool] : null;
+    if (h && s.need > 2) { s.need--; this.later = `🧰${h.icon} Your ${h.name} shows you a shortcut! 1 fewer enemy to beat here.`; }
+    const k = st.needTool; if (!k || s.tools.includes(k)) return;
+    const from = this.alivePlayers()[0] || s.players[0], seen = new Set([from.x + ',' + from.y]), q = [{ x: from.x, y: from.y, d: 0 }], spots = [];
+    while (q.length) { const c = q.shift();
+      if (c.d >= 4 && s.tiles[c.y][c.x] === 0 && !this.occupant(c.x, c.y) && !s.pickups.some(o => o.x === c.x && o.y === c.y)) spots.push(c);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c.x + dx, y = c.y + dy, id = x + ',' + y;
+        if (x < 0 || y < 0 || x >= COLS || y >= ROWS || seen.has(id) || blockedTile(s.tiles[y][x]) || s.tiles[y][x] === 7 || (s.exit && s.exit.x === x && s.exit.y === y)) continue;
+        seen.add(id); q.push({ x, y, d: c.d + 1 }); } }
+    if (!spots.length) return; // no safe spot: the exit works like normal
+    const at = pick(spots); s.needTool = k; s.pickups.push({ x: at.x, y: at.y, kind: 'tool', tool: k });
+  }
+  missingTool() { const s = this.s; return s.needTool && !(s.tools || []).includes(s.needTool) ? STORY_TOOLS[s.needTool] : null; }
+  tryOpenExit() {
+    const s = this.s; if (!s.exit || s.exitOpen || !s.need || s.kills < s.need) return;
+    const T = this.missingTool();
+    if (T) { this.log(`🔒 The enemies are beaten, but the way is still closed! Find the ${T.icon} ${T.name}. ${T.why}.`); this.fx({ kind: 'banner', text: `🔒 Find the ${T.name}!`, sub: 'It is on this map. Walk onto it.' }); return; }
+    s.exitOpen = true;
+    this.log(`🚪 The way is open! Walk to the exit ${s.exit.icon} to travel on.`);
+    this.fx({ kind: 'banner', text: `${s.exit.icon} The exit is open!`, sub: 'Walk to the glowing tile to travel on' });
   }
   randomSpot(minD = 3) {
     const s = this.s, ps = this.alivePlayers(), spots = [];
@@ -593,7 +622,7 @@ class Engine {
   placePlayers(spawns) {
     const s = this.s;
     s.players.forEach(p => { p.x = -9; p.y = -9; });
-    s.players.forEach((p, i) => { if (p.away) return; const sp = spawns[i % spawns.length]; const f = this.freeNear(sp[0], sp[1]); p.x = f.x; p.y = f.y; p.status = {}; p.shield = 0; p.reborn = false; p.notes = 0; });
+    s.players.forEach((p, i) => { if (p.away) return; const sp = spawns[i % spawns.length]; const f = this.freeNear(sp[0], sp[1]); p.x = f.x; p.y = f.y; p.status = {}; p.shield = 0; p.reborn = false; p.notes = (gearOf(p, 'weapon') || {}).note && isMusician(p) ? 1 : 0; });
   }
   buildStage() {
     const s = this.s, M = MAPS[s.map];
@@ -690,10 +719,13 @@ class Engine {
     }
     if (!s.arena && !st.prisoner && !st.final && !st.allQueens && Math.random() < 0.8) s.pickups.push({ ...this.randomSpot(2), kind: M.snow ? 'gift' : 'chest' });
     if (!s.arena && M.snow && !st.queen) s.pickups.push({ ...this.randomSpot(2), kind: 'gift' });
+    this.placeTool(st);
     this.placeMerchant();
     s.snapshot = JSON.stringify(s.players);
     s.phase = 'battle'; s.round = 1;
     this.log(`🗺️ ${M.name}: ${st.name}`);
+    if (this.later) { this.log(this.later); this.later = null; }
+    { const T = this.missingTool(); if (T) this.log(`🧰 STORY TOOL: find the ${T.icon} ${T.name} on this map! ${T.why}.`); }
     if (s.pickups.some(q => q.kind === 'chest')) this.log('🧰 There is a treasure chest somewhere here — walk onto it to open it!');
     if (st.underwater) this.log(`🫧 You are UNDERWATER! You lose 1 air every turn (you have ${AIR_MAX}). Walk onto bubbles 🫧 to breathe — at 0 air you start drowning!`);
     if (st.lava) this.log('🌋 The volcano is erupting! Every 2 rounds the LAVA moves one column to the right. Do not stand in it!');
@@ -837,9 +869,10 @@ class Engine {
     }
     const p = this.current();
     p.moved = p.acted = p.itemUsed = false;
-    p.mp = Math.min(p.maxMp, p.mp + 2 + Math.floor(p.stats.eng / 5));
+    p.mp = Math.min(p.maxMp, p.mp + 2 + Math.floor(p.stats.eng / 5) + toolBonus(p, 'mpTurn'));
     p.god = Math.min(6, p.god + 1);
-    const skip = this.tickStatus(p);
+    const skip = this.tickStatus(p), rg = (gearOf(p, 'armor') || {}).regen;
+    if (rg && p.alive && p.hp < p.maxHp) this.heal(p, rg);
     this.envTick(p);
     if (this.checkEnd()) return;
     if (!p.alive) { this.changed(); this.schedule(900, () => this.nextPlayer()); return; }
@@ -932,6 +965,7 @@ class Engine {
     }
     if (st.genBoss && !s.rush) {
       const g = 80 + st.genBoss * 30; s.players.forEach(p => { if (!p.companion) p.gold = (p.gold || 0) + g; });
+      this.bossGear('genBoss', st.genBoss);
       this.log(`💎💥 ${st.boss} cracks and flies away! "The other generals will get you!" 💰 Everyone gets ${g} gold!`);
       this.fx({ kind: 'banner', text: `${CRYSTAL_GENERALS[st.genBoss].icon} ${st.boss.split(',')[0]} beaten!`, sub: `Crystal Generals beaten: ${st.genBoss} / 5` });
     }
@@ -942,11 +976,13 @@ class Engine {
     }
     if (st.riftBoss && !s.rush) {
       const g = 60 + st.riftBoss * 40; s.players.forEach(p => { if (!p.companion) p.gold = (p.gold || 0) + g; });
+      this.bossGear('riftBoss', st.riftBoss);
       this.log(`🌀💥 ${st.boss} is pulled back into the rift, and the rift zips shut! 💰 Everyone gets ${g} gold!`);
       this.fx({ kind: 'banner', text: `${RIFT_KEEPERS[st.riftBoss].icon} Rift closed!`, sub: `Rift Keepers beaten: ${st.riftBoss} / 6` }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id });
     }
     if (st.vexBoss && !s.rush) {
       const g = 100 * st.vexBoss; s.players.forEach(p => { if (!p.companion) p.gold = (p.gold || 0) + g; });
+      this.bossGear('vexBoss', st.vexBoss);
       this.log(`🦾💥 ${st.boss} explodes into sparks! Dr. Vex escapes through a portal: "${st.vexBoss < 5 ? 'I\'ll be BACK with a bigger machine!' : 'Fine! I\'ll wait for you at the Crystal Core…'}" 💰 Everyone gets ${g} gold!`);
       this.fx({ kind: 'banner', text: `🦾 ${st.boss} destroyed!`, sub: st.vexBoss < 5 ? 'Dr. Vex got away… for now' : 'Dr. Vex runs to the Crystal Core!' }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id });
     }
@@ -1093,7 +1129,7 @@ class Engine {
     amount = Math.round(amount * this.dif().reward);
     if (MAPS[this.s.map] && MAPS[this.s.map].noGear && !this.s.arena) return; // in the arena you only level up by beating prisoners
     for (const p of this.s.players) {
-      p.xp += amount;
+      p.xp += Math.round(amount * (1 + toolBonus(p, 'xp')));
       while (p.xp >= xpNeed(p.lvl)) { p.xp -= xpNeed(p.lvl); this.levelUp(p); }
     }
   }
@@ -1142,6 +1178,13 @@ class Engine {
     this.log(`💰 ${p.name} sells ${I.icon} ${I.name} for ${price} gold.`);
     return null;
   }
+  bossGear(kind, n) { // 🎁 every hero gets the boss's special gear (a full bag turns it into gold)
+    for (const id of ((BOSS_GEAR[kind] || {})[n] || [])) for (const p of this.s.players) {
+      if (p.companion) continue; const I = ITEMS[id];
+      if (this.give(p, `${id}:${I.dur}`)) this.log(`🎁⚔️ ${p.name} gets ${I.icon} ${I.name}! ${I.desc}`);
+      else { const g = Math.floor(I.price / 2); p.gold = (p.gold || 0) + g; this.log(`🎒 ${p.name}'s bag is full, so ${I.icon} ${I.name} turns into 💰 ${g} gold.`); }
+    }
+  }
   doEquip(p, slot) {
     const e = p.inv[slot], I = e && ITEMS[iid(e)];
     if (!I || !I.slot) return 'That is not gear';
@@ -1150,6 +1193,7 @@ class Engine {
     p.inv[slot] = old || null;
     this.recalc(p);
     this.log(`🧰 ${p.name} equips ${I.icon} ${I.name}.`);
+    const set = (I.slot === 'weapon' || I.slot === 'armor') && gearSet(p); if (set) { this.log(`✨${set.icon} ${p.name} wears the full ${set.name}! +${SET_BONUS.dmg} damage and +${SET_BONUS.ac} armor!`); this.fx({ kind: 'text', id: p.id, text: `✨ ${set.name}!`, color: '#ffe066' }); }
     return null;
   }
   doUnequip(p, which) {
@@ -1235,6 +1279,8 @@ class Engine {
   hurt(t, amt, src, raw) {
     if (!t.alive) return 0;
     const isP = t.owner !== undefined;
+    const ar = isP && !raw && amt > 0 ? gearOf(t, 'armor') : null; // special armor powers
+    if (ar && ar.warp && src && Math.random() < ar.warp) { this.fx({ kind: 'text', id: t.id, text: '🌀 WARPED!', color: '#ce93d8' }); return 0; }
     if (isP && !raw && amt > 0) {
       amt = Math.max(1, amt - damageReduce(t));
       const o = gearOf(t, 'offhand');
@@ -1244,13 +1290,14 @@ class Engine {
       if (a && idur(a) > 0) {
         const d = Math.max(0, idur(a) - (amt >= 15 ? 2 : 1));
         t.equip.armor = `${iid(a)}:${d}`;
-        if (d === 0) { this.log(`💔 ${t.name}'s ${ITEMS[iid(a)].name} BROKE! Repair it with a Repair Kit or the Blacksmith.`); this.fx({ kind: 'text', id: t.id, text: '💔 Armor broke!', color: '#f88' }); }
+        if (d === 0) { this.log(`💔 ${t.name}'s ${ITEMS[iid(a)].name} BROKE! Repair it with a Repair Kit or the Blacksmith.`); this.fx({ kind: 'text', id: t.id, text: '💔 Armor broke!', color: '#f88' }); this.recalc(t); }
       }
     }
     if (!isP && (t.kind === 'dragon' || t.kind === 'bully' || t.kind === 'hunter') && amt > 0) amt = Math.max(1, Math.round(amt / this.dif().hp));
     if (t.shield > 0) { const a = Math.min(t.shield, amt); t.shield -= a; amt -= a; if (a) this.fx({ kind: 'text', id: t.id, text: `🛡️-${a}`, color: '#9ad' }); }
     t.hp -= amt;
     this.fx({ kind: 'dmg', id: t.id, amount: amt });
+    if (ar && ar.thorns && src && src !== t && src.alive && src.kind !== 'student' && cheb(src, t) <= 1) { this.fx({ kind: 'text', id: src.id, text: `${ar.icon} OUCH!`, color: '#ffb347' }); this.hurt(src, ar.thorns, t, true); }
     if (!isP && t.kind === 'student' && src && src.kind === 'bully' && t.foe !== src.id && t.hp > 0) {
       const was = t.foe; t.foe = src.id;
       if (!t.teacher && !was) this.log(`💪 ${t.name} the ${t.title} stands up to ${src.name} the bully and fights back!`);
@@ -1288,11 +1335,7 @@ class Engine {
       p.pet.xp = (p.pet.xp || 0) + 10 + Math.floor(t.maxHp / 8); const need = 60 * p.pet.lvl;
       if (p.pet.xp >= need) { p.pet.xp -= need; p.pet.lvl++; this.recalc(p); this.log(`🐲⬆️ ${p.pet.name} grew from the battle! Now level ${p.pet.lvl}${p.pet.lvl === RIDE_LVL ? ' — big enough to RIDE!' : ''}.`); this.fx({ kind: 'text', id: p.id, text: `🐲 ${p.pet.name} Lv ${p.pet.lvl}!`, color: '#ffd166' }); if (p.pet.lvl >= PET_MAX) this.evolve(p); }
     }
-    if (s.exit && !s.exitOpen && s.need && s.kills >= s.need) {
-      s.exitOpen = true;
-      this.log(`🚪 The way is open! Walk to the exit ${s.exit.icon} to travel on.`);
-      this.fx({ kind: 'banner', text: `${s.exit.icon} The exit is open!`, sub: 'Walk to the glowing tile to travel on' });
-    }
+    this.tryOpenExit();
     if (t.kind === 'bully') {
       const king = t.ptype === 'bullyking' || t.ptype === 'mechabrutus', turns = king ? 5 : 2, hp = king ? 30 : 6;
       for (const q of this.alivePlayers()) { this.addStatus(q, 'inspired', turns); this.heal(q, hp); if (king) q.mp = q.maxMp; }
@@ -1306,7 +1349,7 @@ class Engine {
     }
     const xp = Math.round((t.kind === 'bully' ? ((t.ptype === 'bullyking' || t.ptype === 'mechabrutus') ? 300 : 30 + t.lvl * 6) : 40 + Math.floor(t.maxHp / 3)) * 1.5 * (t.legendDragon ? 5 : 1));
     if (t.legendDragon) { this.log(`🐉👑✨ You defeated the LEGENDARY ${t.name.replace('👑 ', '')}!`); this.fx({ kind: 'banner', text: '🐉👑 LEGENDARY VICTORY!', sub: '5× XP and rare treasure!' }); this.fx({ kind: 'confetti', id: (this.alivePlayers()[0] || s.players[0]).id }); this.addTrophy('legend');
-      const who = s.players.find(p => !p.companion && p.alive) || s.players[0]; for (const it of [pick(['egg_battle', 'egg_fury', 'egg_guard']), 'gem', 'gem', 'scale', Math.random() < 0.35 ? 'w_dragon' : 'elixir']) if (this.give(who, ITEMS[it].dur ? `${it}:${ITEMS[it].dur}` : it)) this.log(`🎁 ${who.name} gets ${ITEMS[it].icon} ${ITEMS[it].name}!`);
+      const who = s.players.find(p => !p.companion && p.alive) || s.players[0]; for (const it of [pick(['egg_battle', 'egg_fury', 'egg_guard']), 'gem', 'gem', 'scale', pick(['w_dragon', 'w_scythe', 'a_phoenix', 'a_frost', 'elixir', 'elixir'])]) if (this.give(who, ITEMS[it].dur ? `${it}:${ITEMS[it].dur}` : it)) this.log(`🎁 ${who.name} gets ${ITEMS[it].icon} ${ITEMS[it].name}!`);
       s.players.forEach(p => p.gold += 250); }
     this.grantXp(xp);
     const gold = Math.round((t.chief ? GOLD_PER_QUEEN : t.kind === 'bully' ? rnd(5, 12) : rnd(GOLD_PER_KILL[0], GOLD_PER_KILL[1])) * this.dif().reward);
@@ -1341,6 +1384,9 @@ class Engine {
   }
   addStatus(t, k, turns) {
     if (k === 'random') k = pick(['burn', 'freeze', 'stun', 'blur', 'poison', 'slow']);
+    if (t.owner !== undefined && ((k === 'blur' && toolBonus(t, 'noblur')) || (k === 'hexed' && toolBonus(t, 'nohex')))) { this.fx({ kind: 'text', id: t.id, text: `🧰 No ${STATUS[k].icon}!`, color: '#9df' }); return k; }
+    const safe = t.owner !== undefined && gearOf(t, 'armor');
+    if (safe && safe.immune && safe.immune.includes(k)) { this.fx({ kind: 'text', id: t.id, text: `${safe.icon} No ${STATUS[k].icon}!`, color: '#9df' }); return k; }
     if (t.chief && ['stun', 'freeze', 'root', 'sleep'].includes(k) && turns > 1) { turns = 1; this.fx({ kind: 'text', id: t.id, text: '🛡️ Boss armor!', color: '#ffd166' }); } // bosses shake off stuns fast
     t.status[k] = Math.max(t.status[k] || 0, turns);
     this.fx({ kind: 'text', id: t.id, text: STATUS[k].icon + ' ' + STATUS[k].name.split(' ')[0], color: '#ffd' });
@@ -1667,7 +1713,7 @@ class Engine {
         if (a.harder && !s.rush && !s.arena && !s.pvp) { const order = Object.keys(DIFFICULTY), i = order.indexOf(s.diff || 'normal'); s.diff = order[Math.min(order.length - 1, Math.max(i + 1, order.indexOf('normal')))]; s.ngp = (s.ngp || 0) + 1;
           this.log(`🔥 NEW GAME+ ${s.ngp}! You keep your levels, gear and dragons — but everything is ${DIFFICULTY[s.diff].name.toUpperCase()} and ${s.ngp * 25}% stronger!`); }
         if (s.rush) { s.rush = { i: 0, t0: Date.now(), rounds: 0, retries: 0 }; s.players.forEach(p => { p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; }); return this.rushStage(); }
-        if (!s.arena) { this.returnGear(); s.choices = {}; s.ending = null; s.seen = {}; s.emberGone = false; this.restoreGear(); s.map = s.story2 ? S2_START : 0; s.stage = 0; s.shards = 0; s.queens = []; s.day = null; } s.players.forEach(p => { p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; }); this.buildStage(); } return;
+        if (!s.arena) { this.returnGear(); s.choices = {}; s.ending = null; s.seen = {}; s.emberGone = false; this.restoreGear(); s.map = s.story2 ? S2_START : 0; s.stage = 0; s.shards = 0; s.queens = []; s.day = null; s.tools = []; s.players.forEach(p => this.recalc(p)); } s.players.forEach(p => { p.alive = true; p.hp = p.maxHp; p.mp = p.maxMp; }); this.buildStage(); } return;
       case 'alloc': {
         if (s.phase !== 'levelup') return;
         const p = this.mine(sender, a.pid); if (!p || p.points <= 0) return;
@@ -1814,8 +1860,12 @@ class Engine {
     const s = this.s;
     if (q.kind === 'bubble') { p.air = AIR_MAX; this.log(`🫧 ${p.name} breathes a big air bubble: air back to ${AIR_MAX}!`); this.fx({ kind: 'text', id: p.id, text: '🫧 Fresh air!', color: '#9df' }); return; }
     if (q.kind === 'lostpet') { const L = s.quests && s.quests.lostpet; if (L && L.st === 'active') L.st = 'ready'; this.log(`🐣 ${p.name} found SQUEAKY, the lost baby dragon! Bring him back to Dragon Keeper Ash in the village.`); this.fx({ kind: 'text', id: p.id, text: '🐣 Found Squeaky!', color: '#ffd166' }); this.fx({ kind: 'confetti', id: p.id }); return; }
+    if (q.kind === 'tool') { const T = STORY_TOOLS[q.tool]; if (!T) return; s.tools = s.tools || []; if (!s.tools.includes(q.tool)) s.tools.push(q.tool);
+      s.players.forEach(x => { const m0 = x.maxHp; this.recalc(x); if (x.alive && x.maxHp > m0) x.hp += x.maxHp - m0; });
+      this.log(`🧰✨ ${p.name} found the ${T.icon} ${T.name}! The whole team gets: ${T.power}.`); this.fx({ kind: 'text', id: p.id, text: `${T.icon} ${T.name}!`, color: '#ffe066' }); this.fx({ kind: 'level', id: p.id, tool: true });
+      this.storyTalk('tool:' + q.tool); this.tryOpenExit(); return; }
     if (q.kind === 'pizza') { const h = this.heal(p, 15); this.log(`🍕 ${p.name} grabs a slice of pizza: +${h} HP!`); this.fx({ kind: 'text', id: p.id, text: '🍕 Yum!', color: '#ffb347' }); return; }
-    const gold = Math.round(rnd(15, 40) * this.dif().reward), it = pick(LOOT_TABLE.concat(CHEST_EXTRA));
+    const gold = Math.round(rnd(15, 40) * this.dif().reward * (toolBonus(p, 'chest') || 1)), it = pick(LOOT_TABLE.concat(CHEST_EXTRA));
     p.gold += gold; this.fx({ kind: 'chest', id: p.id }); tally(p, 'chests'); this.questTick('chests');
     const got = this.give(p, ITEMS[it].dur ? `${it}:${ITEMS[it].dur}` : it);
     this.log(`${q.kind === 'gift' ? '🎁✨' : '🧰✨'} ${p.name} opens a ${q.kind === 'gift' ? 'GIFT BOX' : 'treasure chest'}: 💰 ${gold} gold${got ? ` and ${ITEMS[it].icon} ${ITEMS[it].name}` : ' (bag full!)'}!`);
@@ -1930,7 +1980,7 @@ class Engine {
       if (cheb(p, t) > spec.range && !p.unlimited) return 'Out of range';
     }
     p.mp -= mp; p.acted = true; if (tt === 'enemy') this.wear(p, 'weapon', 1);
-    const rolls = [], parts = [], torch = gearOf(p, 'offhand'); let counterBy = null;
+    const rolls = [], parts = [], torch = gearOf(p, 'offhand'), wp = gearOf(p, 'weapon'); let counterBy = null;
     if (t) {
       const foes = s.pvp ? this.alivePlayers().filter(q => q !== p && !(p.team && q.team === p.team)) : this.aliveEnemies();
       const victims = spec.aoe ? foes.filter(e => cheb(e, t) <= spec.aoe) : [t];
@@ -1964,6 +2014,9 @@ class Engine {
         if (spec.effect && v.alive && Math.random() < spec.effect.chance) {
           const k = this.addStatus(v, spec.effect.type, rnd(spec.effect.turns[0], spec.effect.turns[1])); txt += ` ${STATUS[k].icon}`;
         }
+        if (wp && wp.inflict && v.alive && Math.random() < wp.inflict[2] / (hits > 1 ? 2 : 1)) { const k = this.addStatus(v, wp.inflict[0], wp.inflict[1]); txt += ` ${wp.icon}${STATUS[k].icon}`; }
+        if (wp && wp.drain && dealt > 0) { const g = this.heal(p, Math.ceil(dealt * wp.drain)); if (g) txt += ` (${wp.icon}+${g} HP)`; }
+        if (wp && wp.splash && dealt > 0 && first && !spec.aoe) for (const o of foes.filter(e => e !== v && e.alive && cheb(e, v) <= 1)) { const d2 = this.hurt(o, Math.ceil(dealt * wp.splash), p); txt += `, ${wp.icon} ${o.name} -${d2}`; }
         if (torch && torch.burn && v.alive && Math.random() < torch.burn) { this.addStatus(v, 'burn', 2); txt += ' 🔥'; }
         parts.push(txt);
       }
@@ -2038,6 +2091,7 @@ class Engine {
       if (free) return 'Use bombs in battle';
       t = s.enemies.find(x => x.id === targetId && x.alive); if (!t) return 'Pick a target'; if (cheb(p, t) > 5) return 'Out of range (5)';
     }
+    if (['t_horn', 't_smoke', 't_hourglass'].includes(id) && s.phase !== 'battle') return `Save the ${I.name} for a battle!`;
     if (I.mat) return `${I.name} is a crafting material — use it in 🛠️ Crafting!`;
     let res = '';
     switch (id) {
@@ -2045,6 +2099,13 @@ class Engine {
       case 'mana': p.mp = Math.min(p.maxMp, p.mp + 15); res = '+15 MP'; break;
       case 'herb': this.cleanse(t); res = `${t.name} is cleansed`; break;
       case 'bomb': { this.fx({ kind: 'bolt', from: p.id, to: t.id, color: '#ff7b00' }); const dice = roll(3, 6); this.fx({ kind: 'dice', who: p.name, label: 'Fire Bomb', rolls: dice.map(v => ({ s: 6, v })), result: '' }); res = `${t.name} -${this.hurt(t, sumA(dice), p)}`; break; }
+      case 't_net': this.fx({ kind: 'bolt', from: p.id, to: t.id, color: '#e8e8e8' }); this.addStatus(t, 'root', 2); this.addStatus(t, 'slow', 2); res = `${t.name} is caught in the net!`; break;
+      case 't_dynamite': { this.fx({ kind: 'boom', id: t.id }); const dice = roll(4, 6), hit = s.enemies.filter(x => x.alive && x.hostile !== false && cheb(x, t) <= 1); if (!hit.includes(t)) hit.push(t);
+        this.fx({ kind: 'dice', who: p.name, label: 'Dynamite', rolls: dice.map(v => ({ s: 6, v })), result: 'KABOOM!' }); res = 'KABOOM! ' + hit.map(x => `${x.name} -${this.hurt(x, sumA(dice), p)}`).join(', '); break; }
+      case 't_firstaid': res = this.alivePlayers().map(x => `${x.name} +${this.heal(x, 20)}`).join(', '); break;
+      case 't_horn': this.alivePlayers().forEach(x => this.addStatus(x, 'inspired', 2)); this.fx({ kind: 'buff', id: p.id, color: '#ffd166' }); res = 'TOOOOT! The whole team is Inspired!'; break;
+      case 't_smoke': this.addStatus(p, 'camo', 2); res = 'POOF! Hidden in smoke for 2 turns'; break;
+      case 't_hourglass': if (!p.acted) return 'Use your action first, then turn back time!'; p.acted = false; this.fx({ kind: 'text', id: p.id, text: '⏳ AGAIN!', color: '#ffe066' }); res = 'Time turns back. Act again!'; break;
       case 'scale': p.shield += 15; res = '+15 shield'; break;
       case 'clover': this.addStatus(p, 'inspired', 3); res = 'Inspired!'; break;
       case 'elixir': if (!t.alive) { t.alive = true; t.hp = 0; this.heal(t, Math.ceil(t.maxHp / 2)); res = `${t.name} is REVIVED!`; } else res = `${t.name} +${this.heal(t, t.maxHp)} HP`; break;

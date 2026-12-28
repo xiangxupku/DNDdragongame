@@ -97,7 +97,10 @@ THE JOURNEY (every new place has its own cutscene)
    Tempest, Umbra, Gaia): 3× your HP, two attacks a turn, but 5× XP, 250 gold and rare treasure. New final chapter: the
    ☀️ Sky Temple, where you fight ORIGIN, THE FIRST DRAGON (children dragons, a star shield, a final form, Divine Judgment).
    Dragons are stronger, bosses get MUCH stronger as you level up and often attack twice, and you get 50% more XP.
-🎵 v4.8 — THE MUSICAL UPDATE (NEW!): a new role, MUSICIANS: 🎸 Rockstar, 🥁 War Drummer, 🎧 DJ, 🎤 Opera Singer (and the Bard).
+⚔️ v4.9 — THE ARMORY UPDATE (NEW!): 10 weapons and 8 armors with special powers, 3 matching sets, Story 2 boss drops,
+   6 crafting recipes, and your gear shows on your hero. 6 bag tools (Net, Dynamite, First Aid Kit...) and 13 STORY TOOLS
+   you must find before some exits open (each one gives the whole team a power). Full list: How to Play > Items & gear.
+🎵 v4.8 — THE MUSICAL UPDATE: a new role, MUSICIANS: 🎸 Rockstar, 🥁 War Drummer, 🎧 DJ, 🎤 Opera Singer (and the Bard).
    Every move plays a note; 4 notes = an ENCORE that heals and Inspires the team and blasts nearby enemies (3 notes with
    2+ Musicians). Story 2 has its own theme song.
 👑 v3.0 — LEGENDARY CLASSES: 6 secret classes you unlock by finishing the game (saved on your device):

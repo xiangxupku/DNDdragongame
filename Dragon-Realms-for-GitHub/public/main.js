@@ -113,6 +113,11 @@ const HOW = [
     <h3>📦 Your backpack</h3><p>You start with <b>${START_SLOTS} slots</b>. The same items <b>stack up to ${STACK_MAX}</b> in one slot (the little number shows how many), but gear never stacks. Your bag grows by <b>+1 slot every ${SLOT_EVERY} levels</b>, and every queen you beat gives a <b>Queen's Pouch (+${QUEEN_POUCH})</b>. Backpacks from Bag Maker Wren add more, up to ${MAX_SLOTS} slots.</p>
     <h3>Useful items</h3>
     <table>${['potion', 'mana', 'herb', 'bomb', 'scale', 'elixir', 'pot_speed', 'pot_str', 'pot_res', 'ticket'].map(k => `<tr><td>${ITEMS[k].icon}</td><td><b>${ITEMS[k].name}</b>: ${ITEMS[k].desc}</td></tr>`).join('')}</table>
+    <h3>🧰 Tools in your bag</h3><table>${Object.values(ITEMS).filter(I => I.tool).map(I => `<tr><td>${I.icon}</td><td><b>${I.name}</b>: ${I.desc}</td></tr>`).join('')}</table>
+    <h3>🗝️ Story tools</h3><p>Some areas have a glowing <b>story tool</b>. Walk onto it, because the exit stays locked until you find it! The whole team keeps it, its power always works, and it gives you a shortcut in some later areas.</p>
+    <table>${Object.values(STORY_TOOLS).map(T => `<tr><td>${T.icon}</td><td><b>${T.name}</b>: ${T.power}<br><span class="muted">${MAPS.find(m => m.key === T.at[0]).name}. ${T.why}.</span></td></tr>`).join('')}</table>
+    <h3>⚔️ Special weapons and armor</h3><p>These have their own powers. Wear the weapon <b>and</b> the armor of the same set (🔥 Phoenix, 🌀 Rift or 💎 Star) for +${SET_BONUS.dmg} damage and +${SET_BONUS.ac} armor!</p>
+    <table>${Object.values(ITEMS).filter(I => I.from).map(I => `<tr><td>${I.icon}</td><td><b>${I.name}</b>: ${I.desc}<br><span class="muted">Get it from: ${I.from}</span></td></tr>`).join('')}</table>
     <h3>🧰 Chests and 🛠️ Crafting</h3><p>Treasure chests hide on most maps, so walk onto them! Collect ⛏️ Iron Ore and 💎 Magic Gems, then use <b>🛠️ Crafting</b> (when you're not fighting) to make potions and powerful gear like the Dragonfire Blade.</p>`],
   ['dragons', '🐲 Pet dragons', () => `
     <ul><li>Buy an <b>egg</b> from Dragon Keeper Ash in the village (or win one from a queen), then use it to <b>hatch</b> it.</li>
@@ -730,6 +735,7 @@ function goalText(s) {
   if (st.queen) return '🎯 Defeat the Queen!';
   if (st.boss) return `🎯 Defeat the ${st.boss}!`;
   if (s.exitOpen) return `🎯 Exit open! Walk to ${s.exit.icon}`;
+  if (s.needTool && !(s.tools || []).includes(s.needTool)) { const T = STORY_TOOLS[s.needTool], left = Math.max(0, s.need - s.kills); return `🎯 Find the ${T.icon} ${T.name}${left ? ` and beat ${left} more` : ''}`; }
   if (st.humans) return `🎯 Beat ${Math.max(0, s.need - s.kills)} more dragon hunters to open the exit`;
   const left = Math.max(0, s.need - s.kills);
   return `🎯 Defeat ${left} more ${st.tribes ? (left === 1 ? 'dragon' : 'dragons') : TRIBES[M.tribe].name + (left === 1 ? '' : 's')} to open the exit`;
@@ -772,6 +778,7 @@ function renderSide() {
       ${pet}
       ${(MAPS[s.map].stages[s.stage] || {}).underwater && s.phase === 'battle' ? bar(me.air ?? AIR_MAX, AIR_MAX, '#7df9ff', `🫧 Air ${me.air ?? AIR_MAX}/${AIR_MAX}${(me.air ?? AIR_MAX) <= 1 ? ' — GET A BUBBLE!' : ''}`) : ''}
       ${questLine(s)}
+      ${(s.tools || []).length ? `<div>🧰 Story tools: ${s.tools.map(k => STORY_TOOLS[k]).filter(Boolean).map(T => `<span style="font-size:18px;cursor:help" title="${esc(T.name + ': ' + T.power)}">${T.icon}</span>`).join(' ')}</div>` : ''}
       ${isMusician(me) ? `<div title="Attack, use a move or heal to play a note. When it is full: ENCORE!">🎵 Encore <b style="color:#ff9ff3;letter-spacing:3px">${'♪'.repeat(me.notes || 0)}</b><span class="muted" style="letter-spacing:3px">${'♪'.repeat(Math.max(0, ENCORE_AT - (s.players.filter(q => q.alive && isMusician(q) && (q === me || !s.pvp || (me.team && q.team === me.team))).length > 1 ? 1 : 0) - (me.notes || 0)))}</span></div>` : ''}
       <div title="Charges 1 per turn. When full: Divine Balance">🌟 God Power <span class="pips">${[0, 1, 2, 3, 4, 5].map(i => `<span class="${i < me.god ? 'f' : ''}"></span>`).join('')}</span></div>`;
     // equipment slots
@@ -782,6 +789,7 @@ function renderSide() {
       if (I && I.dur) { const d = idur(e); extra = bar(d, I.dur, d > I.dur * 0.3 ? '#3fd16b' : '#e74c3c', `${d}/${I.dur}`) + (d <= 0 ? '<span style="color:#f88">BROKEN</span>' : ''); }
       return `<div class="eqs" data-w="${k}" title="${I ? esc(I.name + ': ' + I.desc) : 'empty'}"><span class="lab">${lab}</span><span class="ic">${I ? I.icon : '·'}</span>${I ? esc(I.name) : '<span class="muted">empty</span>'}${extra}</div>`;
     }).join('');
+    const gset = gearSet(me); if (gset) $('equip').insertAdjacentHTML('beforeend', `<div style="grid-column:1/-1;flex-basis:100%;text-align:center;color:#ffe066;font-weight:700">✨ ${gset.icon} ${gset.name}: +${SET_BONUS.dmg} damage, +${SET_BONUS.ac} armor</div>`);
     $('equip').querySelectorAll('.eqs').forEach(b => b.onclick = () => { if (me.equip[b.dataset.w]) sendAction({ type: 'unequip', pid: me.id, which: b.dataset.w }); });
     const mt = myTurn() === me, can = mt && me.alive && !s.test;
     const btns = { move: 'aMove', heal: 'aHeal', dash: 'aDash', groupheal: 'aGroup', atk: 'aAtk', ability: 'aAbility', spell: 'aSpell', finisher: 'aFinish', bolt: 'aBolt', bandage: 'aBandage' };
@@ -1576,6 +1584,7 @@ $('btnWatch').onclick = () => startWatch();
 function botGoalTile(p, s) {
   const M = MAPS[s.map];
   if (s.exit && s.exitOpen) return { goal: s.exit, want: 0 };
+  { const T = (s.pickups || []).find(q => q.kind === 'tool'); if (T) return { goal: T, want: 0 }; } // 🧰 story tool first
   if (M && M.type === 'school') {
     const doors = s.doors.filter(d => !d.passed);
     if (doors.length) return { goal: doors.reduce((a, b) => cheb(p, a) <= cheb(p, b) ? a : b), want: 0, door: true };
